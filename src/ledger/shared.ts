@@ -55,6 +55,8 @@ export const WRITE_PERMS: Record<string, Perm> = {
   importBankLines: 'keep_books',
   applySettlementFees: 'keep_books',
   importWhatnot: 'close_day',
+  importItems: 'keep_books',
+  importCustomers: 'adjust_credit',
   setOpeningChecking: 'keep_books',
   tagBankLine: 'keep_books',
   untagBankLine: 'keep_books',

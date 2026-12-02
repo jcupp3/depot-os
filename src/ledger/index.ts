@@ -39,6 +39,7 @@ export * from './csv';
 export * from './whatnot';
 export * from './shopTime';
 export * from './reconcile';
+export * from './importCsv';
 export * from './commands';
 export * from './payouts';
 export * from './recorder';
@@ -103,6 +104,8 @@ export {
   flagReport,
   handleReply,
   importBankLines,
+  importCustomers,
+  importItems,
   importWhatnot,
   issueGiftCard,
   linkCustomer,
