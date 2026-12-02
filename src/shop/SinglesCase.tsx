@@ -1,0 +1,239 @@
+// The Shelf's singles and slabs case: filter by game, condition or grade, see the market price, reserve one for pickup.
+import { useMemo, useState } from 'react';
+import { cancelOrder, createOrder, orderTotal, recordPayment, setPaymentFee, stockOf } from '../ledger/ledger';
+import { gradeLabel, marketFor } from '../ledger/singles';
+import type { LedgerState, Product } from '../ledger/types';
+import { onFirstLook } from '../ledger/slabBuyers';
+import { Art, Money, Pill, ViewProps, money, now, pickupLine, testFee } from '../ui';
+
+type Filter = 'all' | 'raw' | 'graded' | 'pokemon' | 'sports';
+const FILTERS: [Filter, string][] = [
+  ['all', 'All'],
+  ['pokemon', 'Pokémon'],
+  ['sports', 'Sports'],
+  ['raw', 'Raw'],
+  ['graded', 'Graded slabs'],
+];
+type Sort = 'high' | 'low' | 'deal';
+
+function inCase(s: LedgerState): Product[] {
+  const at = new Date().toISOString();
+  // A slab on first look for the slab list stays off the website until its time is up.
+  return Object.values(s.products).filter((p) => p.kind !== 'sealed' && p.active && stockOf(s, p.id).available > 0 && !onFirstLook(s, p.id, at));
+}
+
+export function SinglesCase({ s, run, shopperId, initialOpen }: ViewProps & { shopperId: string | null; initialOpen?: string | null }) {
+  const [f, setF] = useState<Filter>('all');
+  const [sort, setSort] = useState<Sort>('high');
+  const [q, setQ] = useState('');
+  const [open, setOpen] = useState<string | null>(initialOpen ?? null);
+  const list = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    const rows = inCase(s)
+      .filter((p) => {
+        const g = p.card?.game ?? '';
+        if (f === 'raw') return p.kind === 'raw';
+        if (f === 'graded') return p.kind === 'graded';
+        if (f === 'pokemon') return g === 'Pokémon';
+        if (f === 'sports') return ['Baseball', 'Football', 'Basketball', 'Hockey'].includes(g);
+        return true;
+      })
+      .filter((p) => !t || p.name.toLowerCase().includes(t) || (p.card?.set ?? '').toLowerCase().includes(t));
+    const deal = (p: Product) => {
+      const m = marketFor(s, p.id);
+      return m ? p.shelfPriceCents / m : 2;
+    };
+    return rows.sort((a, b) => (sort === 'high' ? b.shelfPriceCents - a.shelfPriceCents : sort === 'low' ? a.shelfPriceCents - b.shelfPriceCents : deal(a) - deal(b)));
+  }, [s, f, sort, q]);
+
+  const justSold = Object.values(s.products)
+    .filter((p) => p.kind !== 'sealed' && p.active && stockOf(s, p.id).available === 0 && stockOf(s, p.id).held === 0 && stockOf(s, p.id).reserved === 0)
+    .slice(0, 4);
+
+  return (
+    <main className="wrap stack shop-page">
+      <header className="shop-hero-lite">
+        <h1>Singles and slabs</h1>
+        <p className="muted">The card you see is the card in our case. Pay online, pick it up at the counter. {pickupLine()}.</p>
+      </header>
+      <div className="shop-tools">
+        <label className="field grow-field">
+          Search cards
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Charizard, Umbreon, Skenes" autoComplete="off" />
+        </label>
+        <label className="field">
+          Sort
+          <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}>
+            <option value="high">Price, high to low</option>
+            <option value="low">Price, low to high</option>
+            <option value="deal">Best deal vs market</option>
+          </select>
+        </label>
+      </div>
+      <div className="chips" role="group" aria-label="Filter">
+        {FILTERS.map(([k, label]) => (
+          <button key={k} className="chip" aria-pressed={f === k} onClick={() => setF(k)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      {list.length === 0 && (
+        <div className="empty">
+          <b>{inCase(s).length === 0 ? 'The case is being restocked.' : 'Nothing in the case matches that.'}</b>
+          <span>New singles come in every week, and we can check the back stock at the counter.</span>
+          {(q || f !== 'all') && (
+            <button className="btn small" onClick={() => { setQ(''); setF('all'); }}>
+              Show every card
+            </button>
+          )}
+        </div>
+      )}
+      <div className="card-grid">
+        {list.map((p) => {
+          const m = marketFor(s, p.id);
+          const under = m && p.shelfPriceCents < m * 0.97;
+          return (
+            <button className="single-card" key={p.id} onClick={() => setOpen(p.id)}>
+              <span className="art">
+                <Art p={p} size={150} />
+              </span>
+              <span className="row" style={{ gap: 6 }}>
+                <Pill tone={p.kind === 'graded' ? 'gold' : undefined}>{gradeLabel(p.card) || p.kind}</Pill>
+                {under ? <Pill tone="good">Under market</Pill> : null}
+              </span>
+              <span className="name">{p.card ? `${p.card.name} ${p.card.number}` : p.name}</span>
+              <span className="small muted">{p.card?.set}</span>
+              <span className="spread">
+                <Money c={p.shelfPriceCents} strong />
+                {m ? <span className="small muted">market {money(m)}</span> : null}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      {justSold.length > 0 && (
+        <section className="stack">
+          <h2>Just sold</h2>
+          <div className="card-grid">
+            {justSold.map((p) => (
+              <div className="single-card sold" key={p.id} aria-label={`${p.name}, sold`}>
+                <span className="art">
+                  <Art p={p} size={150} />
+                </span>
+                <Pill tone="bad">Sold</Pill>
+                <span className="name">{p.card ? `${p.card.name} ${p.card.number}` : p.name}</span>
+                <span className="small muted">{gradeLabel(p.card) || 'Raw'}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+      {open && s.products[open] && <HoldDrawer s={s} run={run} pid={open} shopperId={shopperId} onClose={() => setOpen(null)} />}
+      <p className="small muted">Market is the TCGplayer price for Pokémon and the Scryfall price for Magic where the shop has it; other numbers in this demo are samples.</p>
+    </main>
+  );
+}
+
+function HoldDrawer({ s, run, pid, shopperId, onClose }: ViewProps & { pid: string; shopperId: string | null; onClose: () => void }) {
+  const p = s.products[pid];
+  const c = s.comps[pid];
+  const m = marketFor(s, pid);
+  const [orderId, setOrderId] = useState<string | null>(null);
+  const order = orderId ? s.orders[orderId] : null;
+  const shopper = shopperId ? s.customers[shopperId] : undefined;
+
+  const start = () => {
+    let id = '';
+    const ok = run((x) => {
+      const r = createOrder(x, {
+        channel: 'web',
+        at: now(),
+        fulfillment: 'pickup',
+        customerName: shopper?.name ?? 'Demo customer',
+        memberId: shopper?.id,
+        lines: [{ productId: pid, qty: 1 }],
+      });
+      id = r.orderId;
+      return r.state;
+    });
+    if (ok) setOrderId(id);
+  };
+  const approve = () => {
+    if (!order) return;
+    const at = now();
+    const amt = orderTotal(order);
+    run((x) => setPaymentFee(recordPayment(x, order.id, { processor: 'north', transactionId: `test_${order.id}`, amountCents: amt, tipCents: 0, at }), order.id, testFee(amt), at), `Paid. Order ${order.number} is held for pickup.`);
+  };
+  const decline = () => {
+    if (!order) return;
+    run((x) => cancelOrder(x, order.id, now(), 'card declined online'), 'Card declined. The card went back in the case.');
+    setOrderId(null);
+  };
+
+  return (
+    <div className="sheet" role="dialog" aria-modal="true" aria-label={p.name} onClick={onClose}>
+      <div className="sheet-body stack" onClick={(e) => e.stopPropagation()}>
+        <div className="spread">
+          <Pill tone={p.kind === 'graded' ? 'gold' : undefined}>{gradeLabel(p.card)}</Pill>
+          <button className="btn small" onClick={onClose}>
+            Close
+          </button>
+        </div>
+        <div className="card-detail">
+          <div className="card-art">
+            <Art p={p} size={170} />
+          </div>
+          <div className="stack" style={{ gap: 8, minWidth: 0 }}>
+            <h2>{p.card ? `${p.card.name} ${p.card.number}` : p.name}</h2>
+            <span className="muted">
+              {p.card?.set}
+              {p.card?.cert ? ` · ${p.card.grader} cert ${p.card.cert}` : ''}
+            </span>
+            <span className="price-big">{money(p.shelfPriceCents)}</span>
+            {m && <span className="small muted">Recent market for this copy: {money(m)}</span>}
+            {p.description && <p className="small">{p.description}</p>}
+          </div>
+        </div>
+        {c && c.sales.length > 0 && (
+          <details>
+            <summary className="small">Recent sales of this card</summary>
+            <ul className="sales-list">
+              {c.sales.slice(0, 5).map((x, i) => (
+                <li key={i} className="spread small">
+                  <span>
+                    {x.grade} · {x.venue}
+                  </span>
+                  <Money c={x.priceCents} />
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {!order && (
+          <button className="btn primary big" onClick={start}>
+            Pay now, pick up in store
+          </button>
+        )}
+        {order && order.status === 'awaiting_payment' && (
+          <div className="terminal">
+            <span className="muted small">North checkout, test mode · order {order.number}</span>
+            <span className="amount">{money(orderTotal(order))}</span>
+            {order.taxCents ? <span className="small muted">Includes {money(order.taxCents)} sales tax</span> : null}
+            <span className="small">The card is held while payment runs. No real card is asked for.</span>
+            <button className="btn primary big" onClick={approve}>
+              Approve test payment
+            </button>
+            <button className="btn big" style={{ background: 'transparent', color: 'inherit' }} onClick={decline}>
+              Decline
+            </button>
+          </div>
+        )}
+        {order && order.status === 'paid' && (
+          <div className="notice good">
+            <b>Paid.</b> Order {order.number} is reserved for pickup. We'll text when it's ready at the counter.
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

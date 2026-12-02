@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+# Add a Sitemap: line once the shop has its domain.
