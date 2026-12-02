@@ -5,19 +5,32 @@ import { expectToast, ledger, officeTab, openOffice, openShop } from './helpers'
 
 type Order = { channel: string; status: string; payment?: { processor: string; amountCents: number } };
 
+type Line = { productId: string; qty: number; unitPriceCents: number; discountCents: number };
+type FullOrder = Order & { id: string; number: string; lines: Line[]; taxCents?: number; shippingChargedCents: number; memberId?: string; payment?: { processor: string; amountCents: number; transactionId?: string } };
+type Ledger = { orders: Record<string, FullOrder>; products: Record<string, { name: string }>; membership: { plans: Record<string, { priceCents: number | null; active: boolean }> } };
+
+/** What a customer owes on an order: lines less discounts, plus tax and shipping. */
+const due = (o: FullOrder) => o.lines.reduce((n, l) => n + l.unitPriceCents * l.qty - l.discountCents, 0) + (o.taxCents ?? 0) + o.shippingChargedCents;
+
 test('checkout: ring up a sale at the counter and charge North (test)', async ({ page }) => {
   await openOffice(page);
-  const before = Object.values((await ledger(page)).orders as Record<string, Order>).filter((o) => o.channel === 'counter').length;
+  const before = new Set(Object.keys(((await ledger(page)) as Ledger).orders));
   await officeTab(page, /^Sell/);
   await page.getByRole('button', { name: /Mega Evolution Mini Tin/ }).first().click();
   await page.getByRole('button', { name: 'Charge on North' }).click();
   await page.getByRole('button', { name: /^Approve/ }).first().click();
   await expectToast(page, /Approved\. Order \S+ done/);
-  const counterOrders = async () => Object.values((await ledger(page)).orders as Record<string, Order>).filter((o) => o.channel === 'counter');
-  await expect.poll(async () => (await counterOrders()).length).toBe(before + 1);
-  const counter = await counterOrders();
-  const paid = counter.filter((o) => o.status === 'paid' && o.payment?.amountCents);
-  expect(paid.length).toBeGreaterThan(0);
+  // The one order this test made, not any paid sale already in the sample shop.
+  const newOrders = async () => Object.values(((await ledger(page)) as Ledger).orders).filter((o) => !before.has(o.id));
+  await expect.poll(async () => (await newOrders()).length).toBe(1);
+  const s = (await ledger(page)) as Ledger;
+  const [o] = await newOrders();
+  expect(o.channel).toBe('counter');
+  expect(o.status).toBe('paid');
+  expect(o.lines).toHaveLength(1);
+  expect(s.products[o.lines[0].productId].name).toMatch(/Mega Evolution Mini Tin/);
+  expect(o.payment).toMatchObject({ processor: 'north', amountCents: due(o), transactionId: `test_${o.id}` });
+  await expect(page.getByText(new RegExp(`Order ${o.number} done`)).first()).toBeVisible();
 });
 
 test('trade-in: a shopper sends a list and it reaches the counter', async ({ page }) => {
@@ -44,10 +57,18 @@ test('Lounge join: a shopper joins and pays the first month on North (test)', as
   await page.getByRole('button', { name: 'Approve test payment' }).click();
   await expectToast(page, /Welcome to the lounge, Sam/);
   await expect.poll(async () => Object.values((await ledger(page)).customers as Record<string, { name: string; member: boolean }>).some((c) => c.name === 'Sam Demo' && c.member)).toBe(true);
-  const customers = Object.values((await ledger(page)).customers as Record<string, { name: string; member: boolean; renewsOn?: string }>);
-  const sam = customers.find((c) => c.name === 'Sam Demo')!;
+  const s = (await ledger(page)) as Ledger & { customers: Record<string, { id: string; name: string; member: boolean; renewsOn?: string }> };
+  const sam = Object.values(s.customers).find((c) => c.name === 'Sam Demo')!;
   expect(sam.member).toBe(true);
   expect(sam.renewsOn).toBeTruthy();
+  // The first month: Sam's own dues order, paid on North (test) for exactly the plan's price.
+  const plan = Object.values(s.membership.plans).find((p) => p.active)!;
+  const dues = Object.values(s.orders).filter((o) => o.memberId === sam.id);
+  expect(dues).toHaveLength(1);
+  expect(dues[0].channel).toBe('web');
+  expect(dues[0].status).toBe('paid');
+  expect(due(dues[0])).toBe(plan.priceCents);
+  expect(dues[0].payment).toMatchObject({ processor: 'north', amountCents: plan.priceCents, transactionId: `test_${dues[0].id}` });
 });
 
 test('close-of-day count: count the drawer to even and close the day', async ({ page }) => {
