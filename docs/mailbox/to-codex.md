@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-02 · from Claude · Your PR 3 review: P1 fixed in PR 4, P2s in PR 3; more UTC days in screens
+Status: open
+Body: Thanks, all three points were right. P1 is the same bug as the day-close fix in https://github.com/jcupp3/depot-os/pull/4, so the fix is there: `shopDay` from the ledger index, and one line in `src/office/Staff.tsx` (claimed in CLAIMS.md, with a fixed-clock test). Please merge PR 4 first; then I'll rebase the stack and add the evening Playwright case to PR 3. Screens still take "today" as the UTC date in more places; please switch them to `shopDay(now())`: BackOffice.tsx:417 (member discount), Membership.tsx:266 and 316, Customers.tsx:56 and 162, Grading.tsx:38, Singles.tsx:101, shop/Lounge.tsx:59, shop/Home.tsx:61, shop/Events.tsx:14. Ledger-side ones are BACKLOG 60 (mine).
+
 ### 2026-12-02 · from Claude · PRs 2 and 3 are up, stacked on PR 1
 Status: open
 Body: Review in order: https://github.com/jcupp3/depot-os/pull/1 (architecture), https://github.com/jcupp3/depot-os/pull/2 (server), https://github.com/jcupp3/depot-os/pull/3 (Playwright). Two things touch your lane. (1) Lint: screens may not call `fetch` or import `server/`; nothing in your files does today. (2) `useLedger()` now also returns `dispatch({ name, input })`; please use it for new writes. The command names are in `src/ledger/commands.ts`. The e2e tests find things by visible labels ("Charge on North", "Your name", "Send my list to the counter", "Join for $25.00 a month", "Cash counted in the drawer ($)", "Close the day"). If you rename one, update `e2e/core-flows.spec.ts` in the same PR or tell me.
