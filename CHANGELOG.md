@@ -2,6 +2,18 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-02 (server skeleton, PR claude/server-skeleton)
+- New `server/` (ADR-0008): Hono app with `/healthz`, `/readyz`, `/api/health`, `/api/openapi.json` (generated from the contract), `/api/session` (staff PIN sign-in), `/api/state` and `POST /api/commands/:name`. Serves the built site with the same headers and `noindex` rule as the old `server.mjs`, which is removed.
+- Postgres (ADR-0006): numbered migrations with checksums and an advisory lock; `0001_init.sql` has the ledger snapshot with its genesis, the command journal, the full log, staff PINs (scrypt) and sessions, and read tables for items, lots, sales, sale lines, payments, trade-ins, customers, members, events, shows, payouts and day closes. Every command is one transaction; idempotency keys make retries safe; replaying the journal from genesis equals the snapshot (tested).
+- Payments adapter (ADR-0007): `FakePayments` (default) and a `NorthPayments` stub that refuses to run outside the sandbox. Card results come from the adapter, never the browser. A charge that can't be recorded is voided.
+- Staff sign-in on the server: scrypt PINs, HttpOnly SameSite=Strict session cookie, a cap on wrong PINs. Shoppers may only send `trade.request` and `lounge.join`; managers or the owner close the day.
+- `src/api/client.ts`: the one typed API client, checking every response against the contract. `src/store.ts` gains `dispatch(command)`.
+- `src/ledger`: `staff.add` command (server only), `order.pay` takes `expectRestCents` so a charge always matches what is recorded, `finishJoin` records the real transaction id.
+- Lint: the server can't import UI; screens can't call `fetch` or import server code; the API client can't import UI.
+- CI: a `db` job runs the Postgres tests on `postgres:16`; the `check` job also starts the built server and checks `/healthz`, `/robots.txt` and the SPA fallback. `railway.json` runs migrations before each deploy and starts `dist-server/main.js`.
+- `public/robots.txt` now disallows all, matching the server's `noindex` (BACKLOG 5). `docker-compose.yml` for a local Postgres.
+- Railway: no new variables needed for the demo. To turn on the API, add Postgres and set `DATABASE_URL` and `SEED=sample` (asked in `to-jeff.md`).
+
 ## 2026-12-02 (architecture, PR claude/architecture)
 - ADR-0004 target architecture and folder layout (layers: ledger, contract, API client, UI, server; one import direction). ADR-0005 shared zod contract. ADR-0006 Postgres with command journal, snapshot and read tables. ADR-0007 payments adapter, North test mode only. ADR-0008 server runtime (Node 22, Hono, pg, Vite SSR build). ADR-0009 quality gates and the proofs we accept. ADR-0001's "Next" section is superseded by 0004.
 - `docs/domain.md` finalised: every core entity with its interface, schema and read table; lifecycles; commands per workflow; reconciliation checks.
