@@ -53,7 +53,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 27. [ ] **(Codex)** **Stock list.** Sort and filter by game, age (oldest first), margin, low stock. Bulk edit price for selected items with a preview before saving. Done when bulk edit is covered by a ledger test and a flow test.
 28. [ ] **(Claude)** **Reprice list.** From `pricing.ts` and the singles ledger: every single more than 15% below market, with one-tap "match market" and "keep". Done when accepting writes a history line with old and new price.
 29. [ ] **(Codex)** **Trades screen.** Requests from the website, with the uploaded file name, card list, offer per card and total cash or credit. Accept, counter or decline. Done when a spreadsheet request with 200 cards stays fast and readable (list cut at 40 with "show all").
-30. [ ] **(Claude)** **Shows (Whatnot).** Hold boxes, record sales, settle, release leftovers. Add a CSV import for a Whatnot sales export (make up a sample file with the columns Whatnot's export documents; mark it sample). Done when importing the sample settles a show in a test.
+30. [x] **(Claude)** **Shows (Whatnot).** Hold boxes, record sales, settle, release leftovers. Add a CSV import for a Whatnot sales export (make up a sample file with the columns Whatnot's export documents; mark it sample). Done when importing the sample settles a show in a test.
 31. [ ] **(Codex)** **Customers.** Search by name or phone, see visits, spend, credit, points, Lounge status, want list and slab wishes on one screen. Done when it renders for every sample customer without errors (crawl test).
 32. [ ] **(Claude)** **Staff and roles.** Owner, manager and counter see only what their role allows; the PIN screen is clear about who is signed in. Done when a counter PIN can't open money reports in a flow test.
 33. [ ] **(Claude)** **Ask Depot answers.** Add 10 more plain questions to `askDepot.ts` ("what sold most this week", "what's been sitting over 90 days", "how much credit is out") with tests. Done when each returns figures and a one-line answer.
@@ -81,6 +81,8 @@ Nothing here goes live or needs a real key. Build it so the demo keeps working w
 
 47. [ ] **(Claude)** **Clock as an argument.** Rules in `showDesk`, `askDepot`, `dealFinder`, `customers`, `siteCheck` and `reports` read `Date.now()` or `new Date()`. Pass the time in instead (ADR-0002). Done when `grep -rnE "Date\.now\(\)|new Date\(\)" src/ledger` finds only sample builders and tests.
 48. [ ] **(Claude)** **Catalog into the ledger.** Move the sample catalog data from `src/catalog.ts` under `src/ledger/` and leave card-art helpers in the UI. Done when nothing in `src/ledger/` imports from outside it.
+60. [ ] **(Claude)** **Shop days everywhere.** Many rules still take a day as `iso.slice(0, 10)`, which is the UTC date: check-ins, renewals, events, Ask Depot, the assistant's day. Use `shopDay` from `src/ledger/shopTime.ts`. The day close and same-day void are already fixed. Done when `grep -rn "slice(0, 10)" src/ledger` finds only sample builders and date-only fields, and a test checks an 8 pm visit counts on its own day.
+61. [ ] **(Claude)** **Gift cards keep their North id and fee.** A gift card sold on a card has no transaction id or fee in the ledger, so reconciliation matches it by amount and its fee has nowhere to go. Done when `GiftCard` keeps both and reconciliation matches it by id.
 
 ## G. Ideas waiting on the shop
 
