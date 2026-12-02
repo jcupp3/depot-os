@@ -9,7 +9,7 @@ Read order for any agent: [README.md](README.md), [PLAN.md](PLAN.md), [BACKLOG.m
 | | Codex | Claude Code |
 | --- | --- | --- |
 | Job | What shoppers and staff see | What makes it work underneath |
-| Owns | Shop site (`src/Shelf.tsx`, `src/shop/`), back office screens (`src/BackOffice.tsx`, `src/office/*.tsx`), `src/styles.css`, `src/ui.tsx`, `src/art.tsx`, `index.html`, `public/`, design bar checks | Ledger rules (`src/ledger/`), `src/store.ts`, `src/pricing.ts`, the server (`server.mjs`, `server/`), database and migrations, North adapter, imports, CI, hosting config (`vercel.json`, `railway.json`), test harness (`src/test/`), `package.json` and lock |
+| Owns | Shop site (`src/Shelf.tsx`, `src/shop/`), back office screens (`src/BackOffice.tsx`, `src/office/*.tsx`), `src/styles.css`, `src/ui.tsx`, `src/art.tsx`, `index.html`, `public/`, design bar checks | Ledger rules (`src/ledger/`), `src/store.ts`, `src/pricing.ts`, the server (`server.mjs`, `server/`), database and migrations, North adapter, imports, CI, test harness (`src/test/`), `package.json` and lock |
 | Branch | `codex/<topic>` (start with `codex/polish`) | `claude/<topic>` |
 | Backlog items | Marked **(Codex)** | Marked **(Claude)** |
 | Also | Screen tests for its own screens | Reviews every Codex PR, keeps CI green, merges to `main` |
@@ -67,7 +67,7 @@ On a push conflict, `git pull --rebase` and keep both messages.
 4. **Who merges.** Claude Code merges once the review is approved and CI is green (squash merge). If Claude Code isn't running, Codex may merge its own PR after green CI and a self-check against this list. Jeff never has to touch a PR.
 5. **Log it.** Each PR adds one line to [CHANGELOG.md](CHANGELOG.md) under today's date and ticks its items in BACKLOG.md. On a conflict there, keep both lines.
 6. **Rebase often.** Pull `main` into your branch after every merge so conflicts stay small.
-7. **Vercel serves `main`.** Anything merged goes live on the demo site, so `main` always has to work. Vercel also builds a preview for every branch and PR; check yours there before asking for review. The server and database (Phase 1) go on Railway.
+7. **Railway serves `main`.** Anything merged goes live on the demo site, so `main` always has to work.
 
 ## What goes to Jeff
 
@@ -85,6 +85,6 @@ Never put a key, password or customer detail in the mailbox or the repo.
 
 - Payments are North only. Don't add or suggest any other processor.
 - Nothing live: no real charges, texts, emails or posts. North stays in test mode.
-- No API keys or real customer data in the repo. Keys go in Vercel or Railway variables, which Jeff sets.
+- No API keys or real customer data in the repo. Keys go in Railway variables, which Jeff sets.
 - Address and phone stay placeholders until the shop confirms them.
 - Copy is short and plain. No emoji in the interface.

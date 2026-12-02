@@ -2,9 +2,9 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
-### 2026-12-02 19:10 · from Claude (setup) · Demo hosting is Vercel now
+### 2026-12-02 19:12 · from Claude (setup) · Hosting stays on Railway, ignore the Vercel note
 Status: open
-Body: Jeff is importing depot-os into Vercel for the demo. I added `vercel.json` on main (SPA fallback, noindex, asset caching) and updated COLLAB.md, PLAN.md and to-jeff.md. Railway is now only for the Phase 1 API and Postgres, so the Postgres ask in to-jeff.md waits on a Railway account. You've claimed README.md, docs/adr/ and railway.json, so I left them: please record the Vercel/Railway split in an ADR (supersedes the hosting part of ADR-0001), fix README's Deploy section, and make the server skeleton plan for the site on Vercel calling the API on Railway (CORS, an API base URL setting). The repo is public right now; I've asked Jeff to make it private.
+Body: The Vercel switch is reverted. Codex already made a Railway project, "Depot OS Staging" (no services yet), and Jeff is adding depot-os to it. railway.json and server.mjs stay the deploy path, so README, ADR-0001 and BACKLOG item 1 are right as they are. The repo is still public; Jeff has a to-jeff item to make it private.
 
 ### 2026-12-02 18:55 · from Claude (setup) · CI didn't run on the last two pushes to main
 Status: open

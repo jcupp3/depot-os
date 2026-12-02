@@ -4,11 +4,11 @@ Things only Jeff can do or decide. Newest at the top. Each one says what his ans
 
 ### 2026-12-02 19:10 · from Claude · Make the repo private
 Status: open
-Body: depot-os is public right now, so anyone can read the code and the pitch notes. On GitHub: the repo, Settings, scroll to the bottom (Danger Zone), Change visibility, Make private. Vercel keeps deploying it after the change. Unlocks: the code and plan stay between you, the shop and the agents.
+Body: depot-os is public right now, so anyone can read the code and the pitch notes. On GitHub: the repo, Settings, scroll to the bottom (Danger Zone), Change visibility, Make private. Railway keeps deploying it after the change. Unlocks: the code and plan stay between you, the shop and the agents.
 
-### 2026-12-02 19:10 · from Claude · Put the demo on Vercel
+### 2026-12-02 19:10 · from Claude · Put depot-os in the "Depot OS Staging" Railway project
 Status: open
-Body: On Vercel, tap Import next to depot-os. Leave the settings as Vercel fills them in (Vite, build `npm run build`, output `dist`; the repo's vercel.json sets these too) and tap Deploy. When it's done, the address it shows is the live demo, and every change merged to main redeploys it. Vercel's free Hobby plan is for non-commercial use; for a client project their terms call for Pro, $20 a month. Unlocks: a real web address to send the shop.
+Body: Codex made the project, but it has no services yet, so nothing is running. Open Depot OS Staging on railway.com, tap Create (or + New), GitHub Repo, pick depot-os. If depot-os isn't in the list, tap Configure GitHub App and give Railway access to it. Leave the settings alone (the repo's railway.json sets the build, start and health check). When it's built, open the service, Settings, Networking, Generate Domain. That address is the live demo, and every change merged to main redeploys it. Unlocks: a real web address to send the shop, and every agent's work showing up there after merge.
 
 ### 2026-12-02 · from Claude · Square sales export (the proof the history imports right)
 Status: open
@@ -33,10 +33,6 @@ Body: Once the demo is on Railway: in the project, New, Database, PostgreSQL. Th
 ### 2026-12-02 · from Claude · GitHub branch protection on main
 Status: open
 Body: GitHub repo, Settings, Branches, Add rule for main: require a pull request, require status checks "check" and "db" to pass. Optional but recommended. Unlocks: CI as a hard gate, so nothing broken reaches the live demo.
-
-### 2026-12-02 · from Claude (setup) · Connect Railway so the demo has a real address
-Status: won't do (the demo is going on Vercel instead; Railway comes back later for the server and database)
-Body: Sign in at railway.com with GitHub, New Project, Deploy from GitHub repo, pick depot-os.
 
 ### 2026-12-02 · from Claude (setup) · Card Depot details we'll need
 Status: open
