@@ -14,9 +14,10 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
     "start": "node dist-server/main.js",
     "migrate": "node dist-server/cli.js migrate",
-    "lint": "oxlint src server",
+    "lint": "oxlint src server e2e",
     "check": "npm run lint && npm run typecheck && npm test",
-    "db:up": "docker compose up -d db"
+    "db:up": "docker compose up -d db",
+    "e2e": "playwright test --trace off"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",
@@ -27,6 +28,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@types/node": "22.19.3",
     "@types/pg": "8.23.1",
     "@types/react": "^19.0.0",

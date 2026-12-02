@@ -30,6 +30,7 @@ Then open the address Vite prints. The page has two halves: **The Shelf** (the p
 | `npm test` | All unit and app tests (about 300). Database tests skip unless `DATABASE_URL` is set |
 | `npm run db:up` | Start a local Postgres 16 in Docker (`docker-compose.yml`) |
 | `npm run test:db` | The Postgres tests. Needs `DATABASE_URL` pointing at a database whose name contains `test`; it wipes it |
+| `npm run e2e` | Playwright browser tests (checkout, trade-in, Lounge join, close-of-day count) on desktop and phone sizes, against the built server. Run `npm run build` first |
 | `npm run lint` | Lint, including the layer boundaries (ADR-0002, ADR-0004) |
 | `npm run typecheck` | TypeScript check of the app and the server |
 | `npm run check` | Lint, typecheck and tests together (run before every push) |
@@ -66,7 +67,7 @@ Health: `/healthz` (process up), `/readyz` (database reachable and migrations cu
 
 First staff member on an empty database (Railway shell): `STAFF_PIN=<4-8 digits> node dist-server/cli.js add-staff "Name" owner`. The PIN is stored only as a scrypt hash.
 
-CI (`.github/workflows/ci.yml`) runs on every push and pull request: lint, typecheck, tests, build and a server start check; and the Postgres tests against a `postgres:16` service.
+CI (`.github/workflows/ci.yml`) runs on every push and pull request: lint, typecheck, tests, build and a server start check; the Postgres tests against a `postgres:16` service; and the Playwright browser tests.
 
 ## How it's built
 
