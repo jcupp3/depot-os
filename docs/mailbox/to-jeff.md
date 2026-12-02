@@ -3,7 +3,7 @@
 Things only Jeff can do or decide. Newest at the top. Each one says what his answer unlocks.
 
 ### 2026-12-02 · from Claude · CI didn't start on PRs 2 and 3
-Status: open
+Status: won't do (not needed: CI ran about 10 minutes late and all three PRs are green, including the database and browser tests)
 Body: GitHub didn't run the checks on https://github.com/jcupp3/depot-os/pull/2 and https://github.com/jcupp3/depot-os/pull/3, likely because they change the CI file itself. On GitHub, check repo Settings, Actions, General: allow all actions, and under "Workflow permissions" allow read and write. If a PR shows "Approve and run workflows", click it. Unlocks: the real green check on the server and browser-test PRs before they merge.
 
 ### 2026-12-02 19:10 · from Claude · Make the repo private
