@@ -1,6 +1,6 @@
 // Who's on the till, what each role can do, and closing out the day.
 import { useState } from 'react';
-import { PERM_LABEL, ROLE_LABEL, ROLE_PERMS, addStaff, can, closeDay, daySheet, onShift, setFloat, setRole, signIn, signOut, type Perm } from '../ledger';
+import { PERM_LABEL, ROLE_LABEL, ROLE_PERMS, addStaff, can, closeDay, daySheet, onShift, setFloat, setRole, shopDay, signIn, signOut, type Perm } from '../ledger';
 import type { Role } from '../ledger';
 import { Pill, ViewProps, fmtDate, fmtTime, money, now } from '../ui';
 import { Head, Seg } from './kit';
@@ -62,7 +62,8 @@ export function Till({ s, run }: ViewProps) {
 }
 
 function CloseDay({ s, run }: ViewProps) {
-  const today = now().slice(0, 10);
+  // The shop's day, not the UTC date: at 8 pm in Pittsburgh it is already tomorrow in UTC.
+  const today = shopDay(now());
   const [date, setDate] = useState(today);
   const d = daySheet(s, date);
   const [count, setCount] = useState('');
