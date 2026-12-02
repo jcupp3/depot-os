@@ -20,15 +20,15 @@ Read with [BACKLOG.md](BACKLOG.md) (the ordered work list) and [README.md](READM
 | Piece | What runs there | Why |
 | --- | --- | --- |
 | GitHub (this private repo) | All the code | One home; every change is tracked |
-| Railway | The app server and the Postgres database | One bill, simple deploys, the database sits next to the app |
-| Website | Served by the same Railway app at first; Vercel later only if needed | Saves a second bill until there's a reason |
+| Vercel | The website and the demo, built from `main` on every merge, with a preview for every branch | Fast pages, preview links for review, no server to run |
+| Railway (Phase 1) | The API server and the Postgres database | Simple deploys, the database sits next to the app |
 | Cloudflare R2 | Card and product photos | Cheap storage, no fees when shoppers view photos |
 | North | Counter terminal, website checkout, reporting | The shop's payments. North only, no other processor |
 | Claude API | Reading card photos and the staff assistant | Pay per use |
 | Card price source | Market prices for singles | Paid plan with a store license |
 | Twilio (later) | Texts to customers who opted in | Pay per text |
 
-Today the demo is a static Vite build served by `server.mjs` on Railway (see `railway.json`). Phase 1 adds the API and Postgres to the same Railway project.
+Today the demo is a static Vite build on Vercel (`vercel.json`). Phase 1 adds the API and Postgres on Railway; the website on Vercel calls that API. `server.mjs` and `railway.json` stay for that.
 
 ## Monthly running costs
 
@@ -36,16 +36,16 @@ Passed to the providers at cost. Estimates are for one shop, a few staff and nor
 
 | Service | Plan | Price as listed | Estimate |
 | --- | --- | --- | --- |
-| Railway | Pro | $20/month including $20 of usage | $20 to $40 |
+| Vercel | Pro (Hobby is non-commercial only) | $20/month including $20 of usage | $20 |
+| Railway (from Phase 1) | Pro | $20/month including $20 of usage | $20 to $40 |
 | Cloudflare R2 | Pay as you go | $0.015 per GB a month, first 10 GB free, no download fees | $0 to $2 |
 | Pokémon Price Tracker | Business | $99/month; its license page says a storefront showing prices needs Business | $99 |
 | Scrydex (option) | Starter or Growth | $29 or $99/month | $29 to $99, store license not checked yet |
 | Claude API | Pay per use | Sonnet $2 in / $10 out, Haiku $0.10 / $0.50 per million tokens | $10 to $40 (estimate) |
 | Twilio (Phase 6) | Pay per text | $0.0083 per text plus carrier fees, $1.15/month per number, business texting registration | $10 to $30 |
-| Vercel | Only if used | $20/month | $0 now |
 | Domain | Yearly | Not checked | Small |
 
-About $130 to $210 a month in all, mostly the price source. North processing fees are separate and come out of each sale.
+About $150 to $230 a month in all once the server is running, mostly the price source. Until Phase 1, only Vercel ($20). North processing fees are separate and come out of each sale.
 
 ## Features by area
 
@@ -116,8 +116,8 @@ Hours are rough and include testing.
 
 | Phase | What | Hours | Needs from Jeff | Needs from the shop |
 | --- | --- | --- | --- | --- |
-| 0. Online | Repo, Railway, domain; the demo live at a real address | 6 to 10 | Repo (done), Railway account | Domain name, or OK to buy one |
-| 1. Real system | Server, Postgres, staff sign-in, phones as the main device | 40 to 60 | | Staff list and roles |
+| 0. Online | Repo, Vercel, domain; the demo live at a real address | 6 to 10 | Repo (done), Vercel account, make the repo private | Domain name, or OK to buy one |
+| 1. Real system | Server and Postgres on Railway, staff sign-in, phones as the main device | 40 to 60 | Railway account | Staff list and roles |
 | 2. Real stock | Import items, costs, customers; barcode receiving; photo storage | 25 to 35 | | Export from the current system, membership details, hours, address, logo |
 | 3. North | Counter terminal, website checkout, Lounge billing, end of day matched to North | 30 to 50 | North merchant setup, terminal, API access | Sign the switch, recent statement |
 | 4. Card scanning | Snap a card to identify and price it, live prices | 30 to 40 | Price source plan, Claude API key | How they grade and price singles |

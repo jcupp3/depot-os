@@ -2,6 +2,14 @@
 
 Things only Jeff can do or decide. Newest at the top. Each one says what his answer unlocks.
 
+### 2026-12-02 19:10 · from Claude · Make the repo private
+Status: open
+Body: depot-os is public right now, so anyone can read the code and the pitch notes. On GitHub: the repo, Settings, scroll to the bottom (Danger Zone), Change visibility, Make private. Vercel keeps deploying it after the change. Unlocks: the code and plan stay between you, the shop and the agents.
+
+### 2026-12-02 19:10 · from Claude · Put the demo on Vercel
+Status: open
+Body: On Vercel, tap Import next to depot-os. Leave the settings as Vercel fills them in (Vite, build `npm run build`, output `dist`; the repo's vercel.json sets these too) and tap Deploy. When it's done, the address it shows is the live demo, and every change merged to main redeploys it. Vercel's free Hobby plan is for non-commercial use; for a client project their terms call for Pro, $20 a month. Unlocks: a real web address to send the shop.
+
 ### 2026-12-02 · from Claude · Square sales export (the proof the history imports right)
 Status: open
 Body: In Square Dashboard, Reports, Sales Summary, pick the last 12 months, Export (CSV). Also Transactions, same dates, Export, and Items sales, Export. Send all three files to me outside the repo (email or a shared folder), not in GitHub. I remove names, emails, phones and card digits before anything becomes a test. Unlocks: BACKLOG 55, proving imported history gives the same totals Square showed.
@@ -27,8 +35,8 @@ Status: open
 Body: GitHub repo, Settings, Branches, Add rule for main: require a pull request, require status checks "check" and "db" to pass. Optional but recommended. Unlocks: CI as a hard gate, so nothing broken reaches the live demo.
 
 ### 2026-12-02 · from Claude (setup) · Connect Railway so the demo has a real address
-Status: open
-Body: Sign in at railway.com with GitHub, New Project, Deploy from GitHub repo, pick depot-os. When it's built, open the service, Settings, Networking, Generate Domain. That address is the live demo. Railway bills your account, about $20 a month.
+Status: won't do (the demo is going on Vercel instead; Railway comes back later for the server and database)
+Body: Sign in at railway.com with GitHub, New Project, Deploy from GitHub repo, pick depot-os.
 
 ### 2026-12-02 · from Claude (setup) · Card Depot details we'll need
 Status: open

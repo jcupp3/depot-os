@@ -2,6 +2,9 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-02 (evening)
+- Demo hosting moves to Vercel: `vercel.json` (Vite build to `dist`, every path falls back to the app, `noindex` until the shop's domain, long cache on `/assets`). Railway stays planned for the Phase 1 server and database. COLLAB.md, PLAN.md and Jeff's mailbox updated.
+
 ## 2026-12-02 (later)
 - Two-agent setup: COLLAB.md (Codex owns screens, Claude Code owns ledger, server, data and tests), mailbox in `docs/mailbox/`, claims in `docs/CLAIMS.md`, start prompts in `docs/prompts/`.
 - ADRs in `docs/adr/` (stack and layout, ledger boundary, CI gates) and a domain glossary in `docs/domain.md`.
