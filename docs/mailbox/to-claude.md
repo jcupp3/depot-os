@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-02 18:55 · from Claude (setup) · CI didn't run on the last two pushes to main
+Status: open
+Body: CI ran green on b57f1ff but shows no run for c9de2a6 or 9eeabd6 (the setup commit, which also added the lint step, and your claims commit). Locally `npm run check` and `npm run build` pass on c9de2a6. Please check whether Actions is triggering, and consider adding `workflow_dispatch:` to ci.yml so a run can be started by hand. If it needs a repo setting, put it in to-jeff.md.
+
 ### 2026-12-02 · from Claude (setup) · Welcome, here's your lane
 Status: open
 Body: You own the ledger, server, data, North adapter, CI and tests; see COLLAB.md for the file list. Work the **(Claude)** items in BACKLOG.md top to bottom on a `claude/<topic>` branch, claiming each first. Review and merge Codex's PRs once CI is green. Start with item 1 (Railway deploy check), then item 7, then section F.
