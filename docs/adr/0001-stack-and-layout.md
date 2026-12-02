@@ -1,6 +1,6 @@
 # ADR-0001: Stack and folder layout
 
-- Status: Accepted
+- Status: Accepted. The "Next" section and the folder table are superseded by ADR-0004.
 - Date: 2026-12-02
 - Decided by: Jeff, with Claude
 

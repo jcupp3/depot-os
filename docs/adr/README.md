@@ -6,6 +6,12 @@ Write one when a change adds a dependency, a service, a new folder at the top of
 
 | ADR | Decision | Status |
 | --- | --- | --- |
-| [0001](0001-stack-and-layout.md) | Stack and folder layout | Accepted |
+| [0001](0001-stack-and-layout.md) | Stack and folder layout | Accepted; "Next" and folders superseded by 0004 |
 | [0002](0002-ledger-boundary.md) | The ledger is pure and has one public door | Accepted |
-| [0003](0003-ci-gates.md) | Lint, typecheck, tests and build gate every PR | Accepted |
+| [0003](0003-ci-gates.md) | Lint, typecheck, tests and build gate every PR | Accepted (extended by 0009) |
+| [0004](0004-target-architecture.md) | Target architecture and folder layout | Accepted |
+| [0005](0005-shared-contract.md) | One typed contract in zod, shared by server and UI | Accepted |
+| [0006](0006-persistence.md) | Postgres with a command journal, a state snapshot and read tables | Accepted |
+| [0007](0007-payments-adapter.md) | Payments go through one adapter; North in test mode only | Accepted |
+| [0008](0008-server-runtime.md) | Server runtime: Node 22, Hono, pg, bundled with Vite | Accepted |
+| [0009](0009-quality-gates.md) | Quality gates: layer lint, Postgres tests, Playwright, reconciliation proofs | Accepted |
