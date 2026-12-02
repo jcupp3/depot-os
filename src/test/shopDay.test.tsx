@@ -17,7 +17,7 @@ describe('close the day in the evening', () => {
       for (let n = x; n; n = n.parentNode) if (n.classList?.contains('side')) return true;
       return false;
     };
-    click(buttons().find((b) => inSide(b) && /^Close and staff/.test(label(b))));
+    click(buttons().find((b) => inSide(b) && label(b).startsWith('Close and staff')));
     const day = inputs().find((e: any) => e.localName === 'input' && e.type === 'date');
     expect(day.value).toBe('2026-12-02');
   });
