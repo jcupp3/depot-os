@@ -57,7 +57,7 @@ describe('the shop site', () => {
   });
 });
 
-import { siteCheck } from './office/siteCheck';
+import { siteCheck } from './ledger/siteCheck';
 describe('website check in the back office', () => {
   it('flags sold-out sealed and singles with no market price', () => {
     const c = siteCheck(s);

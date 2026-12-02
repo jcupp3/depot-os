@@ -1,0 +1,97 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": [
+    "typescript",
+    "react",
+    "unicorn"
+  ],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "react-hooks/rules-of-hooks": "error",
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": [
+              "**/ledger/*",
+              "!**/ledger/index"
+            ],
+            "message": "Import the ledger through its public index (../ledger), not its inner files. See docs/adr/0002-ledger-boundary.md."
+          }
+        ]
+      }
+    ],
+    "react/purity": "warn",
+    "react/refs": "warn",
+    "react/immutability": "warn",
+    "react/static-components": "warn",
+    "react-hooks/exhaustive-deps": "warn"
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/ledger/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "The ledger is pure: no React. See docs/adr/0002-ledger-boundary.md."
+              },
+              {
+                "name": "react-dom",
+                "message": "The ledger is pure: no React. See docs/adr/0002-ledger-boundary.md."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "../office/*",
+                  "../shop/*",
+                  "../ui",
+                  "../art",
+                  "../App",
+                  "../BackOffice",
+                  "../Shelf",
+                  "../store",
+                  "../main"
+                ],
+                "message": "The ledger can't import UI code. See docs/adr/0002-ledger-boundary.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "src/test/**"
+      ],
+      "rules": {
+        "no-restricted-imports": "off",
+        "unicorn/no-useless-spread": "off",
+        "typescript/no-this-alias": "off"
+      }
+    },
+    {
+      "files": [
+        "src/Shelf.tsx"
+      ],
+      "rules": {
+        "no-restricted-imports": "off"
+      }
+    }
+  ],
+  "ignorePatterns": [
+    "dist",
+    "node_modules"
+  ]
+}

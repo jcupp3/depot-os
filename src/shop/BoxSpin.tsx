@@ -4,7 +4,7 @@
 // Respects reduced motion: no auto-spin, and a still first frame until someone drags.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { artFor, type Art } from '../catalog';
-import type { Product } from '../ledger/types';
+import type { Product } from '../ledger';
 
 export const SPIN_FRAMES = 24;
 const STEP_PX = 12;

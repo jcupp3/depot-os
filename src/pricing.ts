@@ -4,7 +4,7 @@
 //  - PSA 9 and 10, and recent sold prices: no free feed exists, so staff tap a search, look, and save what they saw.
 // Prices are cached on the card with the time they were read and refreshed after a day.
 
-import type { CardInfo, Comps, CompSale, LedgerState } from './ledger/types';
+import type { CardInfo, Comps, CompSale, LedgerState } from './ledger';
 
 export const TCGDEX_BASE = 'https://api.tcgdex.net/v2/en';
 export const SCRYFALL_BASE = 'https://api.scryfall.com';

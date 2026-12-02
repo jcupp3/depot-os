@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { emptyLedger } from './ledger/ledger';
-import { sampleLedger } from './ledger/sample';
-import { LedgerError, LedgerState } from './ledger/types';
+import { emptyLedger } from './ledger';
+import { sampleLedger } from './ledger';
+import { LedgerError, LedgerState } from './ledger';
 
 export const STORE_KEY = 'depot-os-demo-v26';
 const KEY = STORE_KEY;

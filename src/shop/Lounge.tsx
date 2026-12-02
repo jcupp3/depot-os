@@ -1,11 +1,11 @@
 // The Shelf's lounge and account page: what members get, and a member's own card, points, credit and pickups.
 import { useState } from 'react';
-import { checkIn } from '../ledger/customers';
-import { cancelJoin, finishJoin, startJoin } from '../ledger/joinOnline';
-import { orderTotal } from '../ledger/ledger';
-import { defaultPlan, memberStatus, planOf, planPerks, pointsOf } from '../ledger/membership';
+import { checkIn } from '../ledger';
+import { cancelJoin, finishJoin, startJoin } from '../ledger';
+import { orderTotal } from '../ledger';
+import { defaultPlan, memberStatus, planOf, planPerks, pointsOf } from '../ledger';
 import { Money, Pill, ViewProps, fmtDate, money, now, orderLabel, pickupLine, testFee } from '../ui';
-import type { LedgerState } from '../ledger/types';
+import type { LedgerState } from '../ledger';
 
 export function Lounge({ s, run, shopperId, setShopper }: ViewProps & { shopperId: string | null; setShopper: (id: string | null) => void }) {
   const me = shopperId ? s.customers[shopperId] : undefined;

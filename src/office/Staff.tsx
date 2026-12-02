@@ -1,7 +1,7 @@
 // Who's on the till, what each role can do, and closing out the day.
 import { useState } from 'react';
-import { PERM_LABEL, ROLE_LABEL, ROLE_PERMS, addStaff, can, closeDay, daySheet, onShift, setFloat, setRole, signIn, signOut, type Perm } from '../ledger/staff';
-import type { Role } from '../ledger/types';
+import { PERM_LABEL, ROLE_LABEL, ROLE_PERMS, addStaff, can, closeDay, daySheet, onShift, setFloat, setRole, signIn, signOut, type Perm } from '../ledger';
+import type { Role } from '../ledger';
 import { Pill, ViewProps, fmtDate, fmtTime, money, now } from '../ui';
 import { Head, Seg } from './kit';
 import { TaxDesk } from './Tax';

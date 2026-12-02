@@ -2,7 +2,7 @@
 // Mostly Pokémon sealed, plus sports wax, other TCGs, a few raw singles and slabs.
 // Prices and costs are sample numbers for the demo, not quotes.
 
-import type { CardInfo, ProductKind } from './ledger/types';
+import type { CardInfo, ProductKind } from './ledger';
 
 export type ArtShape =
   | 'booster-box'

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { artFor } from './catalog';
 import { ProductArt } from './art';
-import { fmt } from './ledger/ledger';
-import type { Channel, LedgerState, Order, Product } from './ledger/types';
+import { fmt } from './ledger';
+import type { Channel, LedgerState, Order, Product } from './ledger';
 
 export type Run = (fn: (s: LedgerState) => LedgerState, ok?: string) => boolean;
 

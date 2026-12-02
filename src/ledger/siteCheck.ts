@@ -1,7 +1,7 @@
 // What the public site is showing that staff should fix: sold-out cards on the shelf, singles with no market price, items with no description.
-import { stockOf } from '../ledger/ledger';
-import { marketFor } from '../ledger/singles';
-import type { LedgerState } from '../ledger/types';
+import { stockOf } from './ledger';
+import { marketFor } from './singles';
+import type { LedgerState } from './types';
 
 export function siteCheck(s: LedgerState, today = new Date().toISOString().slice(0, 10)) {
   const live = Object.values(s.products).filter((p) => p.active && !p.ticketFor);

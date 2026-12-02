@@ -1,12 +1,12 @@
 // Gift cards, layaway and consignment: money and items the shop is holding for someone else.
 import { useState } from 'react';
-import { guarded } from '../ledger/staff';
-import { orderTotal } from '../ledger/ledger';
+import { guarded } from '../ledger';
+import { orderTotal } from '../ledger';
 import {
   cancelLayaway, consignItem, consignedOnShelf, consignorBalance, findGiftCard, giftCardSummary, issueGiftCard, layawayPaid, layawayStatus, layawaySummary,
   payConsignor, payLayaway, returnToConsignor, savePolicies, validCode, voidGiftCard,
-} from '../ledger/storeMoney';
-import type { GiftCard, LedgerState } from '../ledger/types';
+} from '../ledger';
+import type { GiftCard, LedgerState } from '../ledger';
 import { Pill, ViewProps, fmtDate, money, now, testFee } from '../ui';
 import { CustomerPicker } from './Customers';
 import { Head, Seg } from './kit';

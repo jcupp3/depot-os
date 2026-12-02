@@ -4,9 +4,9 @@ import { useState } from 'react';
 import {
   KIND_LABEL, addIncoming, addNote, ageText, alertsFor, depotLineText, dropFeed, dropSummary, incomingBoard, mapPins, markIncomingShipped,
   moderateReport, receiveIncoming, removeNote, reviewQueue,
-} from '../ledger/dropDesk';
-import { guarded, onShift } from '../ledger/staff';
-import type { LedgerState } from '../ledger/types';
+} from '../ledger';
+import { guarded, onShift } from '../ledger';
+import type { LedgerState } from '../ledger';
 import { Pill, ViewProps, fmtDate, money, now } from '../ui';
 import { Head, Seg } from './kit';
 

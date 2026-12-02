@@ -1,8 +1,8 @@
 // Deal finder screen: other people's listings next to the shop's own market prices. Reads only.
 import { useMemo, useState } from 'react';
-import { dealSummary, findDeals, type DealRow } from '../ledger/dealFinder';
-import { sampleListings } from '../ledger/dealSample';
-import type { LedgerState } from '../ledger/types';
+import { dealSummary, findDeals, type DealRow } from '../ledger';
+import { sampleListings } from '../ledger';
+import type { LedgerState } from '../ledger';
 import { Money, Pill, fmtTime, money, now } from '../ui';
 import { Seg } from './kit';
 

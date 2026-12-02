@@ -1,7 +1,7 @@
 // Staff photo guide: how to shoot a box on a turntable so it spins on the website, and a place to try the photos.
 import { useEffect, useMemo, useState } from 'react';
-import { stockOf } from '../ledger/ledger';
-import type { LedgerState } from '../ledger/types';
+import { stockOf } from '../ledger';
+import type { LedgerState } from '../ledger';
 import { BoxSpin, SPIN_FRAMES, frameName } from '../shop/BoxSpin';
 import { ViewProps } from '../ui';
 

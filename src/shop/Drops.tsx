@@ -5,10 +5,10 @@ import { useState } from 'react';
 import {
   AGE_LABEL, KIND_LABEL, SHELF_LABEL, addReport, addWatch, ageText, alertsFor, confirmReport, depotLine, depotLineText, dropCalendar, dropFeed,
   flagReport, incomingBoard, mapPins, removeWatch, truckReports, type DepotLine, type MapPin,
-} from '../ledger/dropDesk';
-import { addWant, cancelOrder, createOrder, orderTotal, recordPayment, setPaymentFee } from '../ledger/ledger';
-import { sampleReleases } from '../ledger/showDeskSample';
-import type { LedgerState, ReportKind, ShelfCount } from '../ledger/types';
+} from '../ledger';
+import { addWant, cancelOrder, createOrder, orderTotal, recordPayment, setPaymentFee } from '../ledger';
+import { sampleReleases } from '../ledger';
+import type { LedgerState, ReportKind, ShelfCount } from '../ledger';
 import { Art, Pill, Run, fmtDate, money, now, pickupLine, testFee } from '../ui';
 import { Cal, calFor } from './Polish';
 

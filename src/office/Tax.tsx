@@ -1,8 +1,8 @@
 // Sales tax: the rate, what gets taxed, and what to put on the PA return.
 import { useState } from 'react';
-import { guarded } from '../ledger/staff';
-import { pctLabel, saveTax, taxReport } from '../ledger/tax';
-import type { TaxPart } from '../ledger/types';
+import { guarded } from '../ledger';
+import { pctLabel, saveTax, taxReport } from '../ledger';
+import type { TaxPart } from '../ledger';
 import { Pill, ViewProps, fmtDate, money, now } from '../ui';
 
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);

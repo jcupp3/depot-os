@@ -68,7 +68,7 @@ export function voidGiftCard(state: LedgerState, code: string, at: string, reaso
   return s;
 }
 
-function useGift(s: LedgerState, code: string, cents: number, at: string, ref: string): LedgerState {
+function spendGift(s: LedgerState, code: string, cents: number, at: string, ref: string): LedgerState {
   const g = findGiftCard(s, code);
   if (!g) throw new LedgerError('not_found', validCode(code) ? 'No gift card with that code' : "That code doesn't check out. Look again at the card.");
   if (g.status !== 'active') throw new LedgerError('bad_state', `Gift card ${g.code} was voided`);
@@ -107,7 +107,7 @@ export function payOrder(state: LedgerState, input: PayInput): LedgerState {
   let s = state;
   if (input.gift && input.gift.cents > 0) {
     int(input.gift.cents, 'Gift card amount', 1);
-    s = useGift(s, input.gift.code, input.gift.cents, input.at, `order ${o.number}`);
+    s = spendGift(s, input.gift.code, input.gift.cents, input.at, `order ${o.number}`);
     tenders.push({ kind: 'gift', ref: findGiftCard(s, input.gift.code)!.code, cents: input.gift.cents });
   }
   if (input.credit && input.credit.cents > 0) {

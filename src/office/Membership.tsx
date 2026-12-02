@@ -1,7 +1,7 @@
 // Membership program settings, renewals and a member's plan panel.
 // Anything the shop hasn't told us shows as "Shop to fill in"; sample values are labeled as samples.
 import { useState } from 'react';
-import { guarded } from '../ledger/staff';
+import { guarded } from '../ledger';
 import {
   BILLING_LABEL,
   PLAN_FIELDS,
@@ -19,8 +19,8 @@ import {
   saveProgram,
   savePlan,
   setRenewal,
-} from '../ledger/membership';
-import type { Billing, LedgerState, MemberPlan } from '../ledger/types';
+} from '../ledger';
+import type { Billing, LedgerState, MemberPlan } from '../ledger';
 import { Pill, ViewProps, fmtDate, money, now } from '../ui';
 
 const FILL = 'Shop to fill in';

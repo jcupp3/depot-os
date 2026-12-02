@@ -1,6 +1,6 @@
 // The assistant desk: what staff assistants asked for, one-tap approval, a place to try a call, and the full audit log.
 import { useMemo, useState } from 'react';
-import { ACTIONS, approveProposal, callAction, daySummary, declineProposal, toolManifest, waitingProposals, type CallResult } from '../ledger/assist';
+import { ACTIONS, approveProposal, callAction, daySummary, declineProposal, toolManifest, waitingProposals, type CallResult } from '../ledger';
 import { Pill, ViewProps, fmtTime, now } from '../ui';
 import { Head } from './kit';
 

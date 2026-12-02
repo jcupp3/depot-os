@@ -1,11 +1,11 @@
 // The owner's side: every screen reads and writes the same ledger as The Shelf.
 import { Fragment, useMemo, useState } from 'react';
-import { can, guarded } from './ledger/staff';
+import { can, guarded } from './ledger';
 import { Assistant } from './office/Assistant';
 import { DropDesk } from './office/DropDesk';
-import { reviewQueue } from './ledger/dropDesk';
+import { reviewQueue } from './ledger';
 import { PhotoGuide } from './office/PhotoGuide';
-import { dailyList, waitingProposals, type DailyKey } from './ledger/assist';
+import { dailyList, waitingProposals, type DailyKey } from './ledger';
 import {
   addProduct,
   batchesFor,
@@ -32,9 +32,9 @@ import {
   splitCase,
   stockOf,
   taxOn,
-} from './ledger/ledger';
-import { inventoryValue, salesSummary, showSettlement } from './ledger/reports';
-import { LedgerError, type LedgerState, type Order, type Product, type ProductKind } from './ledger/types';
+} from './ledger';
+import { inventoryValue, salesSummary, showSettlement } from './ledger';
+import { LedgerError, type LedgerState, type Order, type Product, type ProductKind } from './ledger';
 import { runChecks } from './proof';
 import { Head, Seg, Stepper, useWedgeScan } from './office/kit';
 import { CustomerPicker } from './office/Customers';
@@ -45,11 +45,11 @@ import { OnTill, StaffDesk } from './office/Staff';
 import { EventDesk } from './office/EventDesk';
 import { AskDepot } from './office/AskDepot';
 import { ShowDesk } from './office/ShowDesk';
-import { layawaySummary, payOrder, startLayaway, belowFloor } from './ledger/storeMoney';
-import { pctLabel, taxPreview } from './ledger/tax';
-import { payWithCredit, checkedInToday } from './ledger/customers';
-import { priceGaps } from './ledger/singles';
-import { defaultPlan, memberDiscountCents, memberStatus, planDiscountCents, planOf, planPerks } from './ledger/membership';
+import { layawaySummary, payOrder, startLayaway, belowFloor } from './ledger';
+import { pctLabel, taxPreview } from './ledger';
+import { payWithCredit, checkedInToday } from './ledger';
+import { priceGaps } from './ledger';
+import { defaultPlan, memberDiscountCents, memberStatus, planDiscountCents, planOf, planPerks } from './ledger';
 import { Art, CH_LABEL, Money, MEMBER_PCT, Pill, ViewProps, bySku, fmtDate, fmtTime, memberPrice, money, now, orderLabel, testFee } from './ui';
 
 // ---------------------------------------------------------------- navigation

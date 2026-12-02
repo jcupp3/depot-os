@@ -25,11 +25,11 @@ import {
   suggestedRounds,
   updateEvent,
   type EntryStatus,
-} from '../ledger/events';
-import { payWithCredit } from '../ledger/customers';
-import { orderTotal, recordPayment, setPaymentFee, stockOf } from '../ledger/ledger';
-import { guarded } from '../ledger/staff';
-import type { LedgerState, StoreEvent } from '../ledger/types';
+} from '../ledger';
+import { payWithCredit } from '../ledger';
+import { orderTotal, recordPayment, setPaymentFee, stockOf } from '../ledger';
+import { guarded } from '../ledger';
+import type { LedgerState, StoreEvent } from '../ledger';
 import { Pill, ViewProps, fmtDate, fmtClock, money, now, testFee } from '../ui';
 import { CustomerPicker } from './Customers';
 import { Head, Seg } from './kit';
@@ -150,7 +150,7 @@ function NewEvent({ s, run, onMade }: ViewProps & { onMade: (id: string) => void
           memberFeeCents: f.member.trim() ? dollars(f.member) : undefined,
           kit: f.kit ? { productId: f.kit, qty: Number(f.kitQty) || 1 } : undefined,
           taxEntry: f.tax,
-          prizes: { poolCents: dollars(f.pool || '0'), splitPct: f.split.split(/[\/,\s]+/).filter(Boolean).map(Number), perPlayerCents: dollars(f.each || '0') },
+          prizes: { poolCents: dollars(f.pool || '0'), splitPct: f.split.split(/[/,\s]+/).filter(Boolean).map(Number), perPlayerCents: dollars(f.each || '0') },
           at: now(),
         });
         id = r.eventId;

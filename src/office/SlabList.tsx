@@ -1,9 +1,9 @@
 // Slab buyer list: who wants which slabs, and first look before a new slab goes on the website.
 import { useState } from 'react';
-import { addSlabWant, draftFirstLookAlerts, endFirstLook, removeSlabWant, slabBoard, startFirstLook } from '../ledger/slabBuyers';
-import { onShift } from '../ledger/staff';
-import { gradeLabel } from '../ledger/singles';
-import type { Grader } from '../ledger/types';
+import { addSlabWant, draftFirstLookAlerts, endFirstLook, removeSlabWant, slabBoard, startFirstLook } from '../ledger';
+import { onShift } from '../ledger';
+import { gradeLabel } from '../ledger';
+import type { Grader } from '../ledger';
 import { Pill, ViewProps, fmtTime, money, now } from '../ui';
 import { CustomerPicker } from './Customers';
 

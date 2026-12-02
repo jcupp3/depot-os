@@ -1,6 +1,6 @@
 // Customer messages: drafts staff approve. The demo never sends anything.
 import { useState } from 'react';
-import { upcomingEvents } from '../ledger/events';
+import { upcomingEvents } from '../ledger';
 import {
   CH_NAME,
   allGames,
@@ -19,9 +19,9 @@ import {
   segmentLabel,
   setConsent,
   setContact,
-} from '../ledger/marketing';
-import { guarded, onShift } from '../ledger/staff';
-import type { Campaign, LedgerState, MsgChannel, Segment } from '../ledger/types';
+} from '../ledger';
+import { guarded, onShift } from '../ledger';
+import type { Campaign, LedgerState, MsgChannel, Segment } from '../ledger';
 import { Pill, ViewProps, fmtDate, fmtTime, now } from '../ui';
 import { Seg } from './kit';
 

@@ -1,23 +1,23 @@
 // Singles and slabs: market prices, repricing, buying cards over the counter, and what's worth grading.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { guarded } from '../ledger/staff';
-import { setShelfPrice, stockOf } from '../ledger/ledger';
-import { CONDITIONS, applyComps, buyCard, buyOffer, gradeLabel, gradingUpside, marketFor, priceGaps, setComps } from '../ledger/singles';
+import { guarded } from '../ledger';
+import { setShelfPrice, stockOf } from '../ledger';
+import { CONDITIONS, applyComps, buyCard, buyOffer, gradeLabel, gradingUpside, marketFor, priceGaps, setComps } from '../ledger';
 import { freeQuote, hasFreeSource, refreshStale, searchLinks, withEntered } from '../pricing';
-import type { CardInfo, Comps, Condition, Grader, LedgerState } from '../ledger/types';
+import type { CardInfo, Comps, Condition, Grader, LedgerState } from '../ledger';
 import { Art, Money, Pill, ViewProps, fmtDate, money, now } from '../ui';
 import type { Go, Nav } from '../BackOffice';
 import { Head, ScanBox, Seg } from './kit';
 import { CustomerPicker } from './Customers';
-import { findBySkuOrUpc } from '../ledger/ledger';
-import { openTrades } from '../ledger/trades';
+import { findBySkuOrUpc } from '../ledger';
+import { openTrades } from '../ledger';
 import { TradeRequests } from './Trades';
 import { Grading } from './Grading';
 import { BuyDesk } from './BuyDesk';
-import { lateSubmissions } from '../ledger/grading';
+import { lateSubmissions } from '../ledger';
 import { SlabList } from './SlabList';
 import { DealFinder } from './DealFinder';
-import { slabBoard } from '../ledger/slabBuyers';
+import { slabBoard } from '../ledger';
 
 type Props = ViewProps & { go: Go; nav: Nav };
 type Tab = 'case' | 'reprice' | 'buy' | 'lots' | 'trades' | 'grade' | 'slabs' | 'deals';

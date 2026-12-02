@@ -1,7 +1,7 @@
 // Grading desk: what's worth sending, building and sending a submission, entering grades, and what each slab really cost.
 import { useState } from 'react';
-import { stockOf } from '../ledger/ledger';
-import { GRADING_FEE_CENTS, gradeLabel, gradingUpside } from '../ledger/singles';
+import { stockOf } from '../ledger';
+import { GRADING_FEE_CENTS, gradeLabel, gradingUpside } from '../ledger';
 import {
   GRADING_TIERS,
   addCardToSubmission,
@@ -14,8 +14,8 @@ import {
   removeCardFromSubmission,
   slabLines,
   type GradeResult,
-} from '../ledger/grading';
-import type { Grader, LedgerState, Submission } from '../ledger/types';
+} from '../ledger';
+import type { Grader, LedgerState, Submission } from '../ledger';
 import { Art, Money, Pill, ViewProps, fmtDate, money, now } from '../ui';
 
 const GRADERS: Grader[] = ['PSA', 'BGS', 'CGC', 'SGC'];

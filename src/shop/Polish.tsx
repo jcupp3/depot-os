@@ -3,11 +3,11 @@
 // Every number comes from the ledger. Motion is skipped for people who ask for reduced motion, and
 // nothing is hidden until the browser shows it can animate, so the page reads fine with no script.
 import { useEffect, useRef, type ReactNode } from 'react';
-import { stockOf } from '../ledger/ledger';
-import { seatsLeft } from '../ledger/events';
-import { onFirstLook } from '../ledger/slabBuyers';
-import { gradeLabel } from '../ledger/singles';
-import type { LedgerState, Product, StoreEvent } from '../ledger/types';
+import { stockOf } from '../ledger';
+import { seatsLeft } from '../ledger';
+import { onFirstLook } from '../ledger';
+import { gradeLabel } from '../ledger';
+import type { LedgerState, Product, StoreEvent } from '../ledger';
 import { Art, money } from '../ui';
 import { prefersReducedMotion } from './BoxSpin';
 import { STORE, addressLine, type ShopTab } from './storeInfo';

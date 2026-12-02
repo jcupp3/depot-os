@@ -8,7 +8,9 @@ This is a working demo. Everything runs in the browser on sample data saved in l
 - [PLAN.md](PLAN.md): the build plan (stack, monthly costs, features, daily processes, phases).
 - [BACKLOG.md](BACKLOG.md): the ordered work list, each item with what "done" looks like. Work it top to bottom.
 - [CHANGELOG.md](CHANGELOG.md): log every change that lands, newest first.
+- [COLLAB.md](COLLAB.md): how Codex and Claude Code split the work, the mailbox in `docs/mailbox/`, claims in `docs/CLAIMS.md`, and merge rules.
 - [DESIGN-BAR.md](DESIGN-BAR.md): the visual checklist every screen is graded against.
+- `docs/prompts/`: the prompts that start each agent's session.
 
 ## Run it
 
@@ -25,7 +27,9 @@ Then open the address Vite prints. The page has two halves: **The Shelf** (the p
 | --- | --- |
 | `npm run dev` | Local dev server with hot reload |
 | `npm test` | All tests (about 240), including 12 click-through flows and a crawl that taps every button two levels deep |
+| `npm run lint` | Lint, including the ledger boundary (ADR-0002) |
 | `npm run typecheck` | TypeScript check |
+| `npm run check` | Lint, typecheck and tests together (run before every push) |
 | `npm run build` | Typecheck, then build to `dist/` |
 | `npm start` | Serves the built `dist/` with `server.mjs` (what Railway runs) |
 | `python3 scripts/inline.py out.html` | After a build, packs `dist/` into one HTML file (this is the shareable demo) |

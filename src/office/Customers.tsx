@@ -1,12 +1,12 @@
 // Customers, the membership lounge and store credit.
 import { useState } from 'react';
 import { MarketingDesk, ReachPanel } from './Marketing';
-import { guarded } from '../ledger/staff';
-import { orderTotal } from '../ledger/ledger';
-import { addCustomer, adjustCredit, checkIn, checkedInToday, customerStats } from '../ledger/customers';
-import { defaultPlan, enroll, planOf, pointsOf, renewalsDue } from '../ledger/membership';
+import { guarded } from '../ledger';
+import { orderTotal } from '../ledger';
+import { addCustomer, adjustCredit, checkIn, checkedInToday, customerStats } from '../ledger';
+import { defaultPlan, enroll, planOf, pointsOf, renewalsDue } from '../ledger';
 import { MemberPanel, ProgramView, RenewalsView } from './Membership';
-import type { LedgerState } from '../ledger/types';
+import type { LedgerState } from '../ledger';
 import { Money, Pill, ViewProps, fmtDate, fmtTime, money, now } from '../ui';
 import type { Go, Nav } from '../BackOffice';
 import { Head, Seg } from './kit';

@@ -61,6 +61,41 @@ About $130 to $210 a month in all, mostly the price source. North processing fee
 - **Owner view:** sales, what the shop kept after cost and fees, stock value, end of day matched to North, Ask Depot in plain questions.
 - **Assistants:** Dot, Duet or Muse can read and draft anything; money, stock and customer messages wait for a staff tap (`src/ledger/assist.ts`).
 
+## How it works end to end
+
+One ledger holds the whole shop: every item, every lot and its cost, every sale, payment, customer, member, event and show. Every screen, the website and the assistants read and change that one ledger, so a count is never out of date in one place and right in another.
+
+1. **Stock comes in.** Staff scan the boxes or forward the supplier's invoice; the assistant drafts the receiving and staff confirm. Each delivery becomes a lot with its cost per unit.
+2. **Cards come in.** A customer uploads a list on Sell to us or walks in. Staff snap each card; Depot identifies it, pulls the market price and offers cash or credit at the shop's buy rates. Accepted cards become singles at known cost and appear on the website.
+3. **Prices stay right.** Overnight, Depot refreshes market prices and builds a reprice list of anything more than 15% below market.
+4. **It sells, anywhere.** The counter rings up on the North terminal, the website takes payment online for pickup, and Whatnot shows draw from held stock. Each sale takes units from the oldest lot, so profit is real.
+5. **Customers come back.** Lounge members are billed monthly on North. Want lists, slab wishes and drops trigger message drafts; staff approve and only opted-in customers get them.
+6. **The day closes.** The manager counts the drawer; Depot matches card sales to North's batch and shows over or short.
+7. **The owner sees it.** Sales, what the shop kept after cost and fees, stock value and what's sitting, in plain answers from Ask Depot.
+
+Assistants (Dot, Duet, Muse) sit on top of all of this: they can read anything and draft anything, and every action that moves money, moves stock or contacts a customer waits for a staff tap, with a log line saying who approved it.
+
+## Workflows to automate
+
+Each row is a shop job, how it goes when done by hand, and how Depot handles it. The shop's team should correct the "by hand" column to match how they really work. "Assistant" means it happens by text or voice; "Depot" means it runs on its own.
+
+| Workflow | By hand | With Depot | Who does it |
+| --- | --- | --- | --- |
+| Receiving a delivery | Count boxes, key in each item and cost | Scan or forward the invoice; the draft fills itself; staff confirm | Staff, Assistant |
+| Buying a collection | Look up each card by hand, add it up on paper | Snap cards or take the customer's spreadsheet; offers price themselves | Staff |
+| Listing singles online | Each card listed one at a time | Every bought card is on the site the moment it's accepted | Depot |
+| Repricing | Spot checks when someone notices | Nightly list of underpriced cards, one tap to fix | Depot, Staff |
+| Whatnot show prep and settle | Pull boxes, hope the counter doesn't sell them, tally after | Hold boxes for the show, import the sales, leftovers go back | Staff, Depot |
+| Web orders | Orders and pickups tracked by message | Paid online, staff pull, customer gets a ready text | Staff, Depot |
+| Lounge billing and renewals | Charged and tracked one by one | Monthly charge on North, renewal reminders drafted | Depot, Staff |
+| Events | Sign-up sheets, pairings by hand | Seats sold online and at the counter, check-in, pairings, prizes to credit | Staff |
+| Want lists and slab wishes | Notes and memory | Match on arrival, draft a first-look message for approval | Depot, Assistant |
+| Opening checklist | In someone's head | Assistant reads out the day: orders, holds, renewals, events | Assistant |
+| End of day | Count, compare to the processor by hand | Count the drawer; Depot matches North's batch | Manager, Depot |
+| Weekly review | Pulled together from reports | Ask Depot: what sold, what's sitting, what to reorder | Owner, Assistant |
+
+The shop's team adds their own rows using the prompts in the shared plan.
+
 ## Daily processes
 
 | When | Who | What |
@@ -90,6 +125,12 @@ Hours are rough and include testing.
 | 6. Growth | Website on the domain, Whatnot import, customer texts, sales tax confirmed | 25 to 35 | Twilio account | Accountant confirms tax setup |
 
 About 170 to 255 hours in all.
+
+## For builders
+
+- Domain words and data model: [docs/domain.md](docs/domain.md).
+- Architecture decisions: [docs/adr/](docs/adr/) (stack and layout, the ledger boundary, CI gates).
+- Who builds what, the mailbox and merge rules: [COLLAB.md](COLLAB.md).
 
 ## How Phase 1 should be built
 

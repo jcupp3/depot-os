@@ -11,7 +11,7 @@ import { findBySkuOrUpc, fmt, log, markReady, nextId, orderTotal, recordCount, r
 import { checkedInToday } from './customers';
 import { gradeLabel, marketFor, priceGaps } from './singles';
 import { openTrades, setTradeStatus, tradeTotals } from './trades';
-import { siteCheck } from '../office/siteCheck';
+import { siteCheck } from './siteCheck';
 import { addCardToSubmission, gradingReport, lateSubmissions } from './grading';
 import { membershipSummary, missingSettings, planOf, pointsOf, renewalsDue } from './membership';
 import { consignedOnShelf, layawaySummary } from './storeMoney';

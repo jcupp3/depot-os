@@ -1,8 +1,8 @@
 // Show Desk: a read-only look before a Whatnot show. Changes happen on the show itself.
 import { useState } from 'react';
-import { showDesk, STALE_HOURS, type Release } from '../ledger/showDesk';
-import { sampleReleases } from '../ledger/showDeskSample';
-import type { LedgerState } from '../ledger/types';
+import { showDesk, STALE_HOURS, type Release } from '../ledger';
+import { sampleReleases } from '../ledger';
+import type { LedgerState } from '../ledger';
 import { Pill, fmtDate, fmtTime, money } from '../ui';
 
 export function ShowDesk({ s, releases = sampleReleases() }: { s: LedgerState; releases?: Release[] }) {

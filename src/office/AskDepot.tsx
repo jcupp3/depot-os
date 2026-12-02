@@ -1,7 +1,7 @@
 // Ask Depot: type a plain question, get the answer from the shop's own numbers, with what it came from.
 import { useState } from 'react';
-import { SUGGESTIONS, askDepot, type Answer } from '../ledger/askDepot';
-import type { LedgerState } from '../ledger/types';
+import { SUGGESTIONS, askDepot, type Answer } from '../ledger';
+import type { LedgerState } from '../ledger';
 import type { Go, Section } from '../BackOffice';
 
 export function AskDepot({ s, go }: { s: LedgerState; go: Go }) {
