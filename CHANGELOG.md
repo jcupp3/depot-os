@@ -2,6 +2,10 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (shop days everywhere)
+- Every rule that asks "which day is it" now uses the shop's day in Pittsburgh, not the UTC date. Before, from 7 pm (8 pm in summer) to midnight Depot thought it was already tomorrow: a Lounge member who checked in at 6 pm could check in again at 8, Ask Depot's "today" ran 7 pm to 7 pm, and renewals, tonight's events, drop dates and the assistant's day all flipped early.
+- Ask Depot's periods start at the shop's midnight, daylight saving included.
+
 ## 2026-12-03 (North settlement and Whatnot import on screen)
 - Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
 - A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
