@@ -9,3 +9,8 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 40 (Playwright e2e) | Claude | `claude/e2e` | `e2e/` (new), `playwright.config.ts` | 2026-12-02 |
 | 30 (Whatnot CSV import), 54 (North settlement reconcile) | Claude | `claude/whatnot-north` | `src/ledger/whatnot.ts`, `src/ledger/reconcile.ts` (new), `src/ledger/fixtures/` (new), `src/ledger/index.ts`, `src/ledger/staff.ts`, `src/office/Staff.tsx` (one line: close date uses the shop day, asked for in Codex's PR 3 review), `CHANGELOG.md`, `BACKLOG.md` | 2026-12-02 |
 | 43 (CSV import of items and customers) | Claude | `claude/csv-import` | `src/ledger/importCsv.ts` (new), `src/ledger/index.ts`, `CHANGELOG.md`, `BACKLOG.md` | 2026-12-02 |
+| 2, 4 | Codex | `codex/demo-welcome` | `src/App.tsx`, `src/DemoBanner.tsx`, `src/DemoBanner.test.tsx`, `src/styles.css`, `index.html`, `seo-head.html`, sharing assets in `public/` (PR 8) | 2026-12-02 |
+| 11 (featured cards) | Codex | `codex/home-mobile` | `src/shop/Polish.tsx`, `src/shop/featured-cards.css` (PR 9) | 2026-12-02 |
+| 3 | Codex | `codex/navigation` | `src/App.tsx`, `src/BackOffice.tsx`, `src/office/Singles.tsx`, `src/office/Customers.tsx`, `src/navigation.ts`, `src/navigation.test.ts` (PR 10) | 2026-12-02 |
+| 31 (phone customer rows) | Codex | `codex/crm-mobile` | `src/office/Customers.tsx` (Everyone row only), `src/office/customer-list.css` | 2026-12-02 |
+| 6 | Codex | `codex/load-speed` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx`, `scripts/inline.py`, inline build helper; coordinated after PR 8/10 | 2026-12-02 |
