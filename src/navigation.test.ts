@@ -24,6 +24,11 @@ describe('screen URLs', () => {
     expect(parseRoute('#/office')).toEqual({ mode: 'office', nav: { section: 'today' } });
   });
 
+  it.each(['close', 'books', 'tax', 'history', 'import', 'till', 'staff'])('reopens the %s staff tab', (sub) => {
+    const route: Route = { mode: 'office', nav: { section: 'close', sub } };
+    expect(parseRoute(routeHash(route))).toEqual(route);
+  });
+
   it.each(['today', 'lounge', 'all', 'members', 'renew', 'messages', 'auto', 'program'])(
     'retains the %s customer tab in shared links',
     (sub) => {

@@ -9,6 +9,8 @@ import { Drops } from './shop/Drops';
 import { SellCards } from './shop/SellCards';
 import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
+import { SharedContext, useShared } from './shared';
+import { Connecting, StaffSignIn } from './office/SignIn';
 import { SiteFooter } from './shop/Polish';
 import { useGuidedTour } from './GuidedTour';
 
@@ -17,7 +19,9 @@ import { parseRoute, routeHash, type Route } from './navigation';
 const currentRoute = () => parseRoute(typeof window === 'undefined' ? '' : window.location?.hash ?? '');
 
 export function App() {
-  const { state, run, reset, toast } = useLedger();
+  const { state, run, reset, toast, setToast } = useLedger();
+  const shared = useShared(setToast);
+  const live = shared.mode === 'shared';
   const [route, setRoute] = useState(currentRoute);
   const mode = route.mode;
   const tab = route.mode === 'shelf' ? route.tab : 'home';
@@ -48,7 +52,8 @@ export function App() {
     window.scrollTo?.(0, 0);
   };
   const go = (t: ShopTab) => navigate({ mode: 'shelf', tab: t });
-  const tour = useGuidedTour(route, navigate);
+  const tourAvailable = shared.mode === 'demo' || (live && !!shared.me && !!shared.state);
+  const tour = useGuidedTour(route, navigate, tourAvailable);
   return (
     <>
       <header className="topbar">
@@ -59,6 +64,15 @@ export function App() {
             </b>
             <small>for Card Depot 412</small>
           </span>
+          {live && shared.me && (
+            <span className="signed-in small">
+              {shared.me.name}
+              {shared.saving ? ' · saving' : ''}
+              <button className="btn small" onClick={() => void shared.signOut()}>
+                Sign out
+              </button>
+            </span>
+          )}
           <div className="modes" role="group" aria-label="View">
             <button aria-pressed={mode === 'shelf'} onClick={() => mode !== 'shelf' && go(lastShop.current)}>
               The Shelf
@@ -70,9 +84,11 @@ export function App() {
           {tour.launcher}
         </div>
       </header>
+      {!(live && mode === 'office') && (
       <div className="demo-banner">
         <div className="wrap">Demo shop with sample stock. Checkout runs on North in test mode, so nothing is charged.</div>
       </div>
+      )}
       {tour.panel}
       {mode === 'shelf' && (
         <nav className="shop-nav" aria-label="The Shelf">
@@ -116,8 +132,22 @@ export function App() {
       {mode === 'shelf' && tab === 'events' && <Events s={state} run={run} shopperId={shopperId} />}
       {mode === 'shelf' && tab === 'lounge' && <Lounge s={state} run={run} shopperId={shopperId} setShopper={setShopperId} />}
       {mode === 'shelf' && tab !== 'home' && <SiteFooter go={go} />}
-      {route.mode === 'office' && (
+      {mode === 'office' && !live && shared.mode === 'checking' && <Connecting />}
+      {route.mode === 'office' && shared.mode === 'demo' && (
         <BackOffice s={state} run={run} reset={reset} nav={route.nav} onNavigate={(nav) => navigate({ mode: 'office', nav })} />
+      )}
+      {mode === 'office' && live && !shared.me && <StaffSignIn onSignIn={shared.signIn} />}
+      {mode === 'office' && live && shared.me && !shared.state && <Connecting />}
+      {route.mode === 'office' && live && shared.me && shared.state && (
+        <SharedContext.Provider value={shared}>
+          <BackOffice
+            s={shared.state}
+            run={shared.run}
+            reset={() => setToast({ kind: 'error', text: "The shop's ledger can't be reset from the screen." })}
+            nav={route.nav}
+            onNavigate={(nav) => navigate({ mode: 'office', nav })}
+          />
+        </SharedContext.Provider>
       )}
       {toast && (
         <div className={`toast ${toast.kind}`} role="status">

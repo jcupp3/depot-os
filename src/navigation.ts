@@ -9,7 +9,7 @@ const officeTabs = {
   shows: ['new'],
   people: ['today', 'lounge', 'all', 'members', 'renew', 'messages', 'auto', 'program'],
   events: ['new'], holds: ['gift', 'layaway', 'consign', 'policy'],
-  close: ['close', 'tax', 'till', 'staff'], more: ['tour', 'proof', 'history', 'photos'],
+  close: ['close', 'books', 'tax', 'history', 'import', 'till', 'staff'], more: ['tour', 'proof', 'history', 'photos'],
 } satisfies Record<string, string[]>;
 
 export type Section = keyof typeof officeTabs;

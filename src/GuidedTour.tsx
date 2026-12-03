@@ -28,15 +28,15 @@ function rememberVisit() {
   }
 }
 
-export function useGuidedTour(route: Route, navigate: (next: Route) => void) {
+export function useGuidedTour(route: Route, navigate: (next: Route) => void, available: boolean) {
   const [position, setPosition] = useState<TourPosition>(initialPosition);
   const launcher = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const restoreFocus = useRef(false);
-  const stop = typeof position === 'number' ? stops[position] : undefined;
-  if (stop && routeHash(route) !== routeHash({ mode: 'office', nav: { section: stop.section } })) {
-    // Following another link ends the tour without moving focus away from that link.
+  const stop = available && typeof position === 'number' ? stops[position] : undefined;
+  if (typeof position === 'number' && (!stop || routeHash(route) !== routeHash({ mode: 'office', nav: { section: stop.section } }))) {
+    // Signing out or following another link ends guidance without taking focus from that action.
     setPosition(null);
   }
 
@@ -47,12 +47,17 @@ export function useGuidedTour(route: Route, navigate: (next: Route) => void) {
   }, []);
 
   function visit(index: number) {
+    if (!available) return;
     rememberVisit();
     navigate({ mode: 'office', nav: { section: stops[index].section } });
     setPosition(index);
   }
 
   useEffect(() => {
+    if (!available) {
+      restoreFocus.current = false;
+      return;
+    }
     if (position === null) {
       if (restoreFocus.current) launcher.current?.focus({ preventScroll: true });
       restoreFocus.current = false;
@@ -63,7 +68,7 @@ export function useGuidedTour(route: Route, navigate: (next: Route) => void) {
     };
     document.addEventListener('keydown', escape);
     return () => document.removeEventListener('keydown', escape);
-  }, [dismiss, position]);
+  }, [available, dismiss, position]);
 
   useEffect(() => {
     if (!stop) return;
@@ -80,23 +85,32 @@ export function useGuidedTour(route: Route, navigate: (next: Route) => void) {
     }
     // The office may still be loading when the hash changes.
     let observer: MutationObserver | undefined;
-    if (!reveal() && typeof MutationObserver !== 'undefined') {
+    let deadline: ReturnType<typeof setTimeout> | undefined;
+    function stopWaiting() {
+      observer?.disconnect();
+      observer = undefined;
+      clearTimeout(deadline);
+    }
+    if (!reveal() && !document.querySelector('.office-main') && typeof MutationObserver !== 'undefined') {
       observer = new MutationObserver(() => {
-        if (reveal()) observer?.disconnect();
+        if (!observer) return;
+        if (reveal() || document.querySelector('.office-main')) stopWaiting();
       });
       observer.observe(document.body, { childList: true, subtree: true });
+      // A failed or stalled office load may never mount a target.
+      deadline = setTimeout(stopWaiting, 10_000);
     }
     return () => {
-      observer?.disconnect();
+      stopWaiting();
       target?.removeAttribute('data-guided-tour-target');
     };
   }, [stop]);
 
   return {
-    launcher: position === null && (
+    launcher: available && position === null && (
       <button type="button" className="tour-replay" ref={launcher} onClick={() => visit(0)}>Shop tour</button>
     ),
-    panel: position === 'invitation' ? (
+    panel: available && position === 'invitation' ? (
       <section ref={panel} className="tour-invitation" aria-labelledby="tour-invitation-title">
         <div className="wrap">
           <h2 id="tour-invitation-title">Tour the back office?</h2>
