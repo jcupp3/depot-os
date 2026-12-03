@@ -1,6 +1,7 @@
 // Customers, the membership lounge and store credit.
 import { log, nextId, orderSubtotal, orderTotal, recordPayment } from './ledger';
-import { Customer, LedgerError, LedgerState } from './types';
+import { shopDay } from './shopTime';
+import { CreditKind, Customer, LedgerError, LedgerState } from './types';
 
 const clone = <T>(v: T): T => structuredClone(v);
 
@@ -42,19 +43,20 @@ export function checkIn(state: LedgerState, id: string, at: string): LedgerState
   const s = clone(state);
   const c = customer(s, id);
   if (!c.member) throw new LedgerError('bad_state', `${c.name} isn't a lounge member yet`);
-  const day = at.slice(0, 10);
-  if (c.visits.some((v) => v.slice(0, 10) === day)) throw new LedgerError('bad_state', `${c.name} already checked in today`);
+  const day = shopDay(at);
+  if (c.visits.some((v) => shopDay(v) === day)) throw new LedgerError('bad_state', `${c.name} already checked in today`);
   c.visits.unshift(at);
   log(s, at, `${c.name} checked in to the lounge`);
   return s;
 }
 
-export function adjustCredit(state: LedgerState, id: string, cents: number, at: string, reason: string): LedgerState {
+export function adjustCredit(state: LedgerState, id: string, cents: number, at: string, reason: string, kind: CreditKind = 'manual'): LedgerState {
   if (!Number.isInteger(cents)) throw new LedgerError('invalid', 'Credit must be whole cents');
   const s = clone(state);
   const c = customer(s, id);
   if (c.creditCents + cents < 0) throw new LedgerError('bad_state', `${c.name} only has ${(c.creditCents / 100).toFixed(2)} in credit`);
   c.creditCents += cents;
+  if (cents) (s.creditLog ??= []).push({ at, customerId: id, cents, reason, kind });
   log(s, at, `${cents >= 0 ? 'Added' : 'Used'} ${(Math.abs(cents) / 100).toFixed(2)} store credit for ${c.name}: ${reason}`);
   return s;
 }
@@ -64,7 +66,7 @@ export function payWithCredit(state: LedgerState, orderId: string, customerId: s
   const o = state.orders[orderId];
   if (!o) throw new LedgerError('not_found', 'No such order');
   const total = orderTotal(o);
-  const s = adjustCredit(state, customerId, -total, at, `order ${o.number}`);
+  const s = adjustCredit(state, customerId, -total, at, `order ${o.number}`, 'spend');
   return recordPayment(s, orderId, { processor: 'credit', transactionId: `credit_${orderId}`, amountCents: total, tipCents: 0, feeCents: 0, at });
 }
 
@@ -85,6 +87,6 @@ export function customerStats(s: LedgerState, id: string): CustomerStats {
 }
 
 export function checkedInToday(s: LedgerState, at = new Date().toISOString()): Customer[] {
-  const day = at.slice(0, 10);
-  return Object.values(s.customers).filter((c) => c.visits.some((v) => v.slice(0, 10) === day));
+  const day = shopDay(at);
+  return Object.values(s.customers).filter((c) => c.visits.some((v) => shopDay(v) === day));
 }

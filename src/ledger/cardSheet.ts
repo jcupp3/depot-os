@@ -114,7 +114,7 @@ export function cardsFromRows(table: string[][]): SheetResult {
 
 async function inflate(data: Uint8Array): Promise<Uint8Array> {
   const ds = new DecompressionStream('deflate-raw');
-  const out = new Blob([data as BlobPart]).stream().pipeThrough(ds);
+  const out = new Blob([new Uint8Array(data)]).stream().pipeThrough(ds);
   return new Uint8Array(await new Response(out).arrayBuffer());
 }
 

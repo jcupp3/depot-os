@@ -13,6 +13,10 @@ describe('close and staff screen', () => {
     const html = renderToString(<StaffDesk s={sampleLedger()} run={run} sub="staff" />);
     for (const t of ['Sam (sample)', 'Riley (sample)', 'Who can do what', 'Close out the day', 'Counter staff']) expect(html).toContain(t);
   });
+  it('import tab walks through items, customers and gift cards, with where to get each file', () => {
+    const html = renderToString(<StaffDesk s={sampleLedger()} run={run} sub="import" />);
+    for (const t of ['Bring your records over', '1. Items and stock', '2. Customers', '3. Gift card balances', 'Export library', 'Download an example', 'Not yet']) expect(html).toContain(t);
+  });
   it('sign in tab gives the demo PINs and says real PINs are checked on the server', () => {
     expect(renderToString(<StaffDesk s={sampleLedger()} run={run} sub="till" />)).toContain('checks PINs on the shop');
   });

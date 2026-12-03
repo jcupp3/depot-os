@@ -99,9 +99,9 @@ export function HeroHand({ s, onOpen }: { s: LedgerState; onOpen: (pid: string) 
   // Middle card is the priciest.
   const order = hand.length === 3 ? [hand[1], hand[0], hand[2]] : hand;
   return (
-    <div className="hand" role="list" aria-label="Top of the case">
+    <div className="hand" role="group" aria-label="Top of the case">
       {order.map((p, i) => (
-        <button key={p.id} role="listitem" className={`hand-card${order.length === 3 && i === 1 ? ' lead' : ''}`} onClick={() => onOpen(p.id)}>
+        <button key={p.id} className={`hand-card${order.length === 3 && i === 1 ? ' lead' : ''}`} onClick={() => onOpen(p.id)}>
           <span className="hand-art">
             <Art p={p} size={120} />
           </span>
