@@ -2,6 +2,12 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (on-demand Drop Desk)
+
+- The production app loads Drop Desk when a shopper opens it. Home hover and keyboard focus leave it unloaded. A direct link opens the same screen; a failed request offers a reload that keeps the current route.
+- At 390px and 1280px, a shopper reserved an item, paid with North in test mode, and kept the paid order after reloading. The portable demo completed the same pickup with no external script. Back office and Sell to us also recovered from simulated import failures at both widths.
+- Initial JavaScript measured 714,791 raw bytes against the 1,049,553-byte baseline (31.90% smaller), or 220,080 against 296,349 bytes gzipped (25.74% smaller). The focused route test, 489 full-suite tests (17 skipped), type checks, build and lint passed.
+
 ## 2026-12-03 (storefront loading)
 - The storefront loads the back office and the trade-in spreadsheet screen when someone opens them. The first shop page downloads 30.38% less JavaScript than the same navigation build before this change. Below-fold Home sections defer layout and remain reachable by keyboard. The portable demo keeps its screens in one HTML file.
 

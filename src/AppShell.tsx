@@ -5,7 +5,7 @@ import { SinglesCase } from './shop/SinglesCase';
 import { Lounge } from './shop/Lounge';
 import { Home } from './shop/Home';
 import { Events } from './shop/Events';
-import { Drops } from './shop/Drops';
+import type { Drops as DropsScreen } from './shop/Drops';
 import type { SellCards as TradeInScreen } from './shop/SellCards';
 import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
@@ -18,11 +18,12 @@ import { parseRoute, routeHash, type Route } from './navigation';
 const currentRoute = () => parseRoute(typeof window === 'undefined' ? '' : window.location?.hash ?? '');
 
 interface Screens {
+  Drops: ComponentType<ComponentProps<typeof DropsScreen>>;
   Office: ComponentType<ComponentProps<typeof BackOffice>>;
   SellCards: ComponentType<ComponentProps<typeof TradeInScreen>>;
 }
 
-export function AppShell({ Office, SellCards }: Screens) {
+export function AppShell({ Office, SellCards, Drops }: Screens) {
   const { state, run, reset, toast, setToast } = useLedger();
   const shared = useShared(setToast);
   const live = shared.mode === 'shared';

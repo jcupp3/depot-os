@@ -29,3 +29,4 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 17 (event calendar and dates) | Codex | `codex/event-calendar` | `src/shop/Events.tsx` (in-store SeatCard only), `src/shop/eventCalendar.ts`, `src/shop/eventCalendar.test.tsx`, `src/shop/event-calendar.css`; based on PR30 | 2026-12-03 |
 | 23,70 (Today overview) | Codex | `codex/today-ui` | `src/BackOffice.tsx` (Today function/imports only), `src/office/today.css`, `src/office/today.test.tsx`; no header/navigation edits | 2026-12-03 |
 | Counter pending actions | Codex | `codex/counter-pending` | `src/BackOffice.tsx` (Counter function/imports only), `src/office/counter-pending.test.tsx`, optional Counter-only CSS; no Today/header/navigation edits | 2026-12-03 |
+| On-demand Drop Desk route | Codex | `codex/drops-route` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx` (Drop Desk screen injection only), `src/shop/drops-route.test.tsx`, scoped logs; stacked on PR14. | 2026-12-03 |

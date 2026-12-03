@@ -2,6 +2,7 @@ import { lazy, StrictMode, Suspense, type ComponentProps } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppShell } from './AppShell';
 import type { BackOffice } from './BackOffice';
+import type { Drops } from './shop/Drops';
 import type { SellCards } from './shop/SellCards';
 import './styles.css';
 
@@ -26,6 +27,20 @@ const LazySellCards = lazy(() =>
     .catch(() => ({ default: () => <LoadError screen="Sell to us" /> })),
 );
 
+const LazyDrops = lazy(() =>
+  import('./shop/Drops')
+    .then(({ Drops }) => ({ default: Drops }))
+    .catch(() => ({ default: () => <LoadError screen="The Drop Desk" /> })),
+);
+
+function DropDesk(props: ComponentProps<typeof Drops>) {
+  return (
+    <Suspense fallback={<main className="wrap"><p role="status">Loading drops and restocks…</p></main>}>
+      <LazyDrops {...props} />
+    </Suspense>
+  );
+}
+
 function TradeIn(props: ComponentProps<typeof SellCards>) {
   return (
     <Suspense fallback={<main className="wrap"><p role="status">Loading Sell to us…</p></main>}>
@@ -44,6 +59,6 @@ function Office(props: ComponentProps<typeof BackOffice>) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppShell Office={Office} SellCards={TradeIn} />
+    <AppShell Office={Office} SellCards={TradeIn} Drops={DropDesk} />
   </StrictMode>,
 );

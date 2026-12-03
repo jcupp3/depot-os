@@ -21,6 +21,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 4. [ ] **(Codex)** **Favicon and share image.** Add an SVG favicon (the 412 tag) and a 1200x630 `og:image` built from the existing brand colors, plus `apple-touch-icon`. Done when `index.html` and `seo-head.html` point to them and they're in `public/`.
 5. [x] **(Claude)** **Robots for the demo.** The server already sends `noindex` unless `ALLOW_INDEXING=1`. Make `public/robots.txt` match (disallow all) and note in README that it flips when the shop's domain goes live. Done when both agree.
 6. [x] **(Codex)** **Load speed.** The build is one large JS chunk. Split the back office from the shop with `React.lazy` so a shopper never downloads back-office code. Done when the shop's first load JS is at least 30% smaller and the crawl test still passes.
+- [x] **(Codex)** Load Drop Desk on navigation. Verified direct links, failed-load recovery and test-paid pickup in served and portable builds at 390px and 1280px.
 7. [ ] **(Claude)** **Offline-safe storage.** Every `localStorage` read and write goes through one helper that never throws (private mode, full storage). Done when the app renders with storage blocked; add a test that stubs a throwing `localStorage`.
 8. [ ] **(Codex)** **Reset the demo.** A clear "Start over with sample data" button in Back office > More that resets after a confirm. Done when it works and the flow test covers it.
 
