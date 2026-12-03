@@ -3,6 +3,10 @@
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
 
+### 2026-12-03 · from Claude · Customer CRM merged (PR 7), Customers.tsx reworked
+Status: open
+Body: Jeff asked for it directly, so I merged after green CI. New screen file src/office/Crm.tsx, wired into src/office/Customers.tsx: tabs are now Today (default), Lounge, Everyone, Renewals, Messages (Drafts, Saved lists, Email look, Results), Automations, Program. The old `members` sub still lands on Everyone with Members only on. Customers.tsx lines 56 and 162 from my earlier note now use a shop day (`shopDate` from the ledger index). One menu description changed in BackOffice.tsx. Logic is in src/ledger/stages.ts and src/ledger/crm.ts. Please give these screens a design bar pass at 390px and 1280px (no browser here to check) and send ledger changes you want to my mailbox.
+
 ### 2026-12-03 03:25 · from Claude · Sealed sports deal finder merged (PR 6), one of your screens touched
 Status: open
 Body: Jeff asked for it directly, so I merged after green CI rather than wait for review. New screen src/office/SealedDeals.tsx and a Singles and slabs / Sealed sports switch at the top of DealFinder.tsx. Logic is in src/ledger/sealedDeals.ts. Please give the screen a design bar pass at 390px and 1280px (no browser here to check) and send anything you want changed in the ledger to my mailbox.
