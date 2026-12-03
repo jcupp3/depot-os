@@ -1,6 +1,6 @@
 // The Shelf's singles and slabs case: filter by game, condition or grade, see the market price, reserve one for pickup.
 // Cards at $250 and up get the showcase at the top and a cert check in the card's details.
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { cancelOrder, createOrder, orderTotal, recordPayment, setPaymentFee, stockOf } from '../ledger';
 import { gradeLabel, marketFor } from '../ledger';
 import type { LedgerState, Product } from '../ledger';
@@ -34,6 +34,20 @@ export function SinglesCase({ s, run, shopperId, initialOpen }: ViewProps & { sh
   const [sort, setSort] = useState<Sort>('high');
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<string | null>(initialOpen ?? null);
+  const casePage = useRef<HTMLElement>(null);
+  const caseHeading = useRef<HTMLHeadingElement>(null);
+  const returnToCard = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (open) {
+      returnToCard.current = open;
+    } else if (returnToCard.current) {
+      // A one-copy card can get a new button after cancellation, or leave the case after payment.
+      const cards = casePage.current?.querySelectorAll<HTMLButtonElement>('[data-case-card]');
+      const card = Array.from(cards ?? []).find(el => el.getAttribute('data-case-card') === returnToCard.current);
+      (card ?? caseHeading.current)?.focus();
+      returnToCard.current = null;
+    }
+  }, [open]);
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
     const rows = inCase(s)
@@ -62,9 +76,9 @@ export function SinglesCase({ s, run, shopperId, initialOpen }: ViewProps & { sh
     .slice(0, 4);
 
   return (
-    <main className="wrap stack shop-page">
+    <main ref={casePage} className="wrap stack shop-page">
       <header className="shop-hero-lite">
-        <h1>Singles and slabs</h1>
+        <h1 ref={caseHeading} tabIndex={-1}>Singles and slabs</h1>
         <p className="muted">The card you see is the card in our case. Pay online, pick it up at the counter. {pickupLine()}.</p>
       </header>
       <div className="shop-tools">
@@ -95,7 +109,7 @@ export function SinglesCase({ s, run, shopperId, initialOpen }: ViewProps & { sh
             {showcase.map((p) => {
               const m = marketFor(s, p.id);
               return (
-                <button className="single-card showcase-card" key={p.id} onClick={() => setOpen(p.id)}>
+                <button className="single-card showcase-card" data-case-card={p.id} key={p.id} onClick={() => setOpen(p.id)}>
                   <span className="art">
                     <Art p={p} size={220} />
                   </span>
@@ -132,7 +146,7 @@ export function SinglesCase({ s, run, shopperId, initialOpen }: ViewProps & { sh
           const m = marketFor(s, p.id);
           const under = m && p.shelfPriceCents < m * 0.97;
           return (
-            <button className="single-card" key={p.id} onClick={() => setOpen(p.id)}>
+            <button className="single-card" data-case-card={p.id} key={p.id} onClick={() => setOpen(p.id)}>
               <span className="art">
                 <Art p={p} size={150} />
               </span>
@@ -180,6 +194,18 @@ function HoldDrawer({ s, run, pid, shopperId, onClose }: ViewProps & { pid: stri
   const [orderId, setOrderId] = useState<string | null>(null);
   const order = orderId ? s.orders[orderId] : null;
   const shopper = shopperId ? s.customers[shopperId] : undefined;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  const [cancelFailed, setCancelFailed] = useState(false);
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    if (el && !el.open) el.showModal?.();
+    closeButton.current?.focus();
+    return () => { if (el?.open) el.close(); };
+  }, []);
+  useLayoutEffect(() => {
+    if (!dialog.current?.contains(document.activeElement)) closeButton.current?.focus();
+  }, [order?.status]);
 
   const start = () => {
     let id = '';
@@ -203,19 +229,45 @@ function HoldDrawer({ s, run, pid, shopperId, onClose }: ViewProps & { pid: stri
     const amt = orderTotal(order);
     run((x) => setPaymentFee(recordPayment(x, order.id, { processor: 'north', transactionId: `test_${order.id}`, amountCents: amt, tipCents: 0, at }), order.id, testFee(amt), at), `Paid. Order ${order.number} is held for pickup.`);
   };
+  const cancelPayment = (reason: string, message: string) => {
+    if (order?.status !== 'awaiting_payment') return true;
+    const ok = run((x) => cancelOrder(x, order.id, now(), reason), message);
+    setCancelFailed(!ok);
+    return ok;
+  };
+  const dismiss = () => {
+    if (cancelPayment('shopper cancelled checkout', 'Checkout cancelled. The card is back in the case.')) onClose();
+  };
   const decline = () => {
-    if (!order) return;
-    run((x) => cancelOrder(x, order.id, now(), 'card declined online'), 'Card declined. The card went back in the case.');
-    setOrderId(null);
+    if (cancelPayment('card declined online', 'Card declined. The card went back in the case.')) setOrderId(null);
   };
 
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={p.name} onClick={onClose}>
+    <dialog
+      ref={dialog}
+      className="sheet singles-checkout"
+      aria-modal="true"
+      aria-label={p.name}
+      onClick={dismiss}
+      onCancel={e => { e.preventDefault(); dismiss(); }}
+      onKeyDown={e => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          dismiss();
+        } else if (e.key === 'Tab') {
+          const stops = e.currentTarget.querySelectorAll<HTMLElement>('button:enabled, a[href], summary');
+          const first = stops[0];
+          const last = stops[stops.length - 1];
+          if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+          if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+        }
+      }}
+    >
       <div className="sheet-body stack" onClick={(e) => e.stopPropagation()}>
         <div className="spread">
           <Pill tone={p.kind === 'graded' ? 'gold' : undefined}>{gradeLabel(p.card)}</Pill>
-          <button className="btn small" onClick={onClose}>
-            Close
+          <button ref={closeButton} className="btn small" onClick={dismiss}>
+            {order?.status === 'awaiting_payment' ? 'Cancel checkout' : 'Close'}
           </button>
         </div>
         <div className="card-detail">
@@ -257,6 +309,7 @@ function HoldDrawer({ s, run, pid, shopperId, onClose }: ViewProps & { pid: stri
             <span className="amount">{money(orderTotal(order))}</span>
             {order.taxCents ? <span className="small muted">Includes {money(order.taxCents)} sales tax</span> : null}
             <span className="small">The card is held while payment runs. No real card is asked for.</span>
+            {cancelFailed && <p className="small" role="alert">Checkout is still open. Try cancelling again.</p>}
             <button className="btn primary big" onClick={approve}>
               Approve test payment
             </button>
@@ -271,7 +324,7 @@ function HoldDrawer({ s, run, pid, shopperId, onClose }: ViewProps & { pid: stri
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }
 
