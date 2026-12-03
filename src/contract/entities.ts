@@ -244,6 +244,16 @@ export const Customer = z.object({
   phone: z.string().optional(),
   email: z.string().optional(),
   consent: z.object({ text: Consent.optional(), email: Consent.optional() }).optional(),
+  createdAt: IsoDateTime.optional(),
+  consentLog: z.array(z.object({ at: IsoDateTime, channel: z.enum(['text', 'email']), on: z.boolean(), how: z.string() })).optional(),
+  notes: z.array(z.object({ id: Id, at: IsoDateTime, by: z.string().optional(), text: z.string(), pinned: z.boolean().optional() })).optional(),
+  tags: z.array(z.string()).optional(),
+  source: z.enum(['walk_in', 'instagram', 'whatnot', 'event', 'website', 'referral', 'other']).optional(),
+  referredBy: Id.optional(),
+  birthday: z.string().regex(/^\d{2}-\d{2}$/).optional(),
+  whatnot: z.string().optional(),
+  instagram: z.string().optional(),
+  emailBouncedAt: IsoDateTime.optional(),
 });
 
 /** A Lounge plan. Null means the shop hasn't set it yet. */

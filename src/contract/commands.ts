@@ -24,6 +24,15 @@ const HitInput = z.object({
 });
 
 /** What a client may send for each command. */
+/** A slab needs its grader and grade; a raw single needs its condition. Same rules as the Slab and Single schemas. */
+function cardRules(v: { kind?: string; card?: { grader?: string; grade?: string; condition?: string } }, ctx: z.RefinementCtx) {
+  if (v.kind === 'graded') {
+    if (!v.card?.grader) ctx.addIssue({ code: 'custom', path: ['card', 'grader'], message: 'A slab needs its grader' });
+    if (!v.card?.grade?.trim()) ctx.addIssue({ code: 'custom', path: ['card', 'grade'], message: 'A slab needs its grade' });
+  }
+  if (v.kind === 'raw' && v.card && !v.card.condition) ctx.addIssue({ code: 'custom', path: ['card', 'condition'], message: 'A raw single needs its condition' });
+}
+
 export const clientCommandInputs = {
   'product.add': z.object({
     sku: z.string().min(1),
@@ -36,7 +45,7 @@ export const clientCommandInputs = {
     releaseDate: IsoDay.optional(),
     description: z.string().optional(),
     card: CardInfo.optional(),
-  }).strict(),
+  }).strict().superRefine(cardRules),
   'product.setPrice': z.object({ productId: Id, cents: NonNegCents }).strict(),
   'stock.receive': z.object({ productId: Id, qty: PosInt, unitCostCents: NonNegCents, supplier: z.string().optional(), reference: z.string().optional() }).strict(),
   'order.create': z.object({
@@ -91,7 +100,7 @@ export const clientCommandInputs = {
     pay: z.enum(['cash', 'credit']),
     customerId: Id.optional(),
     comps: Comps.optional(),
-  }).strict(),
+  }).strict().superRefine(cardRules),
   'show.create': z.object({ name: z.string().min(1), date: IsoDate, account: z.string().optional() }).strict(),
   'show.reserve': z.object({ showId: Id, productId: Id, qty: PosInt }).strict(),
   'show.release': z.object({ showId: Id, confirmedSealed: z.record(z.string(), NonNegInt) }).strict(),

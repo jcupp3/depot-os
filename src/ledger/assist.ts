@@ -7,6 +7,8 @@ import { slabBoard } from './slabBuyers';
 import { findDeals } from './dealFinder';
 import { askDepot } from './askDepot';
 import { sampleListings } from './dealSample';
+import { findSealedDeals, sportsPreorders } from './sealedDeals';
+import { sampleSealedListings, sampleSealedSold, sampleSportsReleases } from './sealedSample';
 import { findBySkuOrUpc, fmt, log, markReady, nextId, orderTotal, recordCount, reserveForShow, setShelfPrice, stockOf } from './ledger';
 import { checkedInToday } from './customers';
 import { gradeLabel, marketFor, priceGaps } from './singles';
@@ -255,6 +257,21 @@ export const ACTIONS: ActionDef[] = [
       const result = rows.map((r) => ({ title: r.listing.title, landedCents: r.landedCents, marketCents: r.marketCents, verdict: r.verdict, why: r.why, slabList: r.buyers.map((b) => b.name), flags: r.flags }));
       const n = rows.filter((r) => r.verdict === 'deal').length;
       return { state: s, result, text: `${n} of ${rows.length} sample listings under market` };
+    },
+  },
+  {
+    name: 'find_sealed_deals',
+    title: 'Check sealed sports listings',
+    description: "Hold hobby box and case listings (sample ones in the demo) against the shop's shelf price, recent sales and its own distributor cost, per box with shipping. Flags resealed risk and overstock, and lists what to preorder. Read only: nothing is bid on or bought.",
+    risk: 'read',
+    params: { margin_pct: { type: 'integer', description: 'Profit margin that counts as a deal, in percent. Default 15.' } },
+    run: (s, p, at) => {
+      const pct = Number(p.margin_pct ?? 15);
+      const rows = findSealedDeals(s, sampleSealedListings(s, at), sampleSealedSold(s, at), at, (pct > 0 && pct < 90 ? pct : 15) / 100);
+      const deals = rows.map((r) => ({ title: r.listing.title, boxes: r.listing.boxes, perBoxCents: r.perBoxCents, profitPerBoxCents: r.profitPerBoxCents, costPerBoxCents: r.cost?.cents, costFrom: r.cost?.from, verdict: r.verdict, why: r.why, resealedRisk: r.risk, riskWhy: r.riskWhy, overstock: r.overstock, flags: r.flags }));
+      const preorders = sportsPreorders(s, sampleSportsReleases(Date.parse(at)), at).map((r) => ({ title: r.title, date: r.date, suggest: r.suggest, why: r.why }));
+      const n = rows.filter((r) => r.verdict === 'deal' && r.risk !== 'high').length;
+      return { state: s, result: { deals, preorders }, text: `${n} of ${rows.length} sample sealed listings are clean deals` };
     },
   },
   {

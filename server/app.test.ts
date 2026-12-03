@@ -212,10 +212,11 @@ describe('commands', () => {
 
   it('a manager closes the day; a clerk cannot', async () => {
     const { app, store } = ctx;
-    const input = { date: '2026-12-02', countedCashCents: 0, note: 'Test count' };
+    // A day the sample shop never closed (it closes recent days relative to now).
+    const input = { date: '2026-01-05', countedCashCents: 0, note: 'Test count' };
     expect((await command(app, 'day.close', input, { cookie: await signIn(app, '3333') })).status).toBe(403);
     const ok = await command(app, 'day.close', input, { cookie: await signIn(app, '2222') });
     expect(ok.status).toBe(200);
-    expect((await store.read()).state.staff.closes[0].date).toBe('2026-12-02');
+    expect((await store.read()).state.staff.closes.some((c) => c.date === '2026-01-05')).toBe(true);
   });
 });

@@ -36,7 +36,8 @@ describe('runCommand', () => {
 
   it('applies role rules to the acting staff member', () => {
     const s0 = sampleLedger();
-    const today = '2026-12-02';
+    // A day the sample shop never closed: the sample closes recent days relative to now.
+    const today = '2026-01-05';
     const close: Command = { name: 'day.close', input: { date: today, countedCashCents: 0, note: 'test' } };
     expect(() => runCommand(s0, close, { at, by: staffId(s0, 'clerk') })).toThrow(LedgerError);
     const ok = runCommand(s0, close, { at, by: staffId(s0, 'manager') });
