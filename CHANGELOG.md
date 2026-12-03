@@ -2,6 +2,13 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (Whatnot import and North reconcile)
+- BACKLOG 30: `src/ledger/whatnot.ts` reads a Whatnot order export into a preview (orders, totals, estimated payout, skipped cancelled rows, problems by row number, warnings when more sold than was held), then imports it all or nothing: one paid Whatnot order per Whatnot order, from the show's held stock. A repeat import does nothing. A SKU that doesn't match is a problem, never a guess by name. Made-up sample file in `src/ledger/fixtures/`.
+- BACKLOG 54 (sample data only, waiting on a real North report): `src/ledger/reconcile.ts` matches every North card payment and refund in a shop day to North's settlement by transaction id, gift cards by amount. It reports balanced or names each transaction found on one side only or with a different amount. Also reads North's report (all rows or nothing) and fills each sale's card fee from it.
+- `src/ledger/csv.ts`: a CSV reader that handles quoted line breaks, and money to exact cents without floats, for every import.
+- Fix: the day close and same-day void now use the shop's day (America/New_York) instead of the UTC date. Before, a card sale after 7 pm (8 pm in summer) counted on the next day's close. New `src/ledger/shopTime.ts`.
+- Import checks from Codex's review: an impossible date (Feb 30) or a time that never happened (the skipped spring-forward hour) is a bad row; in the repeated fall-back hour the earlier time is taken. A blank Whatnot sold price is a bad row, not a $0 sale. A North batch id that shows up on two business days is a bad row, so the file can't balance under the wrong day. Generated `dist-server/` and `test-results/` are no longer in git.
+
 ## 2026-12-03 (history, backups, receipts)
 - Close and staff gets a History tab. On the shop's server it lists every saved change from the command journal, newest first, with who was signed in, and pages back as far as the shop has been open; nothing there can be edited. The owner or a manager sees it. In the demo it shows this browser's log.
 - Daily backups: migration `0002_backups.sql`. The server copies the whole ledger when the newest copy is a day old (checked hourly and at start) and keeps the latest 30. The owner lists, takes and downloads them in History, and downloads the ledger as it stands now. New `GET /api/audit`, `GET /api/export`, `GET|POST /api/backups`, `GET /api/backups/:id`. Downloads never include PIN hashes.
