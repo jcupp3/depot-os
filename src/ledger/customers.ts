@@ -22,6 +22,7 @@ export function addCustomer(state: LedgerState, input: { name: string; contact?:
     memberSince: input.member ? input.at : undefined,
     visits: [],
     creditCents: 0,
+    createdAt: input.at,
   };
   log(s, input.at, `Added customer ${s.customers[id].name}${input.member ? ' as a lounge member' : ''}`);
   return { state: s, customerId: id };

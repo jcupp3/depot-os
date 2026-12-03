@@ -6,10 +6,12 @@ import { batchesFor, fmt, log, nextId, stockOf } from './ledger';
 import { customerStats } from './customers';
 import { memberStatus } from './membership';
 import { seatsLeft } from './events';
+import { STAGE_NAME, daysToBirthday, stageOf } from './stages';
 import {
   LedgerError,
   type Campaign,
   type Customer,
+  type CustomerSource,
   type LedgerState,
   type MarketingPolicy,
   type MsgChannel,
@@ -20,6 +22,15 @@ import {
 const clone = <T>(v: T): T => structuredClone(v);
 export const SHOP = 'Card Depot 412';
 export const CH_NAME: Record<MsgChannel, string> = { text: 'Text', email: 'Email' };
+export const SOURCE_NAME: Record<CustomerSource, string> = {
+  walk_in: 'Walked in',
+  instagram: 'Instagram',
+  whatnot: 'Whatnot',
+  event: 'An event',
+  website: 'Our website',
+  referral: 'A friend',
+  other: 'Other',
+};
 
 const camp = (s: LedgerState, id: string) => {
   const c = s.marketing.campaigns[id];
@@ -57,7 +68,9 @@ export function setConsent(state: LedgerState, id: string, channel: MsgChannel, 
   if (on && !how.trim()) throw new LedgerError('invalid', 'Note how they said yes, like "signed the sign-up form at the counter"');
   if (on && channel === 'text' && !c.phone) throw new LedgerError('invalid', `Add ${c.name}'s phone number first`);
   if (on && channel === 'email' && !c.email) throw new LedgerError('invalid', `Add ${c.name}'s email first`);
-  c.consent = { ...c.consent, [channel]: { on, at, how: how.trim() || (on ? 'yes' : 'Turned off by staff') } };
+  const said = how.trim() || (on ? 'yes' : 'Turned off by staff');
+  c.consent = { ...c.consent, [channel]: { on, at, how: said } };
+  c.consentLog = [...(c.consentLog ?? []), { at, channel, on, how: said }];
   log(s, at, `${c.name}: ${CH_NAME[channel].toLowerCase()} marketing ${on ? 'on' : 'off'}`);
   return s;
 }
@@ -72,7 +85,11 @@ export function handleReply(state: LedgerState, input: { from: string; text: str
   const email = input.from.trim().toLowerCase();
   const c = Object.values(s.customers).find((x) => (digits.length === 10 && x.phone?.replace(/\D/g, '').slice(-10) === digits) || (x.email && x.email === email));
   const channel: MsgChannel = input.from.includes('@') ? 'email' : 'text';
-  if (c) c.consent = { ...c.consent, [channel]: { on: false, at: input.at, how: `Replied "${input.text.trim().slice(0, 20)}"` } };
+  if (c) {
+    const how = `Replied "${input.text.trim().slice(0, 20)}"`;
+    c.consent = { ...c.consent, [channel]: { on: false, at: input.at, how } };
+    c.consentLog = [...(c.consentLog ?? []), { at: input.at, channel, on: false, how }];
+  }
   s.marketing.optOuts.unshift({ at: input.at, from: input.from, text: input.text.trim().slice(0, 40), customerId: c?.id });
   log(s, input.at, c ? `${c.name} turned off ${CH_NAME[channel].toLowerCase()}s` : `Stop reply from an unknown sender, kept on the opt-out list`);
   return { state: s, stopped: true, customerId: c?.id };
@@ -141,6 +158,19 @@ export function inSegment(s: LedgerState, c: Customer, seg: Segment, at: string)
     const e = s.events[seg.notAtEventId];
     if (e?.entries.some((x) => x.customerId === c.id && !x.cancelled)) return false;
   }
+  if (seg.minOrders && st.orders < seg.minOrders) return false;
+  if (seg.stages?.length && !seg.stages.includes(stageOf(s, c, at).stage)) return false;
+  if (seg.tags?.length) {
+    const mine = (c.tags ?? []).map((x) => x.toLowerCase());
+    if (!seg.tags.some((x) => mine.includes(x.toLowerCase()))) return false;
+  }
+  if (seg.sources?.length && (!c.source || !seg.sources.includes(c.source))) return false;
+  if (seg.birthdayWithinDays !== undefined) {
+    const d = daysToBirthday(c, at);
+    if (d === undefined || d > seg.birthdayWithinDays) return false;
+  }
+  if (seg.hasSlabWant && !Object.values(s.slabBuyers?.wants ?? {}).some((w) => w.customerId === c.id && w.active)) return false;
+  if (seg.soldToUs && !Object.values(s.buyLots ?? {}).some((l) => l.customerId === c.id && l.status === 'received')) return false;
   return true;
 }
 
@@ -153,6 +183,13 @@ export function segmentLabel(seg: Segment, s?: LedgerState): string {
   if (seg.minSpendCents) parts.push(`spent ${fmt(seg.minSpendCents)} or more`);
   if (seg.hasCredit) parts.push('have store credit');
   if (seg.notAtEventId) parts.push(`no seat yet${s?.events[seg.notAtEventId] ? ` at ${s.events[seg.notAtEventId].name}` : ''}`);
+  if (seg.stages?.length) parts.push(seg.stages.map((x) => STAGE_NAME[x].toLowerCase()).join(' or '));
+  if (seg.tags?.length) parts.push(`tagged ${seg.tags.join(' or ')}`);
+  if (seg.sources?.length) parts.push(`found us via ${seg.sources.map((x) => SOURCE_NAME[x].toLowerCase()).join(' or ')}`);
+  if (seg.birthdayWithinDays !== undefined) parts.push(`birthday in the next ${seg.birthdayWithinDays} days`);
+  if (seg.hasSlabWant) parts.push('waiting on a slab');
+  if (seg.soldToUs) parts.push('have sold us cards');
+  if (seg.minOrders) parts.push(`${seg.minOrders}+ orders`);
   return parts.length ? parts.join(', ') : 'everyone who said yes';
 }
 
@@ -204,6 +241,7 @@ export function audience(s: LedgerState, c: Campaign, at: string): Audience {
     const to = c.channel === 'text' ? x.phone : x.email;
     const yes = x.consent?.[c.channel];
     if (!to) out.skipped.push({ name: x.name, reason: c.channel === 'text' ? 'no phone number on file' : 'no email on file' });
+    else if (c.channel === 'email' && x.emailBouncedAt) out.skipped.push({ name: x.name, reason: 'email bounced' });
     else if (!yes) out.skipped.push({ name: x.name, reason: `hasn't said yes to ${c.channel === 'text' ? 'texts' : 'email'}` });
     else if (!yes.on || optedOut(s, to)) out.skipped.push({ name: x.name, reason: 'asked us to stop' });
     else {
