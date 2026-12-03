@@ -1,0 +1,17 @@
+.collection-template-link {
+  align-self: start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--info);
+  text-underline-offset: 3px;
+}
+
+.collection-file-label,
+.sheet-drop-panel .list-row .grow {
+  overflow-wrap: anywhere;
+}
+
+.sheet-drop-panel .btn.small {
+  min-height: 44px;
+}
