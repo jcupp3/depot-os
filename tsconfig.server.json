@@ -12,6 +12,6 @@
     "noEmit": true,
     "types": ["node"]
   },
-  "include": ["server", "src/ledger", "src/contract"],
+  "include": ["server", "src/ledger", "src/contract", "e2e", "playwright.config.ts"],
   "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
 }

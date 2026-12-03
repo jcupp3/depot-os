@@ -1,0 +1,6 @@
+Order ID,Order Date,Buyer,Product Name,SKU,Quantity,Sold Price,Shipping Paid,Commission,Payment Processing Fee,Shipping Label,Status
+WN-1001,2026-11-28 20:05,sample_buyer_1,"Booster Box, Sample Set",SMP-BOX,1,$142.00,$8.50,$11.36,$4.56,$9.10,Completed
+WN-1002,2026-11-28 20:12,sample_buyer_2,Sample Booster Pack,SMP-PACK,3,$100.00,$5.00,$8.00,$3.20,$5.40,Completed
+WN-1002,2026-11-28 20:12,sample_buyer_2,"Booster Box, Sample Set",SMP-BOX,1,$139.99,$0.00,$11.20,$4.48,$0.00,Completed
+WN-1003,11/28/2026 8:31 PM,sample_buyer_3,Sample Booster Pack,SMP-PACK,2,$64.00,$5.00,$5.12,$2.05,$5.40,Completed
+WN-1004,2026-11-28 20:40,sample_buyer_4,Sample Booster Pack,SMP-PACK,1,$31.00,$5.00,$2.48,$0.99,$5.40,Cancelled

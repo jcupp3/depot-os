@@ -1,7 +1,8 @@
 // The books: what the month made, the bank lines to sort, bills paid outside the bank, and files for the accountant.
+import { NorthReportPanel } from './NorthReport';
 import { useState } from 'react';
 import {
-  BANK_KIND_NAME, EXPENSE_CATEGORIES, accountName, addExpense, bankRows, booksChecks, booksOf, buildBooks, can, changedSinceClose, chartCsv, closeMonth,
+  BANK_KIND_NAME, EXPENSE_CATEGORIES, accountName, addExpense, balanceSheet, balanceSheetCsv, bankRows, booksChecks, booksOf, buildBooks, can, changedSinceClose, chartCsv, closeMonth,
   guarded, importBankLines, journalCsv, lastClosedMonth, monthLabel, parseBankCsv, pnlCsv, profitAndLoss, removeExpense, reopenMonth, sampleBankLines,
   setOpeningChecking, shopDate, tagBankLine, trialBalance, trialBalanceCsv, untagBankLine,
 } from '../ledger';
@@ -116,6 +117,8 @@ function BooksMonth({ s, run }: ViewProps) {
 
       <BankPanel s={s} rows={rows} open={open} g={g} />
 
+      <NorthReportPanel s={s} run={run} />
+
       <section className="panel stack" style={{ gap: 8 }}>
         <h2>Profit and loss, {monthLabel(month)}</h2>
         <div className="table-wrap">
@@ -185,6 +188,9 @@ function BooksMonth({ s, run }: ViewProps) {
           </button>
           <button className="btn" onClick={() => download(`depot-trial-balance-${file}.csv`, trialBalanceCsv(trialBalance(books, to)))}>
             Trial balance
+          </button>
+          <button className="btn" onClick={() => download(`depot-balance-sheet-${to}.csv`, balanceSheetCsv(balanceSheet(books, to)))}>
+            Balance sheet
           </button>
           <button className="btn" onClick={() => download('depot-chart-of-accounts.csv', chartCsv())}>
             Chart of accounts

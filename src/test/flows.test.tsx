@@ -174,6 +174,54 @@ describe('counter flows', () => {
     tap(/^Approve/);
     ok(/Approved\. Order \S+ done/);
     expect(Object.values(ledger().orders).filter((o) => o.channel === 'counter').length).toBe(before + 1);
+    // The receipt is offered right away, ready to print or email, until the next sale starts.
+    const number = /Order (\S+) done/.exec(toast()!.text)![1];
+    expect(text()).toContain(`Receipt, order ${number}`);
+    expect(text()).toContain('Test sale. No card was charged.');
+    expect(text()).toMatch(/Mega Evolution Mini Tin.*Total/);
+    expect(buttons().some((b) => text(b) === 'Print receipt')).toBe(true);
+    tap('Done');
+    expect(text()).not.toContain('Receipt, order');
+    clean();
+  });
+
+  it('shows the history and offers a copy of the ledger', () => {
+    office();
+    side(/^Close/);
+    tap('History');
+    expect(text()).toContain('History');
+    expect(text()).toMatch(/Download a copy/);
+    expect(ledger().log.length).toBeGreaterThan(0);
+    expect(text()).toContain(ledger().log[0].text);
+    clean();
+  });
+
+  it('matches a sample North report to the card sales and fills in the fees', () => {
+    office();
+    side(/^Close/);
+    tap('Books');
+    tap('Try a sample report');
+    expect(text()).toContain('Sample report made from Depot');
+    expect(text()).toMatch(/Balanced: \d{4}-\d{2}-\d{2}, balanced\./);
+    expect(text()).not.toMatch(/Off: /);
+    const fill = buttons().find((b) => /^Fill in \d+ card fee/.test(text(b)));
+    if (fill) {
+      const missing = () => Object.values(ledger().orders).filter((o) => (o.payment?.processor === 'north' || o.payment?.processor === 'test') && o.payment.transactionId && o.payment.feeCents === undefined).length;
+      const before = missing();
+      const n = Number(/\d+/.exec(text(fill))![0]);
+      click(fill);
+      ok(/Card fees filled in/);
+      expect(missing()).toBe(before - n);
+      expect(buttons().some((b) => /^Fill in \d+ card fee/.test(text(b)))).toBe(false);
+    }
+    clean();
+  });
+
+  it('offers the Whatnot order export on a show that has stock held', () => {
+    office();
+    side(/^Shows/);
+    expect(text()).toContain('load Whatnot’s order export instead');
+    expect(buttons().length).toBeGreaterThan(0);
     clean();
   });
 

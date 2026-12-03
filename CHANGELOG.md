@@ -2,6 +2,45 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (Books bank imports)
+
+- Owners can open the bank file picker by keyboard, review every imported line, and sort transactions on a phone with each amount beside its description. Counter staff and signed-out tills do not see the Books balances or accountant exports.
+- The demo reports added, duplicate and skipped rows. A connected shop labels the file preview while the server saves the import. Sample bank files are available in the demo.
+
+## 2026-12-03 (North settlement and Whatnot import on screen)
+- Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
+- A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
+- `sampleNorthReport` in `src/ledger/reconcile.ts`.
+- `docs/GAPS.md`: each app the shop pays for, job by job, marked done, partly done or not done by Depot; what Depot replaces today and the monthly saving; the ten things that still separate Depot from software the shop can run on; how Lightspeed, Shopify, Clover, CollX and TCGplayer compare; and paid data sources with prices.
+- For the accountant: a **Balance sheet** file (what the shop owns, owes and is worth on the last day of the month, with a check line that assets equal liabilities plus equity).
+
+## 2026-12-03 (browser tests)
+- Playwright 1.63.0 (`npm run e2e`): checkout at the counter on North test, trade-in from Sell to us, Lounge join with the first month paid, and the close-of-day count to even, plus the same close at 8 pm Eastern with the clock fixed, so the shop's day is checked where the UTC date has already turned over. Each runs at 1280px and on a Pixel 7, against the built server, and checks the saved ledger, not just the screen.
+- CI gains an `e2e` job (report uploaded on failure). Vitest now skips `e2e/`.
+- Fix the evening test found: after 7 pm the demo's sample shop showed today as already closed, because the sample counted days in UTC. It now counts the shop's days.
+## 2026-12-03 (CSV import and the Square move)
+- Close and staff gets a **Bring records over** tab: three steps (items and stock, customers, gift card balances), each with where to find the file in Square, an example file to download, and a preview listing every row it can't read before anything is saved.
+- Gift card balances import (`previewGiftCards`, `importGiftCards`): each card keeps its Square number so it still scans at the counter. Empty and turned-off cards are left out and listed. A matching email or phone links the card to a customer already in Depot.
+- Books fix: stock brought in by an import was booked as a bill owed to the supplier. It is now opening stock against Opening balances, and gift cards carried over book the same way, so the accountant sees opening entries and no fake bills. A test imports items, customers and gift cards and checks every books check stays green.
+- `docs/SQUARE-CUTOVER.md`: the plan for the day the shop stops ringing sales in Square.
+- BACKLOG 43: `src/ledger/importCsv.ts` previews and imports items and customers from CSV, all or nothing, with every bad row listed by number.
+  - Items: SKU, name and price, plus optional barcode, category, cost, quantity, vendor and card fields for singles and slabs. A new SKU becomes an item with an opening lot at its cost; a known SKU gets a new lot and keeps its price. Stock without a cost is refused, so profit stays right.
+  - Customers: name or first and last, phone, email, carried-over store credit (a balance, not a sale), member flag, and consent only where the file says yes, recorded with the file it came from. Duplicate phones and emails are listed, whether earlier in the file or already in Depot.
+  - A made-up 500-row file imports in a test in well under a second, in one pass.
+
+## 2026-12-03 (Whatnot import and North reconcile)
+- BACKLOG 30: `src/ledger/whatnot.ts` reads a Whatnot order export into a preview (orders, totals, estimated payout, skipped cancelled rows, problems by row number, warnings when more sold than was held), then imports it all or nothing: one paid Whatnot order per Whatnot order, from the show's held stock. A repeat import does nothing. A SKU that doesn't match is a problem, never a guess by name. Made-up sample file in `src/ledger/fixtures/`.
+- BACKLOG 54 (sample data only, waiting on a real North report): `src/ledger/reconcile.ts` matches every North card payment and refund in a shop day to North's settlement by transaction id, gift cards by amount. It reports balanced or names each transaction found on one side only or with a different amount. Also reads North's report (all rows or nothing) and fills each sale's card fee from it.
+- `src/ledger/csv.ts`: a CSV reader that handles quoted line breaks, and money to exact cents without floats, for every import.
+- Fix: the day close and same-day void now use the shop's day (America/New_York) instead of the UTC date. Before, a card sale after 7 pm (8 pm in summer) counted on the next day's close. New `src/ledger/shopTime.ts`.
+- Import checks from Codex's review: an impossible date (Feb 30) or a time that never happened (the skipped spring-forward hour) is a bad row; in the repeated fall-back hour the earlier time is taken. A blank Whatnot sold price is a bad row, not a $0 sale. A North batch id that shows up on two business days is a bad row, so the file can't balance under the wrong day. Generated `dist-server/` and `test-results/` are no longer in git.
+
+## 2026-12-03 (history, backups, receipts)
+- Close and staff gets a History tab. On the shop's server it lists every saved change from the command journal, newest first, with who was signed in, and pages back as far as the shop has been open; nothing there can be edited. The owner or a manager sees it. In the demo it shows this browser's log.
+- Daily backups: migration `0002_backups.sql`. The server copies the whole ledger when the newest copy is a day old (checked hourly and at start) and keeps the latest 30. The owner lists, takes and downloads them in History, and downloads the ledger as it stands now. New `GET /api/audit`, `GET /api/export`, `GET|POST /api/backups`, `GET /api/backups/:id`. Downloads never include PIN hashes.
+- Receipts: `receiptFor` and `receiptText` in `src/ledger/receipt.ts` (40 columns, fits an 80mm receipt printer). After a counter sale the receipt shows with Print receipt and Email receipt; every paid order under Orders has a Receipt button. Email receipt opens the staff member's own email app with the receipt filled in; Depot sends nothing. Test sales and unpaid orders are marked so nobody takes them for a paid receipt. Address and phone stay as "coming soon" until the shop confirms them.
+- Railway: nothing new to set. Backups start on their own once Postgres is added.
+
 ## 2026-12-03 (shared ledger)
 - With a database on the server, the back office runs on one shared ledger (ADR-0010). Staff sign in with their PIN (checked on the server); every change a screen makes is recorded and saved on the server as `ledger.apply`, with the server's own permission checks; other devices pick up changes within four seconds. A change another device beat to the server is refused and the screen reloads.
 - The counter's card button becomes "Charge on North" on the shared ledger: the server charges through the payments adapter, then records the payment. Card money can't be recorded by hand there.

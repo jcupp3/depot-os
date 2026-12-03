@@ -2,6 +2,7 @@ import '../test/setupDom';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, onTestFinished } from 'vitest';
+import { createApiClient } from '../api/client';
 import { addStaff, booksOf, emptyLedger, importBankLines, record, signIn, signOut } from '../ledger';
 import { SharedContext, type Shared } from '../shared';
 import type { Run } from '../ui';
@@ -25,10 +26,11 @@ function desk(initial = emptyLedger(), mode: 'demo' | 'shared' = 'demo') {
     return true;
   };
   const unused = async (): Promise<never> => { throw new Error('Unexpected session command'); };
+  const api = createApiClient({ fetch: unused });
   const render = () => {
     const shared: Shared | null = mode === 'shared' ? {
       mode, me: shop.staff.members[shop.staff.onShift ?? ''], state: shop, version: 0, saving: shop !== initial,
-      run, signIn: unused, signOut: unused, command: unused,
+      run, api, signIn: unused, signOut: unused, command: unused,
     } : null;
     root.render(<SharedContext.Provider value={shared}><BooksDesk s={shop} run={run} /></SharedContext.Provider>);
   };

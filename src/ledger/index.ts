@@ -19,6 +19,7 @@ export * from './ledger';
 export * from './marketing';
 export * from './membership';
 export * from './membershipDefaults';
+export * from './receipt';
 export * from './reports';
 export * from './sample';
 export * from './sealedDeals';
@@ -34,6 +35,11 @@ export * from './storeMoney';
 export * from './tax';
 export * from './trades';
 export * from './types';
+export * from './csv';
+export * from './whatnot';
+export * from './shopTime';
+export * from './reconcile';
+export * from './importCsv';
 export * from './commands';
 export * from './payouts';
 export * from './recorder';
@@ -57,6 +63,7 @@ export {
   addWatch,
   adjustCredit,
   applyComps,
+  applySettlementFees,
   approveCampaign,
   approveFlow,
   approveProposal,
@@ -97,6 +104,10 @@ export {
   flagReport,
   handleReply,
   importBankLines,
+  importCustomers,
+  importGiftCards,
+  importItems,
+  importWhatnot,
   issueGiftCard,
   linkCustomer,
   markBounced,

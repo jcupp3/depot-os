@@ -1,14 +1,16 @@
 // Who's on the till, what each role can do, and closing out the day.
 import { useSharedLedger } from '../shared';
 import { useState } from 'react';
-import { PERM_LABEL, ROLE_LABEL, ROLE_PERMS, addStaff, can, closeDay, daySheet, onShift, setFloat, setRole, signIn, signOut, type Perm } from '../ledger';
+import { PERM_LABEL, ROLE_LABEL, ROLE_PERMS, addStaff, can, closeDay, daySheet, onShift, setFloat, setRole, shopDay, signIn, signOut, type Perm } from '../ledger';
 import type { Role } from '../ledger';
 import { Pill, ViewProps, fmtDate, fmtTime, money, now } from '../ui';
 import { Head, Seg } from './kit';
 import { TaxDesk } from './Tax';
 import { BooksDesk } from './Books';
+import { HistoryDesk } from './History';
+import { ImportDesk } from './Imports';
 
-type Tab = 'close' | 'books' | 'tax' | 'till' | 'staff';
+type Tab = 'close' | 'books' | 'tax' | 'history' | 'import' | 'till' | 'staff';
 const dollars = (t: string) => {
   const v = Number(t.replace(/[$,\s]/g, ''));
   return Number.isFinite(v) && t.trim() ? Math.round(v * 100) : NaN;
@@ -20,10 +22,12 @@ export function StaffDesk({ s, run, sub }: ViewProps & { sub?: string }) {
   return (
     <>
       <Head title="Close and staff" sub={me ? `${me.name} is on the till (${ROLE_LABEL[me.role].toLowerCase()})` : 'Nobody signed in at the counter'} />
-      <Seg value={tab} onChange={setTab} options={[['close', 'Close the day'], ['books', 'Books'], ['tax', 'Sales tax'], ['till', 'Sign in'], ['staff', 'Staff and roles', Object.keys(s.staff.members).length]]} />
+      <Seg value={tab} onChange={setTab} options={[['close', 'Close the day'], ['books', 'Books'], ['tax', 'Sales tax'], ['history', 'History'], ['import', 'Bring records over'], ['till', 'Sign in'], ['staff', 'Staff and roles', Object.keys(s.staff.members).length]]} />
       {tab === 'close' && <CloseDay s={s} run={run} />}
       {tab === 'books' && <BooksDesk s={s} run={run} />}
       {tab === 'tax' && <TaxDesk s={s} run={run} />}
+      {tab === 'history' && <HistoryDesk s={s} run={run} />}
+      {tab === 'import' && <ImportDesk s={s} run={run} />}
       {tab === 'till' && <Till s={s} run={run} />}
       {tab === 'staff' && <StaffList s={s} run={run} />}
     </>
@@ -78,7 +82,8 @@ export function Till({ s, run }: ViewProps) {
 }
 
 function CloseDay({ s, run }: ViewProps) {
-  const today = now().slice(0, 10);
+  // The shop's day, not the UTC date: at 8 pm in Pittsburgh it is already tomorrow in UTC.
+  const today = shopDay(now());
   const [date, setDate] = useState(today);
   const d = daySheet(s, date);
   const [count, setCount] = useState('');

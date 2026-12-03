@@ -12,16 +12,19 @@ import * as dropDeskM from './dropDesk';
 import * as dropSampleM from './dropSample';
 import * as eventsM from './events';
 import * as gradingM from './grading';
+import * as importCsvM from './importCsv';
 import * as joinOnlineM from './joinOnline';
 import * as ledgerM from './ledger';
 import * as marketingM from './marketing';
 import * as membershipM from './membership';
+import * as reconcileM from './reconcile';
 import * as singlesM from './singles';
 import * as slabBuyersM from './slabBuyers';
 import * as staffM from './staff';
 import * as storeMoneyM from './storeMoney';
 import * as taxM from './tax';
 import * as tradesM from './trades';
+import * as whatnotM from './whatnot';
 import { rec } from './recorder';
 
 export const approveProposal = rec('approveProposal', assistM.approveProposal);
@@ -94,6 +97,9 @@ export const createSubmission = rec('createSubmission', gradingM.createSubmissio
 export const markSubmissionSent = rec('markSubmissionSent', gradingM.markSubmissionSent);
 export const recordGrades = rec('recordGrades', gradingM.recordGrades);
 export const removeCardFromSubmission = rec('removeCardFromSubmission', gradingM.removeCardFromSubmission);
+export const importCustomers = rec('importCustomers', importCsvM.importCustomers);
+export const importGiftCards = rec('importGiftCards', importCsvM.importGiftCards);
+export const importItems = rec('importItems', importCsvM.importItems);
 export const cancelJoin = rec('cancelJoin', joinOnlineM.cancelJoin);
 export const finishJoin = rec('finishJoin', joinOnlineM.finishJoin);
 export const startJoin = rec('startJoin', joinOnlineM.startJoin);
@@ -132,6 +138,7 @@ export const renew = rec('renew', membershipM.renew);
 export const savePlan = rec('savePlan', membershipM.savePlan);
 export const saveProgram = rec('saveProgram', membershipM.saveProgram);
 export const setRenewal = rec('setRenewal', membershipM.setRenewal);
+export const applySettlementFees = rec('applySettlementFees', reconcileM.applySettlementFees);
 export const applyComps = rec('applyComps', singlesM.applyComps);
 export const buyCard = rec('buyCard', singlesM.buyCard);
 export const setComps = rec('setComps', singlesM.setComps);
@@ -159,6 +166,7 @@ export const voidGiftCard = rec('voidGiftCard', storeMoneyM.voidGiftCard);
 export const saveTax = rec('saveTax', taxM.saveTax);
 export const requestTrade = rec('requestTrade', tradesM.requestTrade);
 export const setTradeStatus = rec('setTradeStatus', tradesM.setTradeStatus);
+export const importWhatnot = rec('importWhatnot', whatnotM.importWhatnot);
 
 /** The original functions, by name, for the server to replay recorded calls with. */
 export const WRITES: Record<string, (s: any, ...args: any[]) => any> = {
@@ -232,6 +240,9 @@ export const WRITES: Record<string, (s: any, ...args: any[]) => any> = {
   markSubmissionSent: gradingM.markSubmissionSent,
   recordGrades: gradingM.recordGrades,
   removeCardFromSubmission: gradingM.removeCardFromSubmission,
+  importCustomers: importCsvM.importCustomers,
+  importGiftCards: importCsvM.importGiftCards,
+  importItems: importCsvM.importItems,
   cancelJoin: joinOnlineM.cancelJoin,
   finishJoin: joinOnlineM.finishJoin,
   startJoin: joinOnlineM.startJoin,
@@ -270,6 +281,7 @@ export const WRITES: Record<string, (s: any, ...args: any[]) => any> = {
   savePlan: membershipM.savePlan,
   saveProgram: membershipM.saveProgram,
   setRenewal: membershipM.setRenewal,
+  applySettlementFees: reconcileM.applySettlementFees,
   applyComps: singlesM.applyComps,
   buyCard: singlesM.buyCard,
   setComps: singlesM.setComps,
@@ -297,4 +309,5 @@ export const WRITES: Record<string, (s: any, ...args: any[]) => any> = {
   saveTax: taxM.saveTax,
   requestTrade: tradesM.requestTrade,
   setTradeStatus: tradesM.setTradeStatus,
+  importWhatnot: whatnotM.importWhatnot,
 };
