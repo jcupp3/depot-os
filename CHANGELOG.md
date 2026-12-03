@@ -6,6 +6,14 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Every rule that asks "which day is it" now uses the shop's day in Pittsburgh, not the UTC date. Before, from 7 pm (8 pm in summer) to midnight Depot thought it was already tomorrow: a Lounge member who checked in at 6 pm could check in again at 8, Ask Depot's "today" ran 7 pm to 7 pm, and renewals, tonight's events, drop dates and the assistant's day all flipped early.
 - Ask Depot's periods start at the shop's midnight, daylight saving included.
 
+## 2026-12-03 (high-end case on the site)
+- Singles and slabs on the site opens with **The showcase**: the three priciest cards at $250 and up, shown larger, with the slab's cert number on the card. They aren't repeated in the grid under it. A new **$250 and up** filter shows the whole high end.
+- A slab's details show its grader and cert number. Once the case shows the shop's real slabs, PSA slabs link to PSA's own cert lookup so a buyer can check it before paying. Demo slabs say sample number and have no link, since their numbers are made up.
+
+## 2026-12-03 (hot list for singles and slabs)
+- Singles, In the case, opens with a **Hot list**: cards moving up or cooling (recent sold prices against the weeks before, from the comps on file), raw near-mint cards in stock where a PSA 10 clears the raw price and the fee by $75 or more, and what customers asked for, grouped by card, marked In stock when something on hand fills it. Each row opens the item. The list says where its prices came from; in the demo that's Sample prices, with a few made-up price moves so it has something to show.
+- `hotList` in `src/ledger/hotList.ts`. Read only: no new writes.
+
 ## 2026-12-03 (North settlement and Whatnot import on screen)
 - Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
 - A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
@@ -17,6 +25,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Playwright 1.63.0 (`npm run e2e`): checkout at the counter on North test, trade-in from Sell to us, Lounge join with the first month paid, and the close-of-day count to even, plus the same close at 8 pm Eastern with the clock fixed, so the shop's day is checked where the UTC date has already turned over. Each runs at 1280px and on a Pixel 7, against the built server, and checks the saved ledger, not just the screen.
 - CI gains an `e2e` job (report uploaded on failure). Vitest now skips `e2e/`.
 - Fix the evening test found: after 7 pm the demo's sample shop showed today as already closed, because the sample counted days in UTC. It now counts the shop's days.
+
 ## 2026-12-03 (CSV import and the Square move)
 - Close and staff gets a **Bring records over** tab: three steps (items and stock, customers, gift card balances), each with where to find the file in Square, an example file to download, and a preview listing every row it can't read before anything is saved.
 - Gift card balances import (`previewGiftCards`, `importGiftCards`): each card keeps its Square number so it still scans at the counter. Empty and turned-off cards are left out and listed. A matching email or phone links the card to a customer already in Depot.
