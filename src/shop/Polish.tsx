@@ -11,6 +11,7 @@ import type { LedgerState, Product, StoreEvent } from '../ledger';
 import { Art, money } from '../ui';
 import { prefersReducedMotion } from './BoxSpin';
 import { STORE, addressLine, type ShopTab } from './storeInfo';
+import './featured-cards.css';
 
 const canAnimate = () => typeof window !== 'undefined' && 'IntersectionObserver' in window && !prefersReducedMotion();
 
@@ -84,13 +85,9 @@ export function heroHand(s: LedgerState, at = new Date().toISOString()): Product
 
 export function BrandLockup({ sub = true }: { sub?: boolean } = {}) {
   return (
-    <span className="lockup" aria-label={STORE.name}>
-      <span className="lockup-word" aria-hidden="true">
-        CARD DEPOT
-      </span>
-      <span className="lockup-tag" aria-hidden="true">
-        412
-      </span>
+    <span className="lockup">
+      <span className="lockup-word">CARD DEPOT</span>{' '}
+      <span className="lockup-tag">412</span>
       {sub && <span className="lockup-sub">Pittsburgh's card shop</span>}
     </span>
   );
@@ -104,7 +101,7 @@ export function HeroHand({ s, onOpen }: { s: LedgerState; onOpen: (pid: string) 
   return (
     <div className="hand" role="list" aria-label="Top of the case">
       {order.map((p, i) => (
-        <button key={p.id} role="listitem" className={`hand-card h${i} ${order.length === 3 && i === 1 ? 'lead' : ''}`} onClick={() => onOpen(p.id)}>
+        <button key={p.id} role="listitem" className={`hand-card${order.length === 3 && i === 1 ? ' lead' : ''}`} onClick={() => onOpen(p.id)}>
           <span className="hand-art">
             <Art p={p} size={120} />
           </span>
