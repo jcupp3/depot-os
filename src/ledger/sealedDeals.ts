@@ -3,6 +3,7 @@
 // It reads only. Listings and sold prices are passed in (sample ones for now); nothing is fetched,
 // bid on or bought here. Costs come only from batches the shop received or orders it placed.
 import { dropCalendar } from './dropDesk';
+import { shopDay } from './shopTime';
 import { batchesFor, fmt, stockOf } from './ledger';
 import type { Release } from './showDesk';
 import type { LedgerState, Product } from './types';
@@ -52,7 +53,7 @@ export interface CostOnRecord {
   detail: string;
 }
 
-const day10 = (iso: string) => iso.slice(0, 10);
+const day10 = (iso: string) => shopDay(iso);
 
 /**
  * What the shop last paid its distributor for one box, from its own records only:

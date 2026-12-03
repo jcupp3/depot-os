@@ -3,6 +3,7 @@
 // approve actions move money or stock, or contact a customer: they become a request a staff member approves with one tap.
 // Every call, approval and refusal goes in the audit log. This is the shape an MCP server would expose as tools.
 import { ageText, dropFeed, incomingBoard, mapPins, reviewQueue } from './dropDesk';
+import { shopDay } from './shopTime';
 import { slabBoard } from './slabBuyers';
 import { findDeals } from './dealFinder';
 import { askDepot } from './askDepot';
@@ -91,7 +92,7 @@ export function dailyList(s: LedgerState, at: string): DailyItem[] {
     const a = stockOf(s, p.id).available;
     return a > 0 && a <= 2 && !p.contains && !p.ticketFor;
   });
-  const site = siteCheck(s, at.slice(0, 10));
+  const site = siteCheck(s, shopDay(at));
   const waiting = waitingProposals(s).length;
   const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
   const items: DailyItem[] = [
@@ -114,14 +115,14 @@ export function dailyList(s: LedgerState, at: string): DailyItem[] {
     { key: 'nomarket', n: site.noMarket.length, text: 'singles in the case with no market price on file', tone: 'warn', pid: site.noMarket[0]?.id },
     {
       key: 'grading',
-      n: lateSubmissions(s, at.slice(0, 10)).length,
-      text: plural(lateSubmissions(s, at.slice(0, 10)).length, 'grading submission past its expected date', 'grading submissions past their expected date'),
+      n: lateSubmissions(s, shopDay(at)).length,
+      text: plural(lateSubmissions(s, shopDay(at)).length, 'grading submission past its expected date', 'grading submissions past their expected date'),
       tone: 'warn',
     },
     {
       key: 'renewals',
-      n: renewalsDue(s, at.slice(0, 10)).length,
-      text: plural(renewalsDue(s, at.slice(0, 10)).length, 'membership to renew or lapsed', 'memberships to renew or lapsed'),
+      n: renewalsDue(s, shopDay(at)).length,
+      text: plural(renewalsDue(s, shopDay(at)).length, 'membership to renew or lapsed', 'memberships to renew or lapsed'),
     },
     { key: 'layaway', n: layawaySummary(s, at).overdue.length, text: plural(layawaySummary(s, at).overdue.length, 'layaway past its due date', 'layaways past their due date'), tone: 'warn' },
     { key: 'consign', n: consignedOnShelf(s, at).filter((x) => x.overdue).length, text: plural(consignedOnShelf(s, at).filter((x) => x.overdue).length, 'consigned item past its shelf time', 'consigned items past their shelf time') },
@@ -129,7 +130,7 @@ export function dailyList(s: LedgerState, at: string): DailyItem[] {
     { key: 'nodesc', n: site.noDescription.length, text: 'items on the website with no description', pid: site.noDescription[0]?.id },
     {
       key: 'events',
-      n: Object.values(s.events ?? {}).filter((e) => (e.status === 'planned' || e.status === 'running') && e.startsAt.slice(0, 10) === at.slice(0, 10)).length,
+      n: Object.values(s.events ?? {}).filter((e) => (e.status === 'planned' || e.status === 'running') && shopDay(e.startsAt) === shopDay(at)).length,
       text: 'event in the shop today, check players in at the door',
       tone: 'warn',
     },
@@ -329,7 +330,7 @@ export const ACTIONS: ActionDef[] = [
       const c = s.comps[x.id];
       const text =
         m !== undefined && c
-          ? `${label(x)}: priced ${fmt(x.shelfPriceCents)}, market ${fmt(m)} (${c.source}, updated ${c.updatedAt.slice(0, 10)})`
+          ? `${label(x)}: priced ${fmt(x.shelfPriceCents)}, market ${fmt(m)} (${c.source}, updated ${shopDay(c.updatedAt)})`
           : `${label(x)}: priced ${fmt(x.shelfPriceCents)}, no market price on file`;
       return {
         state: s,
@@ -404,7 +405,7 @@ export const ACTIONS: ActionDef[] = [
     risk: 'read',
     params: {},
     run: (s, _p, at) => {
-      const today = at.slice(0, 10);
+      const today = shopDay(at);
       const plans = Object.values(s.membership.plans).map((p) => ({ id: p.id, name: p.name, priceCents: p.priceCents, billing: p.billing, sealedPct: p.sealedPct, singlesPct: p.singlesPct, pointsPerDollar: p.pointsPerDollar, earlyAccessHours: p.earlyAccessHours, loungeAccess: p.loungeAccess, memberEvents: p.memberEvents, perks: p.perks, sampleFields: p.sampleFields }));
       const due = renewalsDue(s, today).map(({ c, status }) => ({ id: c.id, name: c.name, plan: planOf(s, c)?.name ?? null, renewsOn: c.renewsOn ?? null, status, points: pointsOf(s, c.id).left }));
       return { state: s, result: { program: s.membership.name, confirmedByShop: s.membership.confirmedByShop, plans, due, missing: missingSettings(s.membership) }, text: membershipSummary(s, today) };

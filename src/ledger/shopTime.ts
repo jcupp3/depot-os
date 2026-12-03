@@ -14,6 +14,13 @@ export function shopDay(iso: string): string {
 
 const wallFmt = new Intl.DateTimeFormat('en-US', { timeZone: SHOP_TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
+/** The shop's wall clock at a moment: its day, weekday (0 is Sunday) and hour (0 to 23), wherever the viewer is. */
+export function shopClock(d: Date): { day: string; weekday: number; hour: number } {
+  const p = Object.fromEntries(wallFmt.formatToParts(d).map((x) => [x.type, x.value]));
+  const day = `${p.year}-${p.month}-${p.day}`;
+  return { day, weekday: new Date(Date.UTC(+p.year, +p.month - 1, +p.day)).getUTCDay(), hour: +p.hour };
+}
+
 /** A real calendar day: no Feb 30, no month 13. */
 export function isCalendarDay(y: number, mo: number, d: number): boolean {
   const t = new Date(Date.UTC(y, mo - 1, d));

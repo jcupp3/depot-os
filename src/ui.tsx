@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { artFor } from './catalog';
 import { ProductArt } from './art';
-import { fmt } from './ledger';
+import { fmt, SHOP_TZ, shopClock } from './ledger';
 import type { Channel, LedgerState, Order, Product } from './ledger';
 
 export type Run = (fn: (s: LedgerState) => LedgerState, ok?: string) => boolean;
@@ -37,16 +37,17 @@ export function Pill({ tone, children }: { tone?: 'good' | 'warn' | 'bad' | 'inf
   return <span className={`pill ${tone ?? ''}`}>{children}</span>;
 }
 
+// Dates and times show on the shop's clock in Pittsburgh, whoever is looking and wherever their device is set.
 export function fmtDate(iso: string) {
-  const d = new Date(iso.length === 10 ? iso + 'T12:00:00' : iso);
-  return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  if (iso.length === 10) return new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  return new Date(iso).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: SHOP_TZ });
 }
 export function fmtTime(iso: string) {
-  return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: SHOP_TZ });
 }
 
 export function fmtClock(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  return new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: SHOP_TZ });
 }
 
 /** Card Depot 412 hours from its Instagram: closed Tuesday. */
@@ -61,16 +62,18 @@ export const HOURS: Record<number, [number, number] | null> = {
 };
 export const h12 = (h: number) => `${h % 12 === 0 ? 12 : h % 12} ${h < 12 ? 'AM' : 'PM'}`;
 
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 export function pickupLine(d = new Date()): string {
-  const today = HOURS[d.getDay()];
-  if (today && d.getHours() < today[1]) {
-    return d.getHours() < today[0] ? `Pickup opens today at ${h12(today[0])}` : `Open now until ${h12(today[1])}`;
+  const { weekday, hour } = shopClock(d);
+  const today = HOURS[weekday];
+  if (today && hour < today[1]) {
+    return hour < today[0] ? `Pickup opens today at ${h12(today[0])}` : `Open now until ${h12(today[1])}`;
   }
   for (let i = 1; i <= 7; i++) {
-    const n = new Date(d);
-    n.setDate(d.getDate() + i);
-    const h = HOURS[n.getDay()];
-    if (h) return `Next pickup ${n.toLocaleDateString('en-US', { weekday: 'long' })} from ${h12(h[0])}`;
+    const wd = (weekday + i) % 7;
+    const h = HOURS[wd];
+    if (h) return `Next pickup ${WEEKDAYS[wd]} from ${h12(h[0])}`;
   }
   return '';
 }

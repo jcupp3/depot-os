@@ -1,0 +1,15 @@
+.showcase-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+.showcase-card {
+  padding: 14px;
+  border-color: var(--gold-ink);
+}
+.showcase-card .art svg {
+  max-width: 220px;
+}
+.showcase-card .name {
+  font-size: 1.05rem;
+}

@@ -14,6 +14,7 @@ export * from './dropDesk';
 export * from './dropSample';
 export * from './events';
 export * from './grading';
+export * from './hotList';
 export * from './joinOnline';
 export * from './ledger';
 export * from './marketing';
