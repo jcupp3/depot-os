@@ -2,6 +2,18 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (server)
+- New `server/` (ADR-0008): Hono app with `/healthz`, `/readyz`, `/api/health`, `/api/openapi.json` (generated from the contract), `/api/session` (staff PIN sign-in), `/api/state` and `POST /api/commands/:name`. Serves the built site with the same headers and `noindex` rule as the old `server.mjs`, which is removed.
+- Postgres (ADR-0006): numbered migrations with checksums and an advisory lock; `0001_init.sql` has the ledger snapshot with its genesis, the command journal, the full log, staff PINs (scrypt) and sessions, and read tables for items, lots, sales, sale lines, payments, trade-ins, customers, members, events, shows, payouts and day closes. Every command is one transaction; idempotency keys make retries safe; replaying the journal from genesis equals the snapshot (tested).
+- Payments adapter (ADR-0007): `FakePayments` (default) and a `NorthPayments` stub that refuses to run outside the sandbox. Card results come from the adapter, never the browser. A charge that can't be recorded is voided.
+- Staff sign-in on the server: scrypt PINs, HttpOnly SameSite=Strict session cookie, a cap on wrong PINs. Shoppers may only send `trade.request` and `lounge.join`; managers or the owner close the day.
+- `src/api/client.ts`: the one typed API client, checking every response against the contract. `src/store.ts` gains `dispatch(command)`.
+- `src/ledger`: `staff.add` command (server only), `order.pay` takes `expectRestCents` so a charge always matches what is recorded, `finishJoin` records the real transaction id.
+- Lint: the server can't import UI; screens can't call `fetch` or import server code; the API client can't import UI.
+- CI: a `db` job runs the Postgres tests on `postgres:16`; the `check` job also starts the built server and checks `/healthz`, `/robots.txt` and the SPA fallback. `railway.json` runs migrations before each deploy and starts `dist-server/main.js`.
+- `public/robots.txt` now disallows all, matching the server's `noindex` (BACKLOG 5). `docker-compose.yml` for a local Postgres.
+- Railway: no new variables needed for the demo. To turn on the API, add Postgres and set `DATABASE_URL` and `SEED=sample` (asked in `to-jeff.md`).
+
 ## 2026-12-03 (books)
 - Books (back office, Staff, Books). A double-entry journal built from what already happened in Depot: sales, returns, deliveries and supplier bills, buys for cash or credit, collections, grading, counts, gift cards, layaway, consignment, store credit and the drawer close. Cost of goods comes from each item's recorded cost. Chart of accounts in QuickBooks style.
 - Bank lines: load the checking account's CSV (signed Amount, or money in and out columns, PNC-style Withdrawals and Deposits). North deposits that equal a day's card sales less fees to the cent, and supplier payments that equal a bill, sort themselves. Everything else is two taps, and a sorted payee is remembered. Unsorted lines sit in "Bank lines not sorted yet" so checking always equals the bank.

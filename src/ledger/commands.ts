@@ -2,10 +2,10 @@
 // The browser (demo, local mode) and the server run the same runCommand, so a rule lives in one place.
 // The caller supplies the clock and the actor; inputs never carry `at`. See docs/adr/0004 and 0006.
 import { createLot, receiveLot, tradeToLot, updateLot, type LotPatch } from './bulk';
-import { addProduct, cancelOrder, createOrder, createShow, receiveBatch, releaseShow, reserveForShow, setShelfPrice, type AddProductInput, type CreateOrderInput, type ReceiveInput } from './ledger';
+import { addProduct, cancelOrder, createOrder, createShow, receiveBatch, releaseShow, reserveForShow, orderTotal, setShelfPrice, type AddProductInput, type CreateOrderInput, type ReceiveInput } from './ledger';
 import { cancelJoin, finishJoin, startJoin } from './joinOnline';
 import { buyCard, type BuyCardInput } from './singles';
-import { closeDay, setFloat } from './staff';
+import { addStaff, can, closeDay, setFloat } from './staff';
 import { payOrder, type PayInput } from './storeMoney';
 import { requestTrade, type TradeInput } from './trades';
 import { LedgerError, type LedgerState } from './types';
@@ -18,7 +18,8 @@ export interface CommandInputs {
   'product.setPrice': { productId: string; cents: number };
   'stock.receive': NoAt<ReceiveInput>;
   'order.create': NoAt<CreateOrderInput>;
-  'order.pay': NoAt<PayInput>;
+  /** With expectRestCents, the command fails unless exactly that much is left for card or cash, so a charge taken first always matches. */
+  'order.pay': NoAt<PayInput> & { expectRestCents?: number };
   'order.cancel': { orderId: string; reason?: string };
   'trade.request': NoAt<TradeInput>;
   'lot.create': { seller?: string; customerId?: string; payout: 'cash' | 'credit' };
@@ -30,10 +31,12 @@ export interface CommandInputs {
   'show.reserve': { showId: string; productId: string; qty: number };
   'show.release': { showId: string; confirmedSealed: Record<string, number> };
   'lounge.startJoin': { name: string; contact?: string };
-  'lounge.finishJoin': { orderId: string; customerId: string; amountCents: number; feeCents: number };
+  'lounge.finishJoin': { orderId: string; customerId: string; amountCents: number; feeCents: number; transactionId?: string };
   'lounge.cancelJoin': { orderId: string };
   'day.close': { date: string; countedCashCents: number; note?: string };
   'day.setFloat': { cents: number };
+  /** Server and setup scripts only: never a client command. The real PIN is kept by the server, not here. */
+  'staff.add': { name: string; role: 'owner' | 'manager' | 'clerk'; pin: string };
 }
 
 export type CommandName = keyof CommandInputs;
@@ -60,8 +63,15 @@ export const COMMAND_NAMES = [
   'trade.request', 'lot.create', 'lot.fromTrade', 'lot.update', 'lot.receive', 'card.buy',
   'show.create', 'show.reserve', 'show.release',
   'lounge.startJoin', 'lounge.finishJoin', 'lounge.cancelJoin',
-  'day.close', 'day.setFloat',
+  'day.close', 'day.setFloat', 'staff.add',
 ] as const satisfies readonly CommandName[];
+
+/** What is left for card or cash on an order after the gift card and store credit in a payment. */
+export function restDue(s: LedgerState, pay: Pick<PayInput, 'orderId' | 'gift' | 'credit'>): number {
+  const o = s.orders[pay.orderId];
+  if (!o) throw new LedgerError('not_found', 'No such order');
+  return orderTotal(o) - (pay.gift?.cents ?? 0) - (pay.credit?.cents ?? 0);
+}
 
 function exec(s: LedgerState, cmd: Command, at: string): CommandOutcome {
   switch (cmd.name) {
@@ -76,11 +86,17 @@ function exec(s: LedgerState, cmd: Command, at: string): CommandOutcome {
       return { state: r.state, result: { batchId: r.batchId } };
     }
     case 'order.create': {
+      // Selling a held box and selling with no tax are permissions of their own, not just of ringing up.
+      if (cmd.input.override && !can(s, 'override_hold')) throw new LedgerError('bad_state', 'A manager or the owner sells a box held for a show');
+      if (cmd.input.taxExempt !== undefined && !can(s, 'tax_exempt')) throw new LedgerError('bad_state', 'A manager or the owner rings up a sale with no tax');
       const r = createOrder(s, { ...cmd.input, at });
       return { state: r.state, result: { orderId: r.orderId, duplicate: r.duplicate } };
     }
-    case 'order.pay':
-      return { state: payOrder(s, { ...cmd.input, at }), result: {} };
+    case 'order.pay': {
+      const { expectRestCents, ...pay } = cmd.input;
+      if (expectRestCents !== undefined && restDue(s, pay) !== expectRestCents) throw new LedgerError('bad_state', 'The amount due changed while paying. Check the sale and try again.');
+      return { state: payOrder(s, { ...pay, at }), result: {} };
+    }
     case 'order.cancel':
       return { state: cancelOrder(s, cmd.input.orderId, at, cmd.input.reason), result: {} };
     case 'trade.request': {
@@ -123,6 +139,10 @@ function exec(s: LedgerState, cmd: Command, at: string): CommandOutcome {
       return { state: closeDay(s, { ...cmd.input, at }), result: {} };
     case 'day.setFloat':
       return { state: setFloat(s, cmd.input.cents, at), result: {} };
+    case 'staff.add': {
+      const r = addStaff(s, { ...cmd.input, at });
+      return { state: r.state, result: { staffId: r.staffId } };
+    }
   }
 }
 

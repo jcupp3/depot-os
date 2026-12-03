@@ -5,24 +5,35 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev:server": "tsx watch server/main.ts",
+    "build": "npm run typecheck && vite build && vite build --config vite.server.config.ts",
+    "build:server": "vite build --config vite.server.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
-    "start": "node server.mjs",
-    "lint": "oxlint src server.mjs",
-    "check": "npm run lint && npm run typecheck && npm test"
+    "test:db": "REQUIRE_DB=1 vitest run server",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.server.json",
+    "start": "node dist-server/main.js",
+    "migrate": "node dist-server/cli.js migrate",
+    "lint": "oxlint src server",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "db:up": "docker compose up -d db"
   },
   "dependencies": {
+    "@hono/node-server": "2.1.11",
+    "hono": "4.13.23",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@types/node": "22.19.3",
+    "@types/pg": "8.23.1",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@vitejs/plugin-react": "^5.0.0",
     "oxlint": "1.94.0",
+    "tsx": "4.23.15",
     "typescript": "7.0.2",
     "vite": "8.3.8",
     "vitest": "5.1.1"

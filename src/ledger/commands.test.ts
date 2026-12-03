@@ -91,6 +91,18 @@ describe('runCommand', () => {
     expect(f.state.customers[customerId].member).toBe(true);
   });
 
+  it('refuses a payment when the amount due is not what was charged', () => {
+    const s0 = sampleLedger();
+    const p = sealed(s0);
+    const c = runCommand(s0, { name: 'order.create', input: { channel: 'counter', lines: [{ productId: p.id, qty: 1 }] } }, { at });
+    const orderId = c.result.orderId as string;
+    const due = orderTotal(c.state.orders[orderId]);
+    const pay = (expectRestCents: number): Command => ({ name: 'order.pay', input: { orderId, rest: { processor: 'north', transactionId: 't1', feeCents: 5 }, expectRestCents } });
+    expect(() => runCommand(c.state, pay(due + 1), { at })).toThrow(/amount due changed/);
+    const ok = runCommand(c.state, pay(due), { at });
+    expect(ok.state.orders[orderId].payment).toMatchObject({ processor: 'north', transactionId: 't1', amountCents: due, feeCents: 5 });
+  });
+
   it('lists every command once', () => {
     expect(new Set(COMMAND_NAMES).size).toBe(COMMAND_NAMES.length);
   });

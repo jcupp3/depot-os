@@ -25,14 +25,25 @@ Then open the address Vite prints. The page has two halves: **The Shelf** (the p
 
 | Command | What it does |
 | --- | --- |
-| `npm run dev` | Local dev server with hot reload |
-| `npm test` | All tests (about 240), including 12 click-through flows and a crawl that taps every button two levels deep |
-| `npm run lint` | Lint, including the ledger boundary (ADR-0002) |
-| `npm run typecheck` | TypeScript check |
+| `npm run dev` | Local dev server for the site, with hot reload (demo mode, no server needed) |
+| `npm run dev:server` | The API server with reload (`tsx watch`). Set `DATABASE_URL` to use Postgres |
+| `npm test` | All unit and app tests (about 300). Database tests skip unless `DATABASE_URL` is set |
+| `npm run db:up` | Start a local Postgres 16 in Docker (`docker-compose.yml`) |
+| `npm run test:db` | The Postgres tests. Needs `DATABASE_URL` pointing at a database whose name contains `test`; it wipes it |
+| `npm run lint` | Lint, including the layer boundaries (ADR-0002, ADR-0004) |
+| `npm run typecheck` | TypeScript check of the app and the server |
 | `npm run check` | Lint, typecheck and tests together (run before every push) |
-| `npm run build` | Typecheck, then build to `dist/` |
-| `npm start` | Serves the built `dist/` with `server.mjs` (what Railway runs) |
+| `npm run build` | Typecheck, then build the site to `dist/` and the server to `dist-server/` |
+| `npm start` | Runs the built server (what Railway runs): the site, `/healthz`, and the API |
+| `npm run migrate` | Apply database migrations with the built CLI (Railway runs this before each deploy) |
 | `python3 scripts/inline.py out.html` | After a build, packs `dist/` into one HTML file (this is the shareable demo) |
+
+Local Postgres in two commands:
+
+```
+npm run db:up
+DATABASE_URL=postgres://depot:depot@localhost:5432/depot_test SEED=sample npm run dev:server
+```
 
 Run tests with `TZ=America/New_York` so dates match the shop's clock.
 
@@ -40,22 +51,40 @@ Demo staff PINs: owner 1111, manager 2222, counter 3333. To reset the sample sho
 
 ## Deploy
 
-Railway builds and serves `main`, using `railway.json`: `npm run build`, then `node server.mjs`, with a health check at `/healthz`. The server sends `noindex` so the demo stays out of search results; set `ALLOW_INDEXING=1` only once the shop's real domain goes live. CI (`.github/workflows/ci.yml`) runs typecheck, tests and build on every push and pull request.
+Railway builds and serves `main`, using `railway.json`: `npm run build`, then `node dist-server/cli.js migrate` before each deploy, then `node dist-server/main.js`, with a health check at `/healthz`. Without `DATABASE_URL` the server serves the demo site only and the API answers 503, so the demo keeps working before Postgres is added.
+
+Server settings (Railway variables; none are secrets except what North will need later):
+
+| Variable | Default | Means |
+| --- | --- | --- |
+| `DATABASE_URL` | none | Railway Postgres. Turns on the API |
+| `SEED` | `empty` | What a brand-new database starts with: `empty`, or `sample` (the demo shop, with demo PINs) |
+| `PAYMENTS_PROVIDER` | `fake` | `fake`, or `north` (sandbox only, needs `NORTH_ENV=sandbox`; not built until North sends API access) |
+| `ALLOW_INDEXING` | `0` | `1` lets search engines index the site. Flip it, and `public/robots.txt`, only when the shop's domain goes live |
+
+Health: `/healthz` (process up), `/readyz` (database reachable and migrations current), `/api/health` (JSON). API description: `/api/openapi.json`.
+
+First staff member on an empty database (Railway shell): `STAFF_PIN=<4-8 digits> node dist-server/cli.js add-staff "Name" owner`. The PIN is stored only as a scrypt hash.
+
+CI (`.github/workflows/ci.yml`) runs on every push and pull request: lint, typecheck, tests, build and a server start check; and the Postgres tests against a `postgres:16` service.
 
 ## How it's built
 
-React 19, TypeScript, Vite, Vitest. No server yet.
+React 19, TypeScript, Vite, Vitest; Node 22, Hono and Postgres on the server. The target architecture is ADR-0004; the domain model is `docs/domain.md`.
 
-- `src/ledger/` is the core. Pure functions that take the shop's state and return a new one: `receiveBatch`, `createOrder`, `recordPayment`, `reserveForShow` and so on. Money is integer cents. Bad input throws `LedgerError`. Every change writes a history line. Each area has its own file and test file (`events.ts`, `membership.ts`, `singles.ts`, `dropDesk.ts`, `tax.ts`, `trades.ts`, `grading.ts`, `staff.ts` and more).
+- `src/ledger/` is the core. Pure functions that take the shop's state and return a new one: `receiveBatch`, `createOrder`, `recordPayment`, `reserveForShow` and so on. Money is integer cents. Bad input throws `LedgerError`. Every change writes a history line. `commands.ts` is the one way to write: `runCommand(state, { name, input }, { at, by })`, used by the browser and the server alike.
+- `src/contract/` is the shared contract in zod: every entity, every command input a client may send, the payments adapter types and the API. Locked to the ledger's types by compile-time tests.
+- `src/api/` is the typed API client. Screens reach the server only through it.
+- `server/` is the API: `app.ts` (routes), `ledgerStore.ts` (the journal + snapshot transaction, ADR-0006), `commands.ts` (card payments through the adapter, then the ledger), `auth.ts` (staff PINs and sessions), `payments/` (adapter, fake, North sandbox stub), `db/` (pool, migrations, read tables), `migrations/` (numbered SQL, never edited once merged).
 - `src/ledger/sample.ts` builds the sample shop with dates relative to today, so the demo always looks current.
 - `src/ledger/assist.ts` is the assistant interface: named actions that Dot, Duet or Muse can call. Anything that moves money or stock, or contacts a customer, waits for a staff tap.
 - `src/BackOffice.tsx` and `src/office/` are the back office screens.
 - `src/Shelf.tsx` (Sealed page) and `src/shop/` are the public site. `src/shop/Polish.tsx` holds the home page pieces.
-- `src/store.ts` loads and saves state. `src/catalog.ts` is the sample catalog and card art. `src/pricing.ts` reads free market prices (TCGdex for Pokémon, Scryfall for Magic).
+- `src/store.ts` loads and saves state and offers `dispatch(command)`. `src/catalog.ts` is the sample catalog and card art. `src/pricing.ts` reads free market prices (TCGdex for Pokémon, Scryfall for Magic).
 - `src/test/` has a small stand-in DOM, a harness that clicks through the real app, `flows.test.tsx` (the 12 main flows) and `crawl.test.tsx`.
 - `DESIGN-BAR.md` is the visual checklist every screen is graded against.
 
-UI changes call ledger functions through `run(fn, toast)`, so a failed rule shows a message instead of breaking the page.
+UI changes call `dispatch({ name, input })` (or, in older screens, ledger functions through `run(fn, toast)`), so a failed rule shows a message instead of breaking the page.
 
 ## What's real and what's sample
 
@@ -65,7 +94,7 @@ UI changes call ledger functions through `run(fn, toast)`, so a failed rule show
 
 ## Next build steps
 
-1. **Server and database.** Move the ledger onto a server (it's already pure functions, so it ports as is) with Postgres, real staff sign-in and PIN checks on the server.
+1. **Server and database.** The server, Postgres schema, staff sign-in and command API are in place. Next: the demo switches to the API with one setting, and screens move to `dispatch` (BACKLOG 41, 59).
 2. **North live.** Connect the North terminal and online checkout, and pull North's reporting so end of day matches each charge and fills in the fees.
 3. **Website sales tax.** The Sealed page checkout still charges without tax. The fix is written up in `DOT-UPDATE.md`; after it lands, turn on `policies.tax.webOrders` in `sample.ts`. Same change renames "Collectors Club" to "Lounge" on that page.
 4. **Card Depot's real data.** Import their current stock and costs, their existing membership (price, perks, members), hours, address and logo.

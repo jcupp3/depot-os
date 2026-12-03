@@ -102,6 +102,8 @@ export interface PayInput {
 export function payOrder(state: LedgerState, input: PayInput): LedgerState {
   const o = state.orders[input.orderId];
   if (!o) throw new LedgerError('not_found', 'No such order');
+  // Before any gift card or credit is touched: a paid or cancelled order takes no more money.
+  if (o.status !== 'awaiting_payment') throw new LedgerError('bad_state', o.status === 'paid' ? `Order ${o.number} is already paid` : `Order ${o.number} is ${o.status}`);
   const due = orderTotal(o);
   const tenders: Tender[] = [];
   let s = state;

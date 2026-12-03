@@ -1,10 +1,16 @@
+# Every PR and every push to main (ADR-0003, ADR-0009). All jobs must pass to merge.
 name: CI
 on:
   push:
     branches: [main]
   pull_request:
+  # Start a run by hand from the Actions tab (any branch).
+  workflow_dispatch:
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
     env:
       TZ: America/New_York
@@ -19,3 +25,41 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: Server starts and answers its health check
+        run: |
+          PORT=3999 node dist-server/main.js &
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:3999/healthz && break; sleep 1; done
+          curl -fs http://127.0.0.1:3999/healthz | grep -q ok
+          curl -fs http://127.0.0.1:3999/robots.txt | grep -q "Disallow: /"
+          curl -fs http://127.0.0.1:3999/anything/else | grep -qi "<!doctype html>"
+
+  db:
+    runs-on: ubuntu-latest
+    env:
+      TZ: America/New_York
+      DATABASE_URL: postgres://depot:depot@localhost:5432/depot_test
+      REQUIRE_DB: '1'
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: depot
+          POSTGRES_PASSWORD: depot
+          POSTGRES_DB: depot_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U depot"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx vitest run server/db.test.ts
+      - name: Migrations run from the built CLI
+        run: npm run build && node dist-server/cli.js migrate
