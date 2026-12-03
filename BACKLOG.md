@@ -58,6 +58,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 32. [ ] **(Claude)** **Staff and roles.** Owner, manager and counter see only what their role allows; the PIN screen is clear about who is signed in. Done when a counter PIN can't open money reports in a flow test.
 33. [ ] **(Claude)** **Ask Depot answers.** Add 10 more plain questions to `askDepot.ts` ("what sold most this week", "what's been sitting over 90 days", "how much credit is out") with tests. Done when each returns figures and a one-line answer.
 34. [ ] **(Codex)** **History screen.** Filter by type and by staff member, and search. Done when filters work on the sample history.
+    - [x] **Text search, staff filtering and phone rows.** Search the full local log or loaded journal pages. Retry an older page without losing newer entries. Action-type filtering remains open pending a shared type for local and server changes.
 
 ## E. Code health
 

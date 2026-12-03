@@ -1,10 +1,11 @@
 // Who changed what, and the shop's backups. On the shop's server this reads the full history from the
 // command journal (never trimmed) and lists the daily backups; in the demo it shows this browser's log.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuditEntryT, BackupsResponseT } from '../contract';
 import { onShift, type LedgerState } from '../ledger';
 import { useSharedLedger, type Shared } from '../shared';
 import { Pill, fmtTime, type ViewProps } from '../ui';
+import './history.css';
 
 const STEP: Record<string, string> = {
   'order.pay': 'Card charge on North',
@@ -27,86 +28,69 @@ export function HistoryDesk({ s }: ViewProps) {
 function LiveHistory({ live }: { live: Shared }) {
   const [rows, setRows] = useState<AuditEntryT[]>([]);
   const [next, setNext] = useState<number | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ok' | 'error'>('loading');
+  const [result, setResult] = useState<{ version: number; status: 'loading' | 'ok' | 'error' }>();
+  const status = result?.version === live.version ? result.status : 'loading';
   const [error, setError] = useState('');
+  const [retryBefore, setRetryBefore] = useState<number | null>(null);
+  const request = useRef({ id: 0 });
 
   const load = useCallback(
-    (before: number | null) =>
-      live.api.audit(before).then(
+    (before: number | null) => {
+      const id = ++request.current.id;
+      return live.api.audit(before).then(
         (r) => {
+          if (id !== request.current.id) return;
           setRows((old) => (before == null ? r.entries : [...old, ...r.entries]));
           setNext(r.next);
-          setStatus('ok');
+          setResult({ version: live.version, status: 'ok' });
         },
         (e: unknown) => {
+          if (id !== request.current.id) return;
+          setRetryBefore(before);
           setError(e instanceof Error ? e.message : String(e));
-          setStatus('error');
+          setResult({ version: live.version, status: 'error' });
         },
-      ),
-    [live.api],
+      );
+    },
+    [live.api, live.version],
   );
   // Reload from the top whenever someone saves a change.
-  const { version } = live;
   useEffect(() => {
-    let gone = false;
-    live.api.audit(null).then(
-      (r) => {
-        if (gone) return;
-        setRows(r.entries);
-        setNext(r.next);
-        setStatus('ok');
-      },
-      (e: unknown) => {
-        if (gone) return;
-        setError(e instanceof Error ? e.message : String(e));
-        setStatus('error');
-      },
-    );
-    return () => {
-      gone = true;
-    };
-  }, [live.api, version]);
+    const active = request.current;
+    void load(null);
+    return () => { ++active.id; };
+  }, [load]);
+
+  const requestPage = (before: number | null) => {
+    setResult({ version: live.version, status: 'loading' });
+    void load(before);
+  };
 
   return (
-    <section className="panel stack" style={{ gap: 8 }}>
+    <section className="panel stack history-panel" style={{ gap: 8 }}>
       <h2>History</h2>
-      <p className="small muted">Every change saved on the shop's server, newest first, with who was signed in. Nothing here can be edited or deleted.</p>
+      <p className="small muted">Every change saved on the shop's server, newest first. Search and staff filters apply to loaded entries. Show older to include earlier changes.</p>
       {status === 'error' && (
         <div className="row" style={{ gap: 8 }}>
           <Pill tone="bad">Couldn't load</Pill>
-          <span className="small">{error}</span>
-          <button
-            className="btn small"
-            onClick={() => {
-              setStatus('loading');
-              void load(null);
-            }}
-          >
+          <span className="small" role="alert">{error}</span>
+          <button className="btn small" onClick={() => requestPage(retryBefore)}>
             Try again
           </button>
         </div>
       )}
-      {status !== 'error' && rows.length === 0 && <p className="muted">{status === 'loading' ? 'Loading…' : 'Nothing saved yet.'}</p>}
-      <div className="list">
-        {rows.map((e) => (
-          <div className="list-row small" key={e.version} style={{ alignItems: 'start' }}>
-            <span className="muted" style={{ minWidth: 120 }}>
-              {fmtTime(e.at)}
-            </span>
-            <span className="grow">{e.lines.length ? e.lines.join('. ') : (STEP[e.command] ?? (e.steps.length ? `Changed: ${e.steps.join(', ')}` : e.command))}</span>
-            <span className="muted">{e.staffName ?? 'Shop site'}</span>
-          </div>
-        ))}
-      </div>
-      {next != null && (
+      {status === 'loading' && <p className="small muted" role="status">Loading history…</p>}
+      {status === 'ok' && rows.length === 0 && <p className="muted">Nothing saved yet.</p>}
+      <HistoryList shared entries={rows.map((e) => ({
+        key: e.version, at: e.at, staffKey: e.staffId ?? 'shop-site', staff: e.staffName ?? 'Shop site',
+        text: e.lines.length ? e.lines.join('. ') : (STEP[e.command] ?? (e.steps.length ? `Changed: ${e.steps.join(', ')}` : e.command)),
+      }))} />
+      {next != null && status !== 'error' && (
         <button
           className="btn small"
           style={{ alignSelf: 'start' }}
           disabled={status === 'loading'}
-          onClick={() => {
-            setStatus('loading');
-            void load(next);
-          }}
+          onClick={() => requestPage(next)}
         >
           Show older
         </button>
@@ -116,29 +100,62 @@ function LiveHistory({ live }: { live: Shared }) {
 }
 
 function DemoHistory({ s }: { s: LedgerState }) {
-  const [shown, setShown] = useState(50);
   return (
-    <section className="panel stack" style={{ gap: 8 }}>
+    <section className="panel stack history-panel" style={{ gap: 8 }}>
       <h2>History</h2>
       <p className="small muted">This demo keeps the latest {s.log.length} changes in this browser. On the shop's server every change is kept for good, with who made it.</p>
       {s.log.length === 0 && <p className="muted">Nothing changed yet.</p>}
-      <div className="list">
-        {s.log.slice(0, shown).map((l, i) => (
-          <div className="list-row small" key={`${l.at}${i}`}>
-            <span className="muted" style={{ minWidth: 120 }}>
-              {fmtTime(l.at)}
-            </span>
-            <span className="grow">{l.text}</span>
-            <span className="muted">{l.by ?? ''}</span>
-          </div>
-        ))}
-      </div>
-      {shown < s.log.length && (
-        <button className="btn small" style={{ alignSelf: 'start' }} onClick={() => setShown(shown + 50)}>
-          Show older
-        </button>
-      )}
+      <HistoryList entries={s.log.map((l, i) => ({
+        key: `${l.at}-${i}`, at: l.at, text: l.text, staffKey: l.by ?? 'unrecorded', staff: l.by ?? 'Staff not recorded',
+      }))} />
     </section>
+  );
+}
+
+interface HistoryItem {
+  key: string | number;
+  at: string;
+  text: string;
+  staffKey: string;
+  staff: string;
+}
+
+function HistoryList({ entries, shared = false }: { entries: HistoryItem[]; shared?: boolean }) {
+  const [query, setQuery] = useState('');
+  const [staff, setStaff] = useState({ id: '', name: '' });
+  const [shown, setShown] = useState(50);
+  const needle = query.trim().toLowerCase();
+  const people = new Map(entries.map((e) => [e.staffKey, e.staff]));
+  if (staff.id && !people.has(staff.id)) people.set(staff.id, staff.name);
+  const matches = entries.filter((e) => (!staff.id || staff.id === e.staffKey) && (!needle || `${e.text} ${e.staff}`.toLowerCase().includes(needle)));
+  const page = shared ? matches : matches.slice(0, shown);
+  return (
+    <>
+      <div className="history-filters">
+        <label className="field">Search history
+          <input type="search" value={query} onChange={(e) => { setQuery(e.target.value); setShown(50); }} />
+        </label>
+        <label className="field">Staff
+          <select value={staff.id} onChange={(e) => {
+            const id = e.target.value;
+            setStaff({ id, name: people.get(id) ?? '' });
+            setShown(50);
+          }}>
+            <option value="">All staff</option>
+            {Array.from(people).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+      {(staff.id || needle) && !matches.length && <p className="small muted">{shared ? 'No matches in the loaded entries.' : 'No matching changes.'}</p>}
+      {page.length > 0 && <ul className="history-entries">{page.map((e) => (
+        <li key={e.key}>
+          <span className="history-detail">{e.text}</span>
+          <time className="history-date" dateTime={e.at}>{fmtTime(e.at)}</time>
+          <span className="history-staff">{e.staff}</span>
+        </li>
+      ))}</ul>}
+      {!shared && matches.length > shown && <button className="btn small history-older" onClick={() => setShown(shown + 50)}>Show older</button>}
+    </>
   );
 }
 
