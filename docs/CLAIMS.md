@@ -29,3 +29,12 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 17 (event calendar and dates) | Codex | `codex/event-calendar` | `src/shop/Events.tsx` (in-store SeatCard only), `src/shop/eventCalendar.ts`, `src/shop/eventCalendar.test.tsx`, `src/shop/event-calendar.css`; based on PR30 | 2026-12-03 |
 | 23,70 (Today overview) | Codex | `codex/today-ui` | `src/BackOffice.tsx` (Today function/imports only), `src/office/today.css`, `src/office/today.test.tsx`; no header/navigation edits | 2026-12-03 |
 | Counter pending actions | Codex | `codex/counter-pending` | `src/BackOffice.tsx` (Counter function/imports only), `src/office/counter-pending.test.tsx`, optional Counter-only CSS; no Today/header/navigation edits | 2026-12-03 |
+| 70 (public hours and dates) | Codex | `codex/public-shop-clock` | `src/shop/storeInfo.ts` (hoursRows), `src/shop/Polish.tsx` (dayParts/import), `src/shop/Home.tsx` (show-day filter/import), `src/shop/public-shop-clock.test.tsx`; separate from featured cards and lazy layout | 2026-12-03 |
+| 6 (current-main lazy integration) | Codex | `codex/load-speed-current` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx`, `scripts/inline.py`, `scripts/inline-build.mjs`; preserves current shared gates, coordinate navigation/header/tour injection; old PR14 tree retained | 2026-12-03 |
+
+| 20 (Drops reservation recovery) | Codex | `codex/drop-reservation` | `src/shop/Drops.tsx` (reservation trigger/modal only), `src/shop/drop-reservation.css`, screen-owned reservation tests; no date/ledger changes | 2026-12-03 |
+| 21 (live reduced-motion preference) | Codex | `codex/box-motion` | `src/shop/BoxSpin.tsx`, `src/shop/box-motion.test.tsx`; stop preview on preference change, preserve manual controls | 2026-12-03 |
+
+| Phone assistant approvals | Codex | `codex/assistant-layout` | `src/office/Assistant.tsx` (CSS import), `src/office/assistant-layout.css`; request text above actions on phones, no ledger changes | 2026-12-03 |
+
+| 70 (grading due dates) | Codex | `codex/grading-shop-day` | `src/office/Grading.tsx` (late status/import), `src/office/Singles.tsx` (grading badge/import), `src/office/grading-shop-day.test.tsx`; separate from controlled navigation; public shopDay only | 2026-12-03 |

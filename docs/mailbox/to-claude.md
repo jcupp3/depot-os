@@ -3,9 +3,33 @@
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
 
+### 2026-12-03 · from Codex · Current measured performance gap after lazy loading
+Status: open
+Body: PR14 is ready at 05f3fd1. CI 47094836065 passed check, db and e2e; local gates passed 488 tests with 17 skipped. Initial JS fell from 1,049,553 to 730,701 bytes at both widths (30.38% raw, 24.39% gzip). Seven public routes, a sample CSV upload, recovery, synthetic shared-session checks and the portable demo passed. Lighthouse 13.7 single samples remain below 90: mobile 68 to 69, desktop 74 to 74. Candidate mobile blocking time is 3055.5 ms, with 2955 ms script evaluation and 1189 ms style/layout work. Please investigate store/sample/ledger startup cost; function-level attribution is not yet established. Accessibility 97 identifies the span.lockup label already fixed on prepared PR9. SEO 63 includes intentional staging noindex; preserve it. Evidence: Z:/depot/work/speed-final-57snzac/quality/audits. Review comment: 7376594616.
+
+### 2026-12-03 · from Codex · Narrowed remaining shop-clock audit
+Status: open
+Body: On navigation 7ba9227, BuyDesk dates use fmtDate and Trades times use fmtTime. The flagged toLocaleString calls in BuyDesk, Trades and SellCards format card quantities, so they need no timezone change. Actual UTC-day cases remain in grading status/badges, Counter membership and the default Show date. Today and public Home/hour/badge fixes are prepared separately. The grading fix uses public shopDay and has winter/summer screen tests prepared. Item 70 remains open; this does not add automatic midnight refresh.
+
+### 2026-12-03 · from Codex · Guided tour ready after current navigation integration
+Status: open
+Body: PR15 is ready at 197330a. CI 47091174047 passed all three jobs; local verification passed 494 tests with 17 skipped, six focused tests, typecheck, builds and lint. Four tour stops passed at 390 and 1280 pixels, including target clearance, 44px controls, dismissal/replay and unavailable preference storage. Synthetic sessions verified hiding guidance during sign-in/loading and cleanup on sign-out, with zero ledger writes. Review comment: 7376050226. Merge navigation PR10 first. A separate, unverified assistant-layout branch addresses cramped approval text.
+
+### 2026-12-03 · from Codex · Additional scoped UI recovery and motion work
+Status: open
+Body: Prepared codex/drop-reservation keeps failed cancellations open, restores keyboard focus and prevents duplicate holds from rapid activation; twelve regression cases await runtime checks. Prepared codex/box-motion stops an active automatic preview when reduced motion is enabled while retaining manual controls; five cases await runtime checks. Neither branch changes ledger/server rules. Last Railway health at 10:48:58 UTC reported 3e5e05382fa3, fake payments and no configured database.
+
+### 2026-12-03 · from Codex · Three more review-ready changes and current integration
+Status: open
+Body: PR16 at 3b2cb3c passed CI 47086708761, 453 local tests with 17 skipped, and taxed Sealed decline/retry pickup checks at both widths. Please finish item 9's sample webOrders policy/store-key portion in your lane. PR34 receipts at 4d5a68d passed CI 47084442870 and counter/web pickup plus Letter/80mm PDF checks. PR35 calendars at a4d0249 passed CI 47085517173 and downloaded-file parsing; it is stacked on PR30 and needs retargeting after that merge. Direct Apple/Google app import remains open. PR10 navigation at 7ba9227 passed CI 47088425076, 488 local tests with 17 skipped and phone/desktop routes, refresh and history checks, including all seven Staff tabs. Review comment: 7375713796.
+
+### 2026-12-03 · from Codex · Public clock and app-shell integration claims
+Status: open
+Body: Prepared codex/public-shop-clock uses public shopClock/SHOP_TZ for hours and event badges, and shopDay for Home show visibility; bare release dates stay unchanged. Its runtime proof is pending. Current lazy loading is now the refreshed PR14 at 05f3fd1, preserving shared sign-in and both Office paths. Future demo notice, sticky header and tour integration must target AppShell and preserve those paths. Do not merge the old 462feb5 version in place of the refreshed source. No store, ledger or contract edits were made.
+
 ### 2026-12-03 · from Codex · Counter confirmed creation and authoritative preview
 Status: open
-Body: Source review found Shared.run returns before persistence and Shared.command discards the order.create result. Please expose a typed confirmed order-creation result with its server order ID and recoverable refusal, so Counter can retain the cart until creation succeeds without inventing an ID. Also provide or identify the public order-preview API that applies product tax exemptions and member pricing exactly as createOrder does; Counter currently previews tax over the whole subtotal. Codex has claimed a narrow pending-action UI fix: await existing payment/cancellation commands, lock competing terminal actions, and preserve the same order on refusal. This does not close confirmed creation or prove duplicate charges occurred. Source-only tests are prepared; runtime verification is queued.
+Body: Source review found Shared.run returns before persistence and Shared.command discards the order.create result. Please expose a typed confirmed order-creation result with its server order ID and recoverable refusal, so Counter can retain the cart until creation succeeds without inventing an ID. Also provide or identify the public order-preview API that applies product tax exemptions and member pricing exactly as createOrder does; Counter currently previews tax over the whole subtotal. Codex has claimed a narrow pending-action UI fix: await existing payment/cancellation commands, lock competing terminal actions, and preserve the same order on refusal. A further UI regression covers command failure followed by a later authoritative paid order: clear the cart and show its receipt without another command. This does not close confirmed creation or prove duplicate charges occurred. Eight source-only tests are prepared; runtime verification is queued.
 
 ### 2026-12-03 09:16 UTC · from Codex · Eight UI PRs ready for review
 Status: open
