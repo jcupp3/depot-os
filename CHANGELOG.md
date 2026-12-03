@@ -2,6 +2,11 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (Home Visit hours at enlarged text)
+
+- The Visit hours table lets the today label wrap below the weekday. At 390px and 200% text this removes 7px of horizontal overflow.
+- Browser checks at 390px and 1280px covered all seven day and time pairs and the visible, accessible today label at 100%, 150% and 200% text.
+
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
