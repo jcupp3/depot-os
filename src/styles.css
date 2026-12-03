@@ -108,6 +108,10 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .modes button[aria-pressed='true'] { background: var(--gold); color: var(--on-gold); }
 .demo-banner { background: var(--warn-bg); color: var(--warn); font-size: 0.8rem; }
 .demo-banner .wrap { padding-block: 6px; }
+.demo-notice-content { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.demo-notice-dismiss { min-height: 44px; padding: 8px 12px; border: 1px solid currentColor; border-radius: 8px; color: inherit; background: transparent; font: inherit; font-weight: 600; flex-shrink: 0; }
+.demo-notice-dismiss:hover { text-decoration: underline; text-underline-offset: 3px; }
+.demo-notice-dismiss:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
 /* Tabs */
 .tabs { border-bottom: 1px solid var(--line); background: var(--surface); }
