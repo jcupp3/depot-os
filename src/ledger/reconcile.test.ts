@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addProduct, createOrder, emptyLedger, receiveBatch, recordReturn } from './ledger';
-import { applySettlementFees, ledgerCardTxns, parseNorthSettlement, readNorthSettlement, reconcileDay } from './reconcile';
+import { applySettlementFees, ledgerCardTxns, parseNorthSettlement, readNorthSettlement, reconcileDay, sampleNorthReport } from './reconcile';
 import { shopDay, shopTimeToIso } from './shopTime';
 import { addStaff, daySheet } from './staff';
 import { issueGiftCard, payOrder } from './storeMoney';
@@ -121,5 +121,18 @@ describe('North settlement reconcile (BACKLOG 54)', () => {
     const mixed = lines.join('\r\n');
     expect(parseNorthSettlement(mixed).problems).toEqual([{ row: 3, reason: 'Batch B-20261128-01 is on 2026-11-28 and also on 2026-11-29' }]);
     expect(() => readNorthSettlement(mixed)).toThrow(/1 bad row: row 3/);
+  });
+});
+
+describe('sample North report for the demo', () => {
+  it('reads back clean and balances the day it was made from', () => {
+    const s = day();
+    const text = sampleNorthReport(s, [DAY]);
+    const { batches, problems } = parseNorthSettlement(text);
+    expect(problems).toEqual([]);
+    const r = reconcileDay(s, DAY, batches);
+    expect(r.balanced, r.summary).toBe(true);
+    expect(r.north.count).toBe(ledgerCardTxns(s, DAY).length);
+    expect(text.split('\n')[1]).toMatch(/^SAMPLE-20261128,2026-11-28,/);
   });
 });

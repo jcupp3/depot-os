@@ -1,4 +1,5 @@
 // The books: what the month made, the bank lines to sort, bills paid outside the bank, and files for the accountant.
+import { NorthReportPanel } from './NorthReport';
 import { useState } from 'react';
 import {
   BANK_KIND_NAME, EXPENSE_CATEGORIES, accountName, addExpense, bankRows, booksChecks, booksOf, buildBooks, changedSinceClose, chartCsv, closeMonth,
@@ -102,6 +103,8 @@ export function BooksDesk({ s, run }: ViewProps) {
       </section>
 
       <BankPanel s={s} rows={rows} open={open} g={g} />
+
+      <NorthReportPanel s={s} run={run} />
 
       <section className="panel stack" style={{ gap: 8 }}>
         <h2>Profit and loss, {monthLabel(month)}</h2>

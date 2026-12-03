@@ -1,4 +1,5 @@
 // The owner's side: every screen reads and writes the same ledger as The Shelf.
+import { WhatnotImportBox } from './office/WhatnotImport';
 import { useSharedLedger } from './shared';
 import { Fragment, useMemo, useState } from 'react';
 import { can, guarded } from './ledger';
@@ -1618,6 +1619,7 @@ function ShowCard({ s, run, nav, showId }: Props & { showId: string }) {
                       </button>
                     )}
                   </div>
+                  <WhatnotImportBox s={s} run={run} showId={showId} />
                   <details>
                     <summary className="small">Post caption for Instagram and Whatnot</summary>
                     <pre className="caption">{caption}</pre>
