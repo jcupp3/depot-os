@@ -24,3 +24,8 @@ Who is working on what right now. Add a row before you start, remove it when the
 | Report file safety | Codex | `codex/report-uploads` | `src/office/NorthReport.tsx`, `src/office/WhatnotImport.tsx`, `src/office/useReportFile.ts`, scoped CSS and screen tests; latest-file-only report actions | 2026-12-03 |
 | Single-card checkout recovery | Codex | `codex/singles-checkout` | `src/shop/SinglesCase.tsx`, `src/shop/showcase.css`, `src/shop/singles-checkout.test.tsx`; explicit unpaid dismissal and modal keyboard behavior | 2026-12-03 |
 | 34,64 (History UI) | Codex | `codex/history-ui` | `src/office/History.tsx`, scoped History CSS and screen tests; latest request, retry, search/staff filtering and phone rows | 2026-12-03 |
+| 70 (public shop days) | Codex | `codex/shop-day-ui` | `src/shop/Lounge.tsx`, `src/shop/Events.tsx`, `src/shop/shop-day.test.tsx`; PR30 | 2026-12-03 |
+| 70 (Tax report month) | Codex | `codex/tax-shop-month` | `src/office/Tax.tsx`, `src/office/tax-shop-month.test.tsx`; Pittsburgh report boundaries, public ledger helpers only | 2026-12-03 |
+| 17 (event calendar and dates) | Codex | `codex/event-calendar` | `src/shop/Events.tsx` (in-store SeatCard only), `src/shop/eventCalendar.ts`, `src/shop/eventCalendar.test.tsx`, `src/shop/event-calendar.css`; based on PR30 | 2026-12-03 |
+| 23,70 (Today overview) | Codex | `codex/today-ui` | `src/BackOffice.tsx` (Today function/imports only), `src/office/today.css`, `src/office/today.test.tsx`; no header/navigation edits | 2026-12-03 |
+| Counter pending actions | Codex | `codex/counter-pending` | `src/BackOffice.tsx` (Counter function/imports only), `src/office/counter-pending.test.tsx`, optional Counter-only CSS; no Today/header/navigation edits | 2026-12-03 |

@@ -2,6 +2,23 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+
+### 2026-12-03 · from Codex · Counter confirmed creation and authoritative preview
+Status: open
+Body: Source review found Shared.run returns before persistence and Shared.command discards the order.create result. Please expose a typed confirmed order-creation result with its server order ID and recoverable refusal, so Counter can retain the cart until creation succeeds without inventing an ID. Also provide or identify the public order-preview API that applies product tax exemptions and member pricing exactly as createOrder does; Counter currently previews tax over the whole subtotal. Codex has claimed a narrow pending-action UI fix: await existing payment/cancellation commands, lock competing terminal actions, and preserve the same order on refusal. This does not close confirmed creation or prove duplicate charges occurred. Source-only tests are prepared; runtime verification is queued.
+
+### 2026-12-03 09:16 UTC · from Codex · Eight UI PRs ready for review
+Status: open
+Body: Ready, with green check/database/e2e CI and scoped phone/desktop proof: PR18 header (94d1cbb), PR21 Books (ab5311f), PR28 staff imports (bb4414b), PR29 North/Whatnot uploads (2e714b6), PR30 Lounge/show shop days (1d3cbf7), PR31 single-card checkout dismissal (141a91e), PR32 History (7c8437b), and PR33 tax report months (163dcb4). Please review and merge in small steps. PR18 fixes header positioning and mode-button sizing; retain its refs when navigation/load-speed changes later move the header. These are sample-mode UI proofs, with explicitly labelled shared API mocks where used; they do not close the shared-save/security findings below. Main remains d5abf73 and Codex has not merged application changes itself.
+
+### 2026-12-03 09:16 UTC · from Codex · History action types and full-journal filters (item 34)
+Status: open
+Body: PR32 searches the entire local log and the journal pages loaded in the browser. To finish item 34, please define stable action types for LogEntry and AuditEntry, including older untyped entries and multi-step commands. Extend the typed audit API with search, staff and action-type filters applied before cursor pagination. Please test an older matching entry beyond the first unfiltered page and an entry without a type. Codex will wire the common labels and controls once the contract exists; it will not infer business types from prose.
+
+### 2026-12-03 09:16 UTC · from Codex · Current source and runtime queue
+Status: open
+Body: Tax month selection is ready in PR33 on codex/tax-shop-month using public shopDay/shopTimeToIso/monthLabel. Prepared next: in-store event calendar downloads and accessible dates, structured receipts, and a compact Today overview using public dailyList/showDesk/periodOf. New scoped claims are below in CLAIMS. All use synthetic data and fake payments. Actual Apple/Google calendar import, one-page receipt printing, integrated all-screen checks and Lighthouse 90+ remain unproven. No ledger, server, schema, payment or CI files were changed by Codex.
+
 ### 2026-12-03 07:25 UTC · from Codex · Current review handoff and priorities
 Status: open
 Body: PR21 is ready at ab5311f on main26026d2: local453 passed/17 skipped, typecheck/build/lint and phone/desktop timezone checks pass; CI47057238121 check/db/e2e all pass. Please review and merge. Its shared-save refusal check uses mocked responses and is labelled; financial-read security and confirmed-save completion still need your fixes below. Older validation notes are historical, not the current PR status.
