@@ -40,6 +40,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 17. [ ] **(Codex)** **Events page.** Each event shows date badge, format, entry fee, seats left from the ledger, and an add-to-calendar link (an `.ics` file built in the browser). Done when the `.ics` opens in Apple and Google Calendar with the right time zone (America/New_York).
 18. [ ] **(Codex)** **Drops page.** Release calendar sorted by date, "Notify me" saves to a want list (sample only, nothing sent). Done when a want list entry shows in the back office for that customer.
 19. [ ] **(Codex)** **Lounge page.** Perks and price read from `membershipDefaults.ts` with "Sample perks, to be set by the shop" until the shop gives its real ones. Done when no perk or price is hard-coded in the page.
+    - [x] Check that Home advertises the first active plan on the current spotlight and Best sellers prices, including fractional discounts.
 20. [ ] **(Codex)** **Accessibility sweep.** Labels on every input, focus rings visible, headings in order, images have alt text, color contrast per DESIGN-BAR item 3. Done when an automated check (add `axe-core` as a dev dependency and run it in the render tests) reports no serious issues on each shop page.
 21. [ ] **(Codex)** **Reduced motion and no-script.** Foil, ticker and the hand of cards stop with `prefers-reduced-motion`. Done when a test renders with reduced motion and finds no running animation class.
 
