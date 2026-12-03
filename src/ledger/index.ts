@@ -2,6 +2,7 @@
 // Everything in src/ledger is pure: no React, no DOM, no UI imports.
 export * from './askDepot';
 export * from './assist';
+export * from './books';
 export * from './bulk';
 export * from './bulkDefaults';
 export * from './cardSheet';

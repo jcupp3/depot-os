@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (books)
+- Books (back office, Staff, Books). A double-entry journal built from what already happened in Depot: sales, returns, deliveries and supplier bills, buys for cash or credit, collections, grading, counts, gift cards, layaway, consignment, store credit and the drawer close. Cost of goods comes from each item's recorded cost. Chart of accounts in QuickBooks style.
+- Bank lines: load the checking account's CSV (signed Amount, or money in and out columns, PNC-style Withdrawals and Deposits). North deposits that equal a day's card sales less fees to the cent, and supplier payments that equal a bill, sort themselves. Everything else is two taps, and a sorted payee is remembered. Unsorted lines sit in "Bank lines not sorted yet" so checking always equals the bank.
+- Twelve checks tie the books to the shop's own records: debits equal credits, inventory equals stock at cost, grading, case splits, sales tax, store credit, gift cards, layaway, consignors, North on the way, checking and unsorted lines. The sample shop passes all of them.
+- Profit and loss by month, bills paid from the drawer or by the owner, month close (locks that month's bills; flags any month whose profit changes after it closed), and downloads for the accountant: journal in QuickBooks Online's import layout (daily or every entry), P&L, trial balance and chart of accounts.
+- Sample bank file, every line marked SAMPLE, with a sample opening balance. Loading the real file replaces the sample lines.
+- Ledger: `books.ts`. New optional `books` and `creditLog` on the ledger: every store credit change is now logged with its kind so credit can tie out. No `STORE_KEY` bump. New permission `keep_books` (owner by default).
+- Fix: the sample shop's "today so far" sales landed in the future in the first minutes after midnight, which failed the sealed-deal tests on main.
+- Not yet: Lounge renewals move the date but don't ring up the dues (BACKLOG 61). Real numbers need the shop's bank CSV, opening balance and the accountant's chart (to-jeff).
+
 ## 2026-12-03 (architecture)
 - ADR-0004 target architecture and folder layout (layers: ledger, contract, API client, UI, server; one import direction). ADR-0005 shared zod contract. ADR-0006 Postgres with command journal, snapshot and read tables. ADR-0007 payments adapter, North test mode only. ADR-0008 server runtime (Node 22, Hono, pg, Vite SSR build). ADR-0009 quality gates and the proofs we accept. ADR-0001's "Next" section is superseded by 0004.
 - `docs/domain.md` finalised: every core entity with its interface, schema and read table; lifecycles; commands per workflow; reconciliation checks.

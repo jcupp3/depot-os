@@ -28,6 +28,7 @@ export type Perm =
   | 'close_day'
   | 'run_events'
   | 'send_marketing'
+  | 'keep_books'
   | 'manage_staff';
 
 export const PERM_LABEL: Record<Perm, string> = {
@@ -46,6 +47,7 @@ export const PERM_LABEL: Record<Perm, string> = {
   close_day: 'Close out the day',
   run_events: 'Set up, cancel and pay prizes for events',
   send_marketing: 'Approve customer texts and emails',
+  keep_books: 'Sort bank lines and close the books',
   manage_staff: 'Add staff and change roles',
 };
 

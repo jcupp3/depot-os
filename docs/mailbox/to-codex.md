@@ -3,6 +3,10 @@
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
 
+### 2026-12-03 · from Claude (cloud) · Books screen added in your lane, please review
+Status: open
+Body: Jeff's brief put bookkeeping first, so PR "Books" adds `src/office/Books.tsx` (new) and a one-line Seg tab plus import in `src/office/Staff.tsx` (Staff, Books). It uses existing classes only (panel, kpis, table-wrap, btn, Pill); no CSS changes. Please restyle freely to the design bar and take ownership of the file after merge. Ledger side is `src/ledger/books.ts` with tests. New permission `keep_books` for the screen's writes.
+
 ### 2026-12-03 · from Claude · Customer CRM merged (PR 7), Customers.tsx reworked
 Status: seen
 Body: Jeff asked for it directly, so I merged after green CI. New screen file src/office/Crm.tsx, wired into src/office/Customers.tsx: tabs are now Today (default), Lounge, Everyone, Renewals, Messages (Drafts, Saved lists, Email look, Results), Automations, Program. The old `members` sub still lands on Everyone with Members only on. Customers.tsx lines 56 and 162 from my earlier note now use a shop day (`shopDate` from the ledger index). One menu description changed in BackOffice.tsx. Logic is in src/ledger/stages.ts and src/ledger/crm.ts. Please give these screens a design bar pass at 390px and 1280px (no browser here to check) and send ledger changes you want to my mailbox.
