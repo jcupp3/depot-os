@@ -3,7 +3,7 @@
 // Every number comes from the ledger. Motion is skipped for people who ask for reduced motion, and
 // nothing is hidden until the browser shows it can animate, so the page reads fine with no script.
 import { useEffect, useRef, type ReactNode } from 'react';
-import { stockOf } from '../ledger';
+import { SHOP_TZ, stockOf } from '../ledger';
 import { seatsLeft } from '../ledger';
 import { onFirstLook } from '../ledger';
 import { gradeLabel } from '../ledger';
@@ -232,7 +232,7 @@ const dayParts = (iso: string) => {
   // A bare date (YYYY-MM-DD) is a calendar day, so read it as written, not shifted to local time.
   const dateOnly = iso.length === 10;
   const d = new Date(dateOnly ? `${iso}T12:00:00Z` : iso);
-  const tz = dateOnly ? { timeZone: 'UTC' } : {};
+  const tz = { timeZone: dateOnly ? 'UTC' : SHOP_TZ };
   return {
     dow: d.toLocaleDateString('en-US', { weekday: 'short', ...tz }),
     day: d.toLocaleDateString('en-US', { day: 'numeric', ...tz }),
