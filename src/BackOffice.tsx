@@ -72,7 +72,7 @@ const SECTIONS: [Section, string, string][] = [
   ['drops', 'Drop Desk', 'Incoming, drop notes, restock reports'],
   ['orders', 'Orders', 'Pull, hand over, ship'],
   ['shows', 'Shows', 'Whatnot: hold, sell, settle'],
-  ['people', 'Customers', 'Lounge, members, credit'],
+  ['people', 'Customers', 'Follow-ups, lounge, members'],
   ['events', 'Events', 'Prereleases, leagues, pairings'],
   ['holds', 'Cards and holds', 'Gift cards, layaway, consignment'],
   ['close', 'Close and staff', 'End of day, sales tax, roles'],

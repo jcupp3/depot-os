@@ -81,3 +81,23 @@ describe('the contract refuses bad input', () => {
     expect(Settlement.safeParse({ businessDate: '2026-12-02', batches: [] }).success).toBe(true);
   });
 });
+
+describe('card writes keep the slab and single rules', () => {
+  const card = { game: 'Pokemon', set: '151', number: '199', name: 'Charizard ex' };
+  const buy = { category: 'Pokemon', shelfPriceCents: 10000, paidCents: 6000, pay: 'cash' };
+  it('refuses a graded buy with no grader or grade', () => {
+    expect(clientCommandInputs['card.buy'].safeParse({ ...buy, kind: 'graded', card }).success).toBe(false);
+    expect(clientCommandInputs['card.buy'].safeParse({ ...buy, kind: 'graded', card: { ...card, grader: 'PSA' } }).success).toBe(false);
+    expect(clientCommandInputs['card.buy'].safeParse({ ...buy, kind: 'graded', card: { ...card, grader: 'PSA', grade: '10' } }).success).toBe(true);
+  });
+  it('refuses a raw buy with no condition', () => {
+    expect(clientCommandInputs['card.buy'].safeParse({ ...buy, kind: 'raw', card }).success).toBe(false);
+    expect(clientCommandInputs['card.buy'].safeParse({ ...buy, kind: 'raw', card: { ...card, condition: 'NM' } }).success).toBe(true);
+  });
+  it('refuses a graded item added with no card', () => {
+    const add = { sku: 'SLAB-1', name: 'Charizard PSA 10', shelfPriceCents: 50000, kind: 'graded' };
+    expect(clientCommandInputs['product.add'].safeParse(add).success).toBe(false);
+    expect(clientCommandInputs['product.add'].safeParse({ ...add, card: { ...card, grader: 'PSA', grade: '10' } }).success).toBe(true);
+    expect(clientCommandInputs['product.add'].safeParse({ sku: 'ETB', name: 'ETB', shelfPriceCents: 5999, kind: 'sealed' }).success).toBe(true);
+  });
+});
