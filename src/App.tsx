@@ -10,10 +10,12 @@ import { SellCards } from './shop/SellCards';
 import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
 import { SiteFooter } from './shop/Polish';
+import { useStickyHeight } from './useStickyHeight';
 
 type Mode = 'shelf' | 'office';
 
 export function App() {
+  const header = useStickyHeight('--topbar-height');
   const { state, run, reset, toast } = useLedger();
   const [mode, setMode] = useState<Mode>('shelf');
   const [openId, setOpenId] = useState<string | null>(null);
@@ -31,7 +33,7 @@ export function App() {
   };
   return (
     <>
-      <header className="topbar">
+      <header ref={header} className="topbar">
         <div className="wrap">
           <span className="brand">
             <b>

@@ -1,5 +1,6 @@
 // The owner's side: every screen reads and writes the same ledger as The Shelf.
 import { Fragment, useMemo, useState } from 'react';
+import { useStickyHeight } from './useStickyHeight';
 import { can, guarded } from './ledger';
 import { Assistant } from './office/Assistant';
 import { DropDesk } from './office/DropDesk';
@@ -107,6 +108,7 @@ export function Thumb({ s, pid, big }: { s: LedgerState; pid: string; big?: bool
 }
 
 export function BackOffice({ s, run, reset }: ViewProps & { reset: (blank?: boolean) => void }) {
+  const side = useStickyHeight('--office-nav-height');
   const [nav, setNav] = useState<Nav>({ section: 'today' });
   const go: Go = (section, sub, pid) => {
     setNav({ section, sub, pid });
@@ -128,7 +130,7 @@ export function BackOffice({ s, run, reset }: ViewProps & { reset: (blank?: bool
   };
   return (
     <div className="wrap office">
-      <nav className="side" aria-label="Back office">
+      <nav ref={side} className="side" aria-label="Back office">
         <OnTill s={s} onOpen={() => go('close', 'till')} />
         {SECTIONS.map(([k, label, hint]) => (
           <button key={k} aria-current={nav.section === k ? 'page' : undefined} onClick={() => go(k)}>
