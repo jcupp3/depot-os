@@ -13,4 +13,4 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 11 (featured cards) | Codex | `codex/home-mobile` | `src/shop/Polish.tsx`, `src/shop/featured-cards.css` (PR 9) | 2026-12-02 |
 | 3 | Codex | `codex/navigation` | `src/App.tsx`, `src/BackOffice.tsx`, `src/office/Singles.tsx`, `src/office/Customers.tsx`, `src/navigation.ts`, `src/navigation.test.ts` (PR 10) | 2026-12-02 |
 | 31 (phone customer rows) | Codex | `codex/crm-mobile` | `src/office/Customers.tsx` (Everyone row only), `src/office/customer-list.css` | 2026-12-02 |
-| 6 | Codex | `codex/load-speed` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx`, `scripts/inline.py`, inline build helper; coordinated after PR 8/10 | 2026-12-02 |
+| 6 | Codex | `codex/load-speed` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx`, `scripts/inline.py`, inline build helper, `src/shop/Home.tsx`, `src/shop/home-sections.css`; coordinated after PR 8/10 | 2026-12-02 |

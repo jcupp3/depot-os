@@ -1,8 +1,17 @@
-# Inline the Vite build into one HTML file for the private demo page.
-import glob, sys
-css = open(glob.glob('dist/assets/*.css')[0]).read()
-js = open(glob.glob('dist/assets/*.js')[0]).read().replace('</script', '<\\/script')
-seo = open('seo-head.html').read().strip()
+# Build one HTML file for the private demo without changing the site in dist/.
+import json
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+root = Path(__file__).resolve().parents[1]
+assets = json.loads(subprocess.check_output(
+    ['node', 'scripts/inline-build.mjs'], cwd=root, encoding='utf-8',
+))
+css = re.sub(r'</style', lambda _: r'<\/style', assets['css'], flags=re.IGNORECASE)
+js = re.sub(r'</script', lambda _: r'<\/script', assets['js'], flags=re.IGNORECASE)
+seo = (root / 'seo-head.html').read_text(encoding='utf-8').strip()
 head = f'''<title>Depot OS Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 {seo}
@@ -12,4 +21,4 @@ head = f'''<title>Depot OS Demo</title>
 <div id="root"></div>
 <script type="module">{js}</script>
 '''
-open(sys.argv[1], 'w').write(head)
+Path(sys.argv[1]).write_text(head, encoding='utf-8')
