@@ -2,6 +2,15 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (shared ledger)
+- With a database on the server, the back office runs on one shared ledger (ADR-0010). Staff sign in with their PIN (checked on the server); every change a screen makes is recorded and saved on the server as `ledger.apply`, with the server's own permission checks; other devices pick up changes within four seconds. A change another device beat to the server is refused and the screen reloads.
+- The counter's card button becomes "Charge on North" on the shared ledger: the server charges through the payments adapter, then records the payment. Card money can't be recorded by hand there.
+- Top bar shows who is signed in, a saving note and Sign out. The Till panel signs out on the server.
+- New `GET /api/head` (the ledger version, staff only). New command `ledger.apply`. `scripts/ledger-writes.mjs` generates `src/ledger/recorded.ts`.
+- Server review fixes from PR 2: a retried payment looks up its stored answer before any charge, a paid order takes no more money, a voided charge is never reused, keys replayed with another input or by another person are refused, the Lounge retry answers with the finished join, clerks can't sell held boxes or ring up with no tax, changed PINs survive restarts, the CLI refuses a PIN already in use, the client refuses a state missing what the screens read, and the shows read table counts units still set aside.
+- `src/Shelf.tsx` imports the ledger through its index; its lint exception is gone.
+- Railway: unchanged until Postgres is added (to-jeff).
+
 ## 2026-12-03 (server)
 - New `server/` (ADR-0008): Hono app with `/healthz`, `/readyz`, `/api/health`, `/api/openapi.json` (generated from the contract), `/api/session` (staff PIN sign-in), `/api/state` and `POST /api/commands/:name`. Serves the built site with the same headers and `noindex` rule as the old `server.mjs`, which is removed.
 - Postgres (ADR-0006): numbered migrations with checksums and an advisory lock; `0001_init.sql` has the ledger snapshot with its genesis, the command journal, the full log, staff PINs (scrypt) and sessions, and read tables for items, lots, sales, sale lines, payments, trade-ins, customers, members, events, shows, payouts and day closes. Every command is one transaction; idempotency keys make retries safe; replaying the journal from genesis equals the snapshot (tested).

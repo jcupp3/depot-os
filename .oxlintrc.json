@@ -270,14 +270,6 @@
         "unicorn/no-useless-spread": "off",
         "typescript/no-this-alias": "off"
       }
-    },
-    {
-      "files": [
-        "src/Shelf.tsx"
-      ],
-      "rules": {
-        "no-restricted-imports": "off"
-      }
     }
   ],
   "ignorePatterns": [

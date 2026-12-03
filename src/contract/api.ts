@@ -50,11 +50,14 @@ export const StateResponse = z.object({
   state: LedgerShape,
 });
 
+export const HeadResponse = z.object({ version: NonNegInt });
+
 export const SignInRequest = z.object({ pin: z.string().regex(/^\d{4,8}$/) });
 export const SessionResponse = z.object({ staff: z.object({ id: z.string(), name: z.string(), role: z.enum(['owner', 'manager', 'clerk']) }).nullable() });
 
 export type ApiErrorT = z.infer<typeof ApiError>;
 export type HealthResponseT = z.infer<typeof HealthResponse>;
 export type CommandResponseT = z.infer<typeof CommandResponse>;
+export type HeadResponseT = z.infer<typeof HeadResponse>;
 export type StateResponseT = z.infer<typeof StateResponse>;
 export type SessionResponseT = z.infer<typeof SessionResponse>;

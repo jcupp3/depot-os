@@ -1,4 +1,5 @@
 // Who's on the till, what each role can do, and closing out the day.
+import { useSharedLedger } from '../shared';
 import { useState } from 'react';
 import { PERM_LABEL, ROLE_LABEL, ROLE_PERMS, addStaff, can, closeDay, daySheet, onShift, setFloat, setRole, signIn, signOut, type Perm } from '../ledger';
 import type { Role } from '../ledger';
@@ -32,6 +33,19 @@ export function StaffDesk({ s, run, sub }: ViewProps & { sub?: string }) {
 export function Till({ s, run }: ViewProps) {
   const [pin, setPin] = useState('');
   const me = onShift(s);
+  const live = useSharedLedger();
+  if (live?.me)
+    return (
+      <section className="panel stack" style={{ gap: 10 }}>
+        <h2>Signed in: {live.me.name}</h2>
+        <p className="small muted">PINs are checked on the shop's server. To hand the till to someone else, sign out and they sign in with their own PIN.</p>
+        <div className="row">
+          <button className="btn" onClick={() => void live.signOut()}>
+            Sign out
+          </button>
+        </div>
+      </section>
+    );
   return (
     <section className="panel stack" style={{ gap: 10 }}>
       <h2>{me ? `Signed in: ${me.name}` : 'Sign in at the counter'}</h2>

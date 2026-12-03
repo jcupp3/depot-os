@@ -341,3 +341,30 @@ describe('sample PINs', () => {
     expect(await auth.staffForPin(SAMPLE_PINS.clerk)).toBeFalsy();
   });
 });
+
+describe('shared ledger', () => {
+  it('saves a recorded change, refuses one made on an older copy, and answers the head version', async () => {
+    const { app, store, state } = await setup();
+    const cookie = await signIn(app, '2222');
+    const p = sealed(state);
+    const head = async () => (await js(app.request('/api/head', { headers: { cookie } }))).version as number;
+    expect(await head()).toBe(0);
+    const calls = [{ fn: 'setShelfPrice', args: [p.id, 4321, NOW.toISOString()] }];
+    const ok = await command(app, 'ledger.apply', { baseVersion: 0, calls, perms: ['reprice'] }, { cookie });
+    expect(ok.status).toBe(200);
+    expect((await store.read()).state.products[p.id].shelfPriceCents).toBe(4321);
+    expect(await head()).toBe(1);
+    const stale = await command(app, 'ledger.apply', { baseVersion: 0, calls, perms: [] }, { cookie });
+    expect(stale.status).toBe(409);
+    expect((await js(stale)).error.code).toBe('stale');
+    expect((await app.request('/api/head')).status).toBe(401);
+  });
+
+  it('a clerk cannot reprice through it, and shoppers cannot use it at all', async () => {
+    const { app, state } = await setup();
+    const p = sealed(state);
+    const input = { baseVersion: 0, calls: [{ fn: 'setShelfPrice', args: [p.id, 1, NOW.toISOString()] }], perms: [] };
+    expect((await command(app, 'ledger.apply', input)).status).toBe(401);
+    expect((await command(app, 'ledger.apply', input, { cookie: await signIn(app, '3333') })).status).toBe(409);
+  });
+});
