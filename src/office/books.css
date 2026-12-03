@@ -1,0 +1,82 @@
+.books-file-picker {
+  position: relative;
+}
+
+.books-file-picker input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.books-file-picker:focus-within {
+  outline: 2px solid var(--gold-ink);
+  outline-offset: 2px;
+}
+
+.books-import-summary,
+.books-bank-table td:nth-child(2) {
+  overflow-wrap: anywhere;
+}
+
+.books-pnl td:last-child,
+.books-bank-table :is(th, td):nth-child(3) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .books-bank-table,
+  .books-bank-table tbody {
+    display: block;
+  }
+
+  .books-bank-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .books-bank-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "date date" "description amount" "classification classification";
+    gap: 4px 12px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+  }
+
+  .books-bank-table td {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .books-bank-table td:first-child {
+    grid-area: date;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .books-bank-table td:nth-child(2) {
+    grid-area: description;
+  }
+
+  .books-bank-table td:nth-child(3) {
+    grid-area: amount;
+    font-weight: 700;
+  }
+
+  .books-bank-table td:last-child {
+    grid-area: classification;
+    margin-top: 4px;
+  }
+
+  .books-bank-table select {
+    max-width: 100%;
+  }
+}
