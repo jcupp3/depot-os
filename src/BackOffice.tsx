@@ -54,12 +54,8 @@ import { Art, CH_LABEL, Money, MEMBER_PCT, Pill, ViewProps, bySku, fmtDate, fmtT
 
 // ---------------------------------------------------------------- navigation
 
-export type Section = 'today' | 'assist' | 'sell' | 'stock' | 'singles' | 'drops' | 'orders' | 'shows' | 'people' | 'events' | 'holds' | 'close' | 'more';
-export interface Nav {
-  section: Section;
-  sub?: string;
-  pid?: string;
-}
+import type { Nav, Section } from './navigation';
+export type { Nav, Section } from './navigation';
 export type Go = (section: Section, sub?: string, pid?: string) => void;
 type Props = ViewProps & { go: Go; nav: Nav };
 
@@ -106,14 +102,23 @@ export function Thumb({ s, pid, big }: { s: LedgerState; pid: string; big?: bool
   );
 }
 
-export function BackOffice({ s, run, reset }: ViewProps & { reset: (blank?: boolean) => void }) {
-  const [nav, setNav] = useState<Nav>({ section: 'today' });
+type BackOfficeProps = ViewProps & {
+  reset: (blank?: boolean) => void;
+  nav?: Nav;
+  onNavigate?: (next: Nav) => void;
+};
+
+export function BackOffice({ s, run, reset, nav: route, onNavigate }: BackOfficeProps) {
+  const [localNav, setLocalNav] = useState<Nav>({ section: 'today' });
+  const requested = route ?? localNav;
+  const items = requested.section === 'shows' ? s.shows : requested.section === 'people' ? s.customers : s.products;
+  const nav = requested.pid && !Object.hasOwn(items, requested.pid) ? { ...requested, pid: undefined } : requested;
   const go: Go = (section, sub, pid) => {
-    setNav({ section, sub, pid });
-    try {
-      window.scrollTo({ top: 0 });
-    } catch {
-      /* fine without scrolling */
+    const next = { section, sub, pid };
+    if (onNavigate) onNavigate(next);
+    else {
+      setLocalNav(next);
+      if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
     }
   };
   const p = { s, run, go, nav };
@@ -144,10 +149,10 @@ export function BackOffice({ s, run, reset }: ViewProps & { reset: (blank?: bool
         {nav.section === 'today' && <Today {...p} />}
         {nav.section === 'assist' && <Assistant s={s} run={run} />}
         {nav.section === 'sell' && <Counter {...p} />}
-        {nav.section === 'stock' && <Stock {...p} />}
+        {nav.section === 'stock' && <Stock key={nav.pid} {...p} />}
         {nav.section === 'drops' && <DropDesk key={nav.sub ?? 'd'} s={s} run={run} sub={nav.sub} />}
         {nav.section === 'orders' && <Orders {...p} />}
-        {nav.section === 'shows' && <Shows {...p} />}
+        {nav.section === 'shows' && <Shows key={JSON.stringify([nav.sub, nav.pid])} {...p} />}
         {nav.section === 'singles' && <Singles {...p} />}
         {nav.section === 'people' && <Customers {...p} />}
         {nav.section === 'close' && <StaffDesk key={nav.sub ?? 'c'} s={s} run={run} sub={nav.sub} />}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackOffice } from './BackOffice';
 import { Shelf } from './Shelf';
 import { SinglesCase } from './shop/SinglesCase';
@@ -11,24 +11,42 @@ import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
 import { SiteFooter } from './shop/Polish';
 
-type Mode = 'shelf' | 'office';
+import { parseRoute, routeHash, type Route } from './navigation';
+
+const currentRoute = () => parseRoute(typeof window === 'undefined' ? '' : window.location?.hash ?? '');
 
 export function App() {
   const { state, run, reset, toast } = useLedger();
-  const [mode, setMode] = useState<Mode>('shelf');
+  const [route, setRoute] = useState(currentRoute);
+  const mode = route.mode;
+  const tab = route.mode === 'shelf' ? route.tab : 'home';
+  const lastShop = useRef<ShopTab>('home');
   const [openId, setOpenId] = useState<string | null>(null);
-  const [tab, setTab] = useState<ShopTab>('home');
   const [singleOpen, setSingleOpen] = useState<string | null>(null);
   const [shopperId, setShopperId] = useState<string | null>(null);
   const shopper = shopperId ? state.customers[shopperId] : undefined;
   useEffect(() => {
+    if (mode === 'shelf') lastShop.current = tab;
     document.title = mode === 'office' ? 'Back office | Depot OS' : TAB_TITLES[tab];
   }, [mode, tab]);
-  const go = (t: ShopTab) => {
-    setTab(t);
+  useEffect(() => {
+    const readHash = () => {
+      setOpenId(null);
+      setSingleOpen(null);
+      setRoute(currentRoute());
+    };
+    window.addEventListener('hashchange', readHash);
+    return () => window.removeEventListener('hashchange', readHash);
+  }, []);
+  const navigate = (next: Route) => {
+    const hash = routeHash(next);
+    if (window.history && window.location.hash !== hash) window.history.pushState(null, '', hash);
+    setRoute(next);
+    setOpenId(null);
     setSingleOpen(null);
-    if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
+    window.scrollTo?.(0, 0);
   };
+  const go = (t: ShopTab) => navigate({ mode: 'shelf', tab: t });
   return (
     <>
       <header className="topbar">
@@ -40,10 +58,10 @@ export function App() {
             <small>for Card Depot 412</small>
           </span>
           <div className="modes" role="group" aria-label="View">
-            <button aria-pressed={mode === 'shelf'} onClick={() => setMode('shelf')}>
+            <button aria-pressed={mode === 'shelf'} onClick={() => mode !== 'shelf' && go(lastShop.current)}>
               The Shelf
             </button>
-            <button aria-pressed={mode === 'office'} onClick={() => setMode('office')}>
+            <button aria-pressed={mode === 'office'} onClick={() => mode !== 'office' && navigate({ mode: 'office', nav: { section: 'today' } })}>
               Back office
             </button>
           </div>
@@ -94,7 +112,9 @@ export function App() {
       {mode === 'shelf' && tab === 'events' && <Events s={state} run={run} shopperId={shopperId} />}
       {mode === 'shelf' && tab === 'lounge' && <Lounge s={state} run={run} shopperId={shopperId} setShopper={setShopperId} />}
       {mode === 'shelf' && tab !== 'home' && <SiteFooter go={go} />}
-      {mode === 'office' && <BackOffice s={state} run={run} reset={reset} />}
+      {route.mode === 'office' && (
+        <BackOffice s={state} run={run} reset={reset} nav={route.nav} onNavigate={(nav) => navigate({ mode: 'office', nav })} />
+      )}
       {toast && (
         <div className={`toast ${toast.kind}`} role="status">
           {toast.text}

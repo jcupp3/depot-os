@@ -39,8 +39,10 @@ function singlesInStock(s: LedgerState) {
 }
 
 export function Singles({ s, run, go, nav }: Props) {
-  const [tab, setTab] = useState<Tab>((nav.sub as Tab) ?? 'case');
-  const [open, setOpen] = useState<string | null>(nav.pid ?? null);
+  const tab = (nav.sub as Tab) ?? 'case';
+  const setTab = (next: Tab) => go('singles', next);
+  const open = nav.pid;
+  const setOpen = (pid: string | null) => go('singles', tab, pid ?? undefined);
   const [prefill, setPrefill] = useState<BuyPrefill | null>(null);
   const [lotId, setLotId] = useState<string | null>(null);
   const trades = openTrades(s);
@@ -66,7 +68,7 @@ export function Singles({ s, run, go, nav }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (open && s.products[open]) return <CardDetail s={s} run={run} go={go} nav={nav} pid={open} onClose={() => setOpen(null)} />;
+  if (open && s.products[open]) return <CardDetail key={open} s={s} run={run} go={go} nav={nav} pid={open} onClose={() => setOpen(null)} />;
 
   return (
     <>
