@@ -38,3 +38,4 @@ Who is working on what right now. Add a row before you start, remove it when the
 | Phone assistant approvals | Codex | `codex/assistant-layout` | `src/office/Assistant.tsx` (CSS import), `src/office/assistant-layout.css`; request text above actions on phones, no ledger changes | 2026-12-03 |
 
 | 70 (grading due dates) | Codex | `codex/grading-shop-day` | `src/office/Grading.tsx` (late status/import), `src/office/Singles.tsx` (grading badge/import), `src/office/grading-shop-day.test.tsx`; separate from controlled navigation; public shopDay only | 2026-12-03 |
+| Counter terminal notices | Codex | `codex/counter-notice` | `src/App.tsx` (notice provider/render only), `src/BackOffice.tsx` (Counter outlet only), `src/office/CounterNotice.tsx`, `src/office/counter-terminal.css`, `src/office/counter-notice.test.tsx`; stacked on PR36, coordinate AppShell/header | 2026-12-03 |
