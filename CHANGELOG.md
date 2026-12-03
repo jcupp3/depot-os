@@ -5,6 +5,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 ## 2026-12-03 (browser tests)
 - Playwright 1.63.0 (`npm run e2e`): checkout at the counter on North test, trade-in from Sell to us, Lounge join with the first month paid, and the close-of-day count to even, plus the same close at 8 pm Eastern with the clock fixed, so the shop's day is checked where the UTC date has already turned over. Each runs at 1280px and on a Pixel 7, against the built server, and checks the saved ledger, not just the screen.
 - CI gains an `e2e` job (report uploaded on failure). Vitest now skips `e2e/`.
+- Fix the evening test found: after 7 pm the demo's sample shop showed today as already closed, because the sample counted days in UTC. It now counts the shop's days.
 ## 2026-12-03 (CSV import and the Square move)
 - Close and staff gets a **Bring records over** tab: three steps (items and stock, customers, gift card balances), each with where to find the file in Square, an example file to download, and a preview listing every row it can't read before anything is saved.
 - Gift card balances import (`previewGiftCards`, `importGiftCards`): each card keeps its Square number so it still scans at the counter. Empty and turned-off cards are left out and listed. A matching email or phone links the card to a customer already in Depot.
