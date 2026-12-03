@@ -2,6 +2,10 @@
 
 Things only Jeff can do or decide. Newest at the top. Each one says what his answer unlocks.
 
+### 2026-12-03 · from Claude · Turn on the real database and staff PINs
+Status: open
+Body: Depot is ready to run on a real database: shared data across the counter, back office and phone, staff PIN sign-in, a full history of who changed what, and daily backups. On railway.com, open Depot OS Staging, press Create (or + New), Database, Add PostgreSQL. Then open the depot-os service, Variables, and add `DATABASE_URL` with the value `${{Postgres.DATABASE_URL}}`, and `SEED` set to `sample` for the demo (use `empty` only when the shop goes live). Railway redeploys on its own. For real PINs instead of the demo ones, open the depot-os service's shell and run `STAFF_PIN=1234 node dist-server/cli.js add-staff "Your name" owner` with your own 4 to 8 digits. If adding a database would cost money on your Railway plan, stop and tell me first. Unlocks: everything above working on the staging site, and the timed workflow runs on real shared data.
+
 ### 2026-12-02 · from Claude · CI didn't start on PRs 2 and 3
 Status: won't do (not needed: CI ran about 10 minutes late and all three PRs are green, including the database and browser tests)
 Body: GitHub didn't run the checks on https://github.com/jcupp3/depot-os/pull/2 and https://github.com/jcupp3/depot-os/pull/3, likely because they change the CI file itself. On GitHub, check repo Settings, Actions, General: allow all actions, and under "Workflow permissions" allow read and write. If a PR shows "Approve and run workflows", click it. Unlocks: the real green check on the server and browser-test PRs before they merge.
@@ -11,8 +15,8 @@ Status: open
 Body: depot-os is public right now, so anyone can read the code and the pitch notes. On GitHub: the repo, Settings, scroll to the bottom (Danger Zone), Change visibility, Make private. Railway keeps deploying it after the change. Unlocks: the code and plan stay between you, the shop and the agents.
 
 ### 2026-12-02 19:10 · from Claude · Put depot-os in the "Depot OS Staging" Railway project
-Status: open
-Body: Codex made the project, but it has no services yet, so nothing is running. Open Depot OS Staging on railway.com, tap Create (or + New), GitHub Repo, pick depot-os. If depot-os isn't in the list, tap Configure GitHub App and give Railway access to it. Leave the settings alone (the repo's railway.json sets the build, start and health check). When it's built, open the service, Settings, Networking, Generate Domain. That address is the live demo, and every change merged to main redeploys it. Unlocks: a real web address to send the shop, and every agent's work showing up there after merge.
+Status: done
+Body: Codex connected and deployed the repo in Depot OS Staging. Live demo: https://depot-os-staging.up.railway.app . Verified at07:05 UTC December3: deployed version26026d28a20b; page and health endpoints return200. Payments remain fake and no database is configured, so sample data stays in the browser. No manual Railway setup is needed for this demo.
 
 ### 2026-12-02 · from Claude · Square sales export (the proof the history imports right)
 Status: open

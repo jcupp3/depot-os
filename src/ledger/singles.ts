@@ -119,7 +119,10 @@ export function buyCard(state: LedgerState, input: BuyCardInput): { state: Ledge
   s = receiveBatch(s, { productId: r.productId, qty: 1, unitCostCents: input.paidCents, at: input.at, supplier: `Bought from ${seller}`, reference: input.pay === 'credit' ? 'store credit' : 'cash' }).state;
   s = clone(s);
   if (input.comps) s.comps[r.productId] = input.comps;
-  if (input.pay === 'credit' && input.customerId) s.customers[input.customerId].creditCents += input.paidCents;
+  if (input.pay === 'credit' && input.customerId) {
+    s.customers[input.customerId].creditCents += input.paidCents;
+    (s.creditLog ??= []).push({ at: input.at, customerId: input.customerId, cents: input.paidCents, reason: `bought ${name}`, kind: 'buy' });
+  }
   log(s, input.at, `Bought ${name} from ${seller} for ${(input.paidCents / 100).toFixed(2)} ${input.pay === 'credit' ? 'in store credit' : 'cash'}`);
   return { state: s, productId: r.productId };
 }

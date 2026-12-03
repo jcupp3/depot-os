@@ -47,6 +47,10 @@
               {
                 "name": "react-dom",
                 "message": "The ledger is pure: no React. See docs/adr/0002-ledger-boundary.md."
+              },
+              {
+                "name": "zod",
+                "message": "The ledger has no dependencies; schemas live in src/contract. See docs/adr/0005-shared-contract.md."
               }
             ],
             "patterns": [
@@ -60,7 +64,12 @@
                   "../BackOffice",
                   "../Shelf",
                   "../store",
-                  "../main"
+                  "../main",
+                  "../contract",
+                  "../contract/*",
+                  "../api",
+                  "../api/*",
+                  "../../server/*"
                 ],
                 "message": "The ledger can't import UI code. See docs/adr/0002-ledger-boundary.md."
               }
@@ -71,22 +80,195 @@
     },
     {
       "files": [
+        "src/contract/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "The contract is shared with the server: no React. See docs/adr/0004-target-architecture.md."
+              },
+              {
+                "name": "react-dom",
+                "message": "The contract is shared with the server: no React. See docs/adr/0004-target-architecture.md."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "../ledger/*",
+                  "!../ledger/index"
+                ],
+                "message": "Import the ledger through its public index. See docs/adr/0002-ledger-boundary.md."
+              },
+              {
+                "group": [
+                  "../office/*",
+                  "../shop/*",
+                  "../ui",
+                  "../art",
+                  "../App",
+                  "../BackOffice",
+                  "../Shelf",
+                  "../store",
+                  "../main",
+                  "../api",
+                  "../api/*",
+                  "../../server/*"
+                ],
+                "message": "The contract imports only zod and the ledger. See docs/adr/0004-target-architecture.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "server/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "The server has no UI code. See docs/adr/0004-target-architecture.md."
+              },
+              {
+                "name": "react-dom",
+                "message": "The server has no UI code. See docs/adr/0004-target-architecture.md."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "**/ledger/*",
+                  "!**/ledger/index"
+                ],
+                "message": "Import the ledger through its public index. See docs/adr/0002-ledger-boundary.md."
+              },
+              {
+                "group": [
+                  "**/src/office/*",
+                  "**/src/shop/*",
+                  "**/src/ui",
+                  "**/src/art",
+                  "**/src/App",
+                  "**/src/BackOffice",
+                  "**/src/Shelf",
+                  "**/src/store",
+                  "**/src/main",
+                  "**/src/api",
+                  "**/src/api/*"
+                ],
+                "message": "The server imports only the contract, the ledger index and its own files. See docs/adr/0004-target-architecture.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/api/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "message": "The API client is plain TypeScript. See docs/adr/0004-target-architecture.md."
+              }
+            ],
+            "patterns": [
+              {
+                "group": [
+                  "**/ledger/*",
+                  "!**/ledger/index"
+                ],
+                "message": "Import the ledger through its public index. See docs/adr/0002-ledger-boundary.md."
+              },
+              {
+                "group": [
+                  "**/src/office/*",
+                  "**/src/shop/*",
+                  "**/src/ui",
+                  "**/src/art",
+                  "**/src/App",
+                  "**/src/BackOffice",
+                  "**/src/Shelf",
+                  "**/src/store",
+                  "**/src/main",
+                  "**/server/*"
+                ],
+                "message": "The API client imports only the contract and ledger types. See docs/adr/0004-target-architecture.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/office/**",
+        "src/shop/**",
+        "src/App.tsx",
+        "src/BackOffice.tsx",
+        "src/Shelf.tsx",
+        "src/ui.tsx",
+        "src/art.tsx",
+        "src/main.tsx"
+      ],
+      "rules": {
+        "no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "Screens reach the server only through src/api (createApiClient). See docs/adr/0004-target-architecture.md."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "**/ledger/*",
+                  "!**/ledger/index"
+                ],
+                "message": "Import the ledger through its public index. See docs/adr/0002-ledger-boundary.md."
+              },
+              {
+                "group": [
+                  "**/server/*",
+                  "../server",
+                  "../../server"
+                ],
+                "message": "Screens never import server code. See docs/adr/0004-target-architecture.md."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
         "**/*.test.ts",
         "**/*.test.tsx",
-        "src/test/**"
+        "src/test/**",
+        "server/**/*.test.ts"
       ],
       "rules": {
         "no-restricted-imports": "off",
         "unicorn/no-useless-spread": "off",
         "typescript/no-this-alias": "off"
-      }
-    },
-    {
-      "files": [
-        "src/Shelf.tsx"
-      ],
-      "rules": {
-        "no-restricted-imports": "off"
       }
     }
   ],
