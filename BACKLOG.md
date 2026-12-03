@@ -83,6 +83,9 @@ Nothing here goes live or needs a real key. Build it so the demo keeps working w
 48. [ ] **(Claude)** **Catalog into the ledger.** Move the sample catalog data from `src/catalog.ts` under `src/ledger/` and leave card-art helpers in the UI. Done when nothing in `src/ledger/` imports from outside it.
 54. [x] **(Claude)** **Customer CRM.** Stages worked out from what people do (new, regular, VIP, slipping, lapsed), a daily follow-up list, notes, tags, a timeline per customer, saved lists, automations that wait for staff approval, email look, results and duplicate merge. Nothing sends. Done when every piece renders on the sample shop and an empty one, with ledger tests for the rules.
 
+60. [x] **(Claude)** **Books.** Double-entry books from the ledger, bank CSV import with to-the-cent North and bill matching, P&L, month close and accountant exports, with checks that tie every balance to the shop's records. Done when the sample shop passes every check and a one-cent-off deposit is caught in a test.
+61. [ ] **(Claude)** **Lounge dues rung up.** `renew` and `enroll` move dates but record no payment, so dues never reach sales or the books. Ring dues up as an order on a non-stock dues item. Done when a renewal paid on North shows in the day close and the books.
+
 ## G. Ideas waiting on the shop
 
 Leave these until the shop gives what they need; list questions in CHANGELOG as you find them.
