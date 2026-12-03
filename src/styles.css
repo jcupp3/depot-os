@@ -108,6 +108,8 @@ body::before { content: ''; position: fixed; inset: 0 0 auto; height: env(safe-a
 .modes button[aria-pressed='true'] { background: var(--gold); color: var(--on-gold); }
 .demo-banner { background: var(--warn-bg); color: var(--warn); font-size: 0.8rem; }
 .demo-banner .wrap { padding-block: 6px; }
+.signed-in { display: flex; align-items: center; gap: 8px; color: var(--bar-fg); }
+.signed-in .btn { padding: 4px 10px; }
 
 /* Tabs */
 .tabs { border-bottom: 1px solid var(--line); background: var(--surface); }

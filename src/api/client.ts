@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   ApiError,
   CommandResponse,
+  HeadResponse,
   HealthResponse,
   SessionResponse,
   StateResponse,
@@ -41,6 +42,8 @@ export interface ApiClient {
   signIn(pin: string): Promise<SessionResponseT>;
   signOut(): Promise<SessionResponseT>;
   state(): Promise<{ version: number; state: LedgerState }>;
+  /** The ledger's version now, to tell whether another device saved something. */
+  head(): Promise<number>;
   /** Run a command. Pass the same key to retry safely after a dropped connection. */
   command<K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, idempotencyKey?: string): Promise<CommandResponseT>;
 }
@@ -84,6 +87,7 @@ export function createApiClient(opts: ApiClientOptions = {}): ApiClient {
       const r = await call(StateResponse, '/api/state');
       return { version: r.version, state: r.state as unknown as LedgerState };
     },
+    head: async () => (await call(HeadResponse, '/api/head')).version,
     command: (name, input, idempotencyKey) => call(CommandResponse, `/api/commands/${encodeURIComponent(name)}`, { method: 'POST', body: { idempotencyKey: idempotencyKey ?? newKey(), input } }),
   };
 }

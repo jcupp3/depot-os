@@ -8,7 +8,7 @@ import { ApiFailure, handleCommand, type Actor } from './commands';
 import type { Config } from './config';
 import { migrationState } from './db/migrate';
 import type { Db } from './db/pool';
-import { ConflictError, type LedgerStore } from './ledgerStore';
+import { ConflictError, StaleError, type LedgerStore } from './ledgerStore';
 import { openApiDocument } from './openapi';
 import type { PaymentsAdapter } from './payments/adapter';
 import { staticSite } from './static';
@@ -75,6 +75,7 @@ export function createApp(deps: AppDeps) {
   app.onError((e, c) => {
     if (e instanceof ApiFailure) return c.json({ error: { code: e.code, message: e.message, issues: e.issues } }, e.status);
     if (e instanceof LedgerError) return c.json({ error: { code: e.code, message: e.message } }, LEDGER_STATUS[e.code] ?? 400);
+    if (e instanceof StaleError) return c.json({ error: { code: 'stale', message: e.message } }, 409);
     if (e instanceof ConflictError) return c.json({ error: { code: 'conflict', message: e.message } }, 409);
     if (e instanceof SyntaxError) return c.json({ error: { code: 'invalid', message: 'The request body is not valid JSON' } }, 400);
     console.error(e);
@@ -166,6 +167,13 @@ export function createApp(deps: AppDeps) {
     if (!(await actorOf(c))) throw new ApiFailure('unauthorized', 401, 'Sign in with your staff PIN first');
     const snap = await s.read();
     return c.json({ version: snap.version, state: publicState(snap.state) });
+  });
+
+  // Cheap check for screens on other devices: has anything changed since my copy?
+  app.get('/api/head', async (c) => {
+    const s = need(store);
+    if (!(await actorOf(c))) throw new ApiFailure('unauthorized', 401, 'Sign in with your staff PIN first');
+    return c.json({ version: (await s.read()).version });
   });
 
   app.post('/api/commands/:name', async (c) => {

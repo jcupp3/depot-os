@@ -2,23 +2,36 @@ import '../test/setupDom';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { describe, expect, it, onTestFinished } from 'vitest';
-import { addStaff, booksOf, emptyLedger, importBankLines, signIn, signOut } from '../ledger';
+import { addStaff, booksOf, emptyLedger, importBankLines, record, signIn, signOut } from '../ledger';
+import { SharedContext, type Shared } from '../shared';
 import type { Run } from '../ui';
 import { BooksDesk } from './Books';
 
 const at = '2026-12-01T17:00:00Z';
 
-function desk(initial = emptyLedger()) {
+function desk(initial = emptyLedger(), mode: 'demo' | 'shared' = 'demo') {
   let shop = initial;
   const box = document.createElement('div');
   document.body.appendChild(box);
   const root = createRoot(box);
   const run: Run = (change) => {
-    shop = change(shop);
+    if (mode === 'shared') {
+      const recorded = record(shop, change);
+      expect(recorded.unsaved).toBeFalsy();
+      expect(recorded.calls.map((call) => call.fn)).toEqual(['importBankLines']);
+      shop = recorded.state;
+    } else shop = change(shop);
     render();
     return true;
   };
-  const render = () => root.render(<BooksDesk s={shop} run={run} />);
+  const unused = async (): Promise<never> => { throw new Error('Unexpected session command'); };
+  const render = () => {
+    const shared: Shared | null = mode === 'shared' ? {
+      mode, me: shop.staff.members[shop.staff.onShift ?? ''], state: shop, version: 0, saving: shop !== initial,
+      run, signIn: unused, signOut: unused, command: unused,
+    } : null;
+    root.render(<SharedContext.Provider value={shared}><BooksDesk s={shop} run={run} /></SharedContext.Provider>);
+  };
   act(render);
   onTestFinished(() => {
     act(() => root.unmount());
@@ -27,6 +40,7 @@ function desk(initial = emptyLedger()) {
   return {
     box,
     books: () => booksOf(shop),
+    rollBack: () => act(() => { shop = initial; render(); }),
     press: (name: string) => {
       const button = Array.from(box.querySelectorAll('button')).find((b) => b.textContent === name);
       if (!button) throw new Error(`Missing button: ${name}`);
@@ -42,6 +56,20 @@ function desk(initial = emptyLedger()) {
 }
 
 describe('Books bank workspace', () => {
+  it('keeps sample imports out of a shared shop and distinguishes a file preview from a saved bank line', async () => {
+    const owner = addStaff(emptyLedger(), { name: 'Sample owner', role: 'owner', pin: '1000', at }).state;
+    const page = desk(owner, 'shared');
+    expect(page.box.textContent).not.toContain('Load sample bank file');
+    await page.upload('Date,Description,Amount\n2026-12-01,Sample paper order,-19.95\nbad,Bad row,0');
+    expect(page.box.textContent).toContain('File preview · Valid rows 1 · Skipped 1');
+    expect(page.box.textContent).toContain('Sample paper order');
+    page.rollBack();
+    expect(page.box.textContent).not.toContain('Sample paper order');
+    expect(page.box.textContent).toContain('File preview');
+    expect(page.box.textContent).not.toContain('Added 1');
+    expect(page.box.textContent).not.toContain('Load sample bank file');
+  });
+
   it('opens for the owner and for a new shop, and protects balances and exports for a counter PIN or signed-out till', () => {
     const owner = addStaff(emptyLedger(), { name: 'Sample owner', role: 'owner', pin: '1000', at }).state;
     const shop = addStaff(owner, { name: 'Sample counter', role: 'clerk', pin: '1001', at }).state;

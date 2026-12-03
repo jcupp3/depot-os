@@ -20,6 +20,10 @@
   overflow-wrap: anywhere;
 }
 
+.books-bank-table td:first-child {
+  white-space: nowrap;
+}
+
 .books-pnl td:last-child,
 .books-bank-table :is(th, td):nth-child(3) {
   text-align: right;

@@ -1,4 +1,5 @@
 // The owner's side: every screen reads and writes the same ledger as The Shelf.
+import { useSharedLedger } from './shared';
 import { Fragment, useMemo, useState } from 'react';
 import { can, guarded } from './ledger';
 import { Assistant } from './office/Assistant';
@@ -373,6 +374,7 @@ export function Today({ s, run, go }: Props) {
 // ---------------------------------------------------------------- sell
 
 export function Counter({ s, run }: Props) {
+  const live = useSharedLedger();
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const [cart, setCart] = useState<Record<string, number>>({});
@@ -458,6 +460,11 @@ export function Counter({ s, run }: Props) {
   };
   const approve = () => {
     if (!order) return;
+    // On the shop's ledger the server charges the card through North; nothing card-related is recorded here.
+    if (live) {
+      void live.command('order.pay', { orderId: order.id, rest: { processor: 'north' } }, `Approved. Order ${order.number} done.`).then((ok) => ok && clear());
+      return;
+    }
     const at = now();
     const amt = orderTotal(order);
     const ok = run((x) => setPaymentFee(recordPayment(x, order.id, { processor: 'north', transactionId: `test_${order.id}`, amountCents: amt, tipCents: 0, at }), order.id, testFee(amt), at), `Approved. Order ${order.number} done.`);
@@ -528,7 +535,7 @@ export function Counter({ s, run }: Props) {
               {order.taxCents ? <span className="small muted">Includes {money(order.taxCents)} sales tax ({pctLabel(order.taxBps ?? 0)})</span> : order.taxExempt ? <span className="small muted">No tax: {order.taxExempt}</span> : null}
               <span className="small">Items are held while the card runs. A decline puts them straight back.</span>
               <button className="btn primary big" onClick={approve}>
-                Approve test card
+                {live ? 'Charge on North' : 'Approve test card'}
               </button>
               {who && who.creditCents >= orderTotal(order) && (
                 <button
@@ -545,6 +552,11 @@ export function Counter({ s, run }: Props) {
                 orderId={order.id}
                 customerId={who?.id}
                 onPay={(x) => {
+                  if (live) {
+                    const rest = x.rest ? { processor: x.rest === 'cash' ? ('cash' as const) : ('north' as const) } : undefined;
+                    void live.command('order.pay', { orderId: order.id, gift: x.gift, credit: x.credit, rest }, `Paid. Order ${order.number} done.`).then((ok) => ok && clear());
+                    return;
+                  }
                   const at = now();
                   if (run((y) => payOrder(y, { orderId: order.id, gift: x.gift, credit: x.credit, rest: { processor: x.rest, transactionId: x.rest === 'test' ? `test_${order.id}` : undefined, feeCents: x.fee }, at }), `Paid. Order ${order.number} done.`)) clear();
                 }}

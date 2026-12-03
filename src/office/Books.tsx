@@ -6,6 +6,7 @@ import {
   setOpeningChecking, shopDate, tagBankLine, trialBalance, trialBalanceCsv, untagBankLine,
 } from '../ledger';
 import type { BankKind, BankRow, LedgerState } from '../ledger';
+import { useSharedLedger } from '../shared';
 import { Pill, ViewProps, money, now } from '../ui';
 import './books.css';
 
@@ -215,6 +216,7 @@ function BooksMonth({ s, run }: ViewProps) {
 }
 
 function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open: BankRow[]; g: (f: (x: LedgerState) => LedgerState, msg: string) => boolean }) {
+  const shared = useSharedLedger();
   const b = booksOf(s);
   const [showAll, setShowAll] = useState(false);
   const [limit, setLimit] = useState(BANK_PAGE_SIZE);
@@ -231,12 +233,14 @@ function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open
         return;
       }
       let summary = '';
-      const saved = g((x) => {
+      const accepted = g((x) => {
         const result = importBankLines(x, { lines: parsed.lines, file: f.name, at: now() });
-        summary = `${f.name} · Added ${result.added} · Already imported ${result.duplicates} · Skipped ${parsed.skipped}`;
+        summary = shared
+          ? `${f.name} · File preview · Valid rows ${parsed.lines.length} · Skipped ${parsed.skipped}`
+          : `${f.name} · Added ${result.added} · Already imported ${result.duplicates} · Skipped ${parsed.skipped}`;
         return result.state;
       }, '');
-      if (saved) setImportSummary(summary);
+      if (accepted) setImportSummary(summary);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     }
@@ -263,7 +267,7 @@ function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open
             }}
           />
         </label>
-        {!rows.length && (
+        {!shared && !rows.length && (
           <button className="btn" onClick={() => g((x) => importBankLines(x, { lines: sampleBankLines(x, now()), file: 'sample', at: now(), sample: true }).state, 'Sample bank lines loaded')}>
             Load sample bank file
           </button>
