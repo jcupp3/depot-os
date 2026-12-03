@@ -10,6 +10,7 @@ import { SellCards } from './shop/SellCards';
 import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
 import { SiteFooter } from './shop/Polish';
+import { DemoBanner } from './DemoBanner';
 
 type Mode = 'shelf' | 'office';
 
@@ -49,9 +50,7 @@ export function App() {
           </div>
         </div>
       </header>
-      <div className="demo-banner">
-        <div className="wrap">Demo shop with sample stock. Checkout runs on North in test mode, so nothing is charged.</div>
-      </div>
+      <DemoBanner />
       {mode === 'shelf' && (
         <nav className="shop-nav" aria-label="The Shelf">
           <div className="wrap">
