@@ -2,6 +2,12 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (box preview and reduced motion)
+
+- Turning on reduced motion stops the box preview at its current angle. It stays still if the preference is turned off again. Arrow keys, touch dragging and mouse dragging still rotate the box.
+- Five screen tests cover preference changes, manual controls, timer and listener cleanup, and browsers without a media query API. In the built app the preview stopped on frame 15 at 390px and frame 5 at 1280px. Both stayed still through a preference reversal, and fresh reduced-motion visits stayed on frame 1 until manual input.
+- Both typechecks, client and server builds and lint passed. The New York suite passed 454 tests with 17 skipped.
+
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.

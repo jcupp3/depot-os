@@ -33,7 +33,7 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 6 (current-main lazy integration) | Codex | `codex/load-speed-current` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx`, `scripts/inline.py`, `scripts/inline-build.mjs`; preserves current shared gates, coordinate navigation/header/tour injection; old PR14 tree retained | 2026-12-03 |
 
 | 20 (Drops reservation recovery) | Codex | `codex/drop-reservation` | `src/shop/Drops.tsx` (reservation trigger/modal only), `src/shop/drop-reservation.css`, screen-owned reservation tests; no date/ledger changes | 2026-12-03 |
-| 21 (live reduced-motion preference) | Codex | `codex/box-motion` | `src/shop/BoxSpin.tsx`, `src/shop/box-motion.test.tsx`; stop preview on preference change, preserve manual controls | 2026-12-03 |
+| 21 (live reduced-motion preference) | Codex | `codex/box-motion-current` | `src/shop/BoxSpin.tsx`, `src/shop/box-motion.test.tsx`; stop preview on preference change, preserve manual controls | 2026-12-03 |
 
 | Phone assistant approvals | Codex | `codex/assistant-layout` | `src/office/Assistant.tsx` (CSS import), `src/office/assistant-layout.css`; request text above actions on phones, no ledger changes | 2026-12-03 |
 
