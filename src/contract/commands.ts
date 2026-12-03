@@ -5,6 +5,9 @@ import { z } from 'zod';
 import { CardInfo, Comps, Condition, ProductKind } from './entities';
 import { Id, IsoDate, IsoDay, NonNegCents, NonNegInt, PosInt } from './primitives';
 
+/** Staff permissions, as src/ledger/staff.ts names them (locked by conformance.test.ts). */
+export const PERMS = ['sell', 'buy_cards', 'reprice', 'override_hold', 'tax_exempt', 'refund', 'adjust_credit', 'void_gift', 'cancel_layaway', 'pay_consignor', 'set_rates', 'set_policies', 'close_day', 'run_events', 'send_marketing', 'keep_books', 'manage_staff'] as const;
+
 const LineInput = z.object({
   productId: Id,
   qty: PosInt,
@@ -107,6 +110,11 @@ export const clientCommandInputs = {
   'lounge.join': z.object({ name: z.string().min(1), contact: z.string().optional() }).strict(),
   'day.close': z.object({ date: IsoDate, countedCashCents: NonNegCents, note: z.string().optional() }).strict(),
   'day.setFloat': z.object({ cents: NonNegCents }).strict(),
+  'ledger.apply': z.object({
+    baseVersion: NonNegInt,
+    calls: z.array(z.object({ fn: z.string().regex(/^[A-Za-z]{1,40}$/), args: z.array(z.unknown()).max(12), undef: z.array(NonNegInt).max(12).optional() }).strict()).min(1).max(40),
+    perms: z.array(z.enum(PERMS)).max(20),
+  }).strict(),
 } as const;
 
 export type ClientCommandName = keyof typeof clientCommandInputs;

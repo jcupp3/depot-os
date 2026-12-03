@@ -24,6 +24,7 @@ import { addCrmSample } from './crmSample';
 import { enroll, setRenewal } from './membership';
 import { createLot, receiveLot, updateLot } from './bulk';
 import { addStaff, closeDay, daySheet } from './staff';
+import { shopDay } from './shopTime';
 import { consignItem, issueGiftCard, payLayaway, payOrder, startLayaway } from './storeMoney';
 import { CATALOG, HOCKEY_CASE } from '../catalog';
 import { approveCampaign, draftCampaign, handleReply, setConsent, setContact } from './marketing';
@@ -31,20 +32,23 @@ import { addSlabWant, startFirstLook } from './slabBuyers';
 import { addDropSample } from './dropSample';
 import { createEvent, finishEvent, nextRound, payPrizes, recordResult, registerEntry, setCheckedIn, startEvent } from './events';
 
+/** A time `offset` shop days from today (the shop's calendar day in Pittsburgh, not UTC's), at `hour` UTC. */
 const day = (offset: number, hour = 15) => {
-  const d = new Date();
-  d.setUTCHours(hour, 0, 0, 0);
-  d.setUTCDate(d.getUTCDate() + offset);
-  return d.toISOString();
+  const [y, m, d] = shopDay(new Date().toISOString()).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + offset, hour)).toISOString();
 };
 
+/** Made-up price moves for a few cards, so the hot list has something to show: older sales sit this much below (or above) today's. */
+const SAMPLE_TRENDS: Record<string, number> = { 'RAW-PRE-161': 0.24, 'SLB-PSA10-PRE-161': 0.18, 'RAW-SKENES-RC': 0.32, 'SLB-PSA9-SKENES': 0.27, 'RAW-151-205': -0.16 };
+
 /** Made-up recent sales around each market price, so the comps panel has something to show. */
-function sampleComps([raw, psa9, psa10]: [number | undefined, number | undefined, number | undefined], slabGrade?: string) {
+function sampleComps([raw, psa9, psa10]: [number | undefined, number | undefined, number | undefined], slabGrade?: string, trend?: number) {
   const wiggle = [1.04, 0.97, 1.01, 0.94, 1.06];
   const sales: CompSale[] = [];
   const add = (base: number | undefined, grade: string, venue: string[]) => {
     if (!base) return;
     wiggle.forEach((w, i) => sales.push({ at: day(-(i * 3 + 1), 20), priceCents: Math.round((base * w) / 100) * 100, venue: venue[i % venue.length], grade }));
+    if (trend) [0.98, 1.03, 1.0].forEach((w, i) => sales.push({ at: day(-(i * 9 + 22), 20), priceCents: Math.round((base * w) / (1 + trend) / 100) * 100, venue: venue[i % venue.length], grade }));
   };
   if (slabGrade === 'PSA 9') add(psa9, 'PSA 9', ['eBay sold', 'Whatnot', 'eBay sold']);
   else if (slabGrade) add(psa10, 'PSA 10', ['eBay sold', 'Whatnot', 'eBay sold']);
@@ -77,7 +81,7 @@ export function sampleLedger(): LedgerState {
     });
     s = r.state;
     ids[c.sku] = r.productId;
-    if (c.comps) s.comps[r.productId] = sampleComps(c.comps, c.card?.grader ? `${c.card.grader} ${c.card.grade}` : undefined);
+    if (c.comps) s.comps[r.productId] = sampleComps(c.comps, c.card?.grader ? `${c.card.grader} ${c.card.grade}` : undefined, SAMPLE_TRENDS[c.sku]);
     for (const [qty, cost, ago] of c.batches) {
       s = receiveBatch(s, { productId: r.productId, qty, unitCostCents: cost, at: day(-ago, 14), supplier: 'Distributor' }).state;
     }

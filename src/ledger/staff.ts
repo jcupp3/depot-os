@@ -1,6 +1,7 @@
 // Staff on the till: who's signed in, what each role may do, and the end-of-day close.
 // Demo only: PINs are checked in the browser here. The real build checks them on the server and never stores a PIN in the page.
 import { fmt, log, nextId } from './ledger';
+import { shopDay } from './shopTime';
 import { DayClose, LedgerError, LedgerState, Role, StaffMember } from './types';
 
 const clone = <T>(v: T): T => structuredClone(v);
@@ -116,7 +117,8 @@ export function signOut(state: LedgerState, at: string): LedgerState {
 
 // ---------------------------------------------------------------- end of day
 
-const onDay = (iso: string | undefined, date: string) => !!iso && iso.slice(0, 10) === date;
+/** True when the timestamp falls on that shop day (America/New_York), not that UTC day. */
+const onDay = (iso: string | undefined, date: string) => !!iso && shopDay(iso) === date;
 
 /** Everything that moved cash or ran on North on one day, so the drawer can be counted against it. */
 export function daySheet(s: LedgerState, date: string) {

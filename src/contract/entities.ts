@@ -359,7 +359,7 @@ export const GiftCard = z.object({
   initialCents: NonNegCents,
   balanceCents: NonNegCents,
   customerId: Id.optional(),
-  soldVia: z.enum(['north', 'cash', 'promo']),
+  soldVia: z.enum(['north', 'cash', 'promo', 'carried']),
   history: z.array(z.object({ at: IsoDateTime, cents: Cents, ref: z.string() })),
   status: z.enum(['active', 'void']),
 });

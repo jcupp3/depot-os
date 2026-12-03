@@ -9,6 +9,8 @@ import { Drops } from './shop/Drops';
 import { SellCards } from './shop/SellCards';
 import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
+import { SharedContext, useShared } from './shared';
+import { Connecting, StaffSignIn } from './office/SignIn';
 import { SiteFooter } from './shop/Polish';
 import { useStickyHeight } from './useStickyHeight';
 
@@ -16,7 +18,9 @@ type Mode = 'shelf' | 'office';
 
 export function App() {
   const header = useStickyHeight('--topbar-height');
-  const { state, run, reset, toast } = useLedger();
+  const { state, run, reset, toast, setToast } = useLedger();
+  const shared = useShared(setToast);
+  const live = shared.mode === 'shared';
   const [mode, setMode] = useState<Mode>('shelf');
   const [openId, setOpenId] = useState<string | null>(null);
   const [tab, setTab] = useState<ShopTab>('home');
@@ -41,6 +45,15 @@ export function App() {
             </b>
             <small>for Card Depot 412</small>
           </span>
+          {live && shared.me && (
+            <span className="signed-in small">
+              {shared.me.name}
+              {shared.saving ? ' · saving' : ''}
+              <button className="btn small" onClick={() => void shared.signOut()}>
+                Sign out
+              </button>
+            </span>
+          )}
           <div className="modes" role="group" aria-label="View">
             <button aria-pressed={mode === 'shelf'} onClick={() => setMode('shelf')}>
               The Shelf
@@ -51,9 +64,11 @@ export function App() {
           </div>
         </div>
       </header>
+      {!(live && mode === 'office') && (
       <div className="demo-banner">
         <div className="wrap">Demo shop with sample stock. Checkout runs on North in test mode, so nothing is charged.</div>
       </div>
+      )}
       {mode === 'shelf' && (
         <nav className="shop-nav" aria-label="The Shelf">
           <div className="wrap">
@@ -96,7 +111,15 @@ export function App() {
       {mode === 'shelf' && tab === 'events' && <Events s={state} run={run} shopperId={shopperId} />}
       {mode === 'shelf' && tab === 'lounge' && <Lounge s={state} run={run} shopperId={shopperId} setShopper={setShopperId} />}
       {mode === 'shelf' && tab !== 'home' && <SiteFooter go={go} />}
-      {mode === 'office' && <BackOffice s={state} run={run} reset={reset} />}
+      {mode === 'office' && !live && shared.mode === 'checking' && <Connecting />}
+      {mode === 'office' && shared.mode === 'demo' && <BackOffice s={state} run={run} reset={reset} />}
+      {mode === 'office' && live && !shared.me && <StaffSignIn onSignIn={shared.signIn} />}
+      {mode === 'office' && live && shared.me && !shared.state && <Connecting />}
+      {mode === 'office' && live && shared.me && shared.state && (
+        <SharedContext.Provider value={shared}>
+          <BackOffice s={shared.state} run={shared.run} reset={() => setToast({ kind: 'error', text: "The shop's ledger can't be reset from the screen." })} />
+        </SharedContext.Provider>
+      )}
       {toast && (
         <div className={`toast ${toast.kind}`} role="status">
           {toast.text}

@@ -2,6 +2,69 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (shop and back-office header)
+- The Shelf and Back office buttons are at least 44 px high. The navigation follows the actual header height when it wraps, keeping keyboard controls visible. Verified at 320–1280 px in both themes on main `d5abf73`.
+
+## 2026-12-03 (times on the shop's clock)
+- Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
+- `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
+
+## 2026-12-03 (shop days everywhere)
+- Every rule that asks "which day is it" now uses the shop's day in Pittsburgh, not the UTC date. Before, from 7 pm (8 pm in summer) to midnight Depot thought it was already tomorrow: a Lounge member who checked in at 6 pm could check in again at 8, Ask Depot's "today" ran 7 pm to 7 pm, and renewals, tonight's events, drop dates and the assistant's day all flipped early.
+- Ask Depot's periods start at the shop's midnight, daylight saving included.
+
+## 2026-12-03 (high-end case on the site)
+- Singles and slabs on the site opens with **The showcase**: the three priciest cards at $250 and up, shown larger, with the slab's cert number on the card. They aren't repeated in the grid under it. A new **$250 and up** filter shows the whole high end.
+- A slab's details show its grader and cert number. Once the case shows the shop's real slabs, PSA slabs link to PSA's own cert lookup so a buyer can check it before paying. Demo slabs say sample number and have no link, since their numbers are made up.
+
+## 2026-12-03 (hot list for singles and slabs)
+- Singles, In the case, opens with a **Hot list**: cards moving up or cooling (recent sold prices against the weeks before, from the comps on file), raw near-mint cards in stock where a PSA 10 clears the raw price and the fee by $75 or more, and what customers asked for, grouped by card, marked In stock when something on hand fills it. Each row opens the item. The list says where its prices came from; in the demo that's Sample prices, with a few made-up price moves so it has something to show.
+- `hotList` in `src/ledger/hotList.ts`. Read only: no new writes.
+
+## 2026-12-03 (North settlement and Whatnot import on screen)
+- Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
+- A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
+- `sampleNorthReport` in `src/ledger/reconcile.ts`.
+- `docs/GAPS.md`: each app the shop pays for, job by job, marked done, partly done or not done by Depot; what Depot replaces today and the monthly saving; the ten things that still separate Depot from software the shop can run on; how Lightspeed, Shopify, Clover, CollX and TCGplayer compare; and paid data sources with prices.
+- For the accountant: a **Balance sheet** file (what the shop owns, owes and is worth on the last day of the month, with a check line that assets equal liabilities plus equity).
+
+## 2026-12-03 (browser tests)
+- Playwright 1.63.0 (`npm run e2e`): checkout at the counter on North test, trade-in from Sell to us, Lounge join with the first month paid, and the close-of-day count to even, plus the same close at 8 pm Eastern with the clock fixed, so the shop's day is checked where the UTC date has already turned over. Each runs at 1280px and on a Pixel 7, against the built server, and checks the saved ledger, not just the screen.
+- CI gains an `e2e` job (report uploaded on failure). Vitest now skips `e2e/`.
+- Fix the evening test found: after 7 pm the demo's sample shop showed today as already closed, because the sample counted days in UTC. It now counts the shop's days.
+
+## 2026-12-03 (CSV import and the Square move)
+- Close and staff gets a **Bring records over** tab: three steps (items and stock, customers, gift card balances), each with where to find the file in Square, an example file to download, and a preview listing every row it can't read before anything is saved.
+- Gift card balances import (`previewGiftCards`, `importGiftCards`): each card keeps its Square number so it still scans at the counter. Empty and turned-off cards are left out and listed. A matching email or phone links the card to a customer already in Depot.
+- Books fix: stock brought in by an import was booked as a bill owed to the supplier. It is now opening stock against Opening balances, and gift cards carried over book the same way, so the accountant sees opening entries and no fake bills. A test imports items, customers and gift cards and checks every books check stays green.
+- `docs/SQUARE-CUTOVER.md`: the plan for the day the shop stops ringing sales in Square.
+- BACKLOG 43: `src/ledger/importCsv.ts` previews and imports items and customers from CSV, all or nothing, with every bad row listed by number.
+  - Items: SKU, name and price, plus optional barcode, category, cost, quantity, vendor and card fields for singles and slabs. A new SKU becomes an item with an opening lot at its cost; a known SKU gets a new lot and keeps its price. Stock without a cost is refused, so profit stays right.
+  - Customers: name or first and last, phone, email, carried-over store credit (a balance, not a sale), member flag, and consent only where the file says yes, recorded with the file it came from. Duplicate phones and emails are listed, whether earlier in the file or already in Depot.
+  - A made-up 500-row file imports in a test in well under a second, in one pass.
+
+## 2026-12-03 (Whatnot import and North reconcile)
+- BACKLOG 30: `src/ledger/whatnot.ts` reads a Whatnot order export into a preview (orders, totals, estimated payout, skipped cancelled rows, problems by row number, warnings when more sold than was held), then imports it all or nothing: one paid Whatnot order per Whatnot order, from the show's held stock. A repeat import does nothing. A SKU that doesn't match is a problem, never a guess by name. Made-up sample file in `src/ledger/fixtures/`.
+- BACKLOG 54 (sample data only, waiting on a real North report): `src/ledger/reconcile.ts` matches every North card payment and refund in a shop day to North's settlement by transaction id, gift cards by amount. It reports balanced or names each transaction found on one side only or with a different amount. Also reads North's report (all rows or nothing) and fills each sale's card fee from it.
+- `src/ledger/csv.ts`: a CSV reader that handles quoted line breaks, and money to exact cents without floats, for every import.
+- Fix: the day close and same-day void now use the shop's day (America/New_York) instead of the UTC date. Before, a card sale after 7 pm (8 pm in summer) counted on the next day's close. New `src/ledger/shopTime.ts`.
+- Import checks from Codex's review: an impossible date (Feb 30) or a time that never happened (the skipped spring-forward hour) is a bad row; in the repeated fall-back hour the earlier time is taken. A blank Whatnot sold price is a bad row, not a $0 sale. A North batch id that shows up on two business days is a bad row, so the file can't balance under the wrong day. Generated `dist-server/` and `test-results/` are no longer in git.
+
+## 2026-12-03 (history, backups, receipts)
+- Close and staff gets a History tab. On the shop's server it lists every saved change from the command journal, newest first, with who was signed in, and pages back as far as the shop has been open; nothing there can be edited. The owner or a manager sees it. In the demo it shows this browser's log.
+- Daily backups: migration `0002_backups.sql`. The server copies the whole ledger when the newest copy is a day old (checked hourly and at start) and keeps the latest 30. The owner lists, takes and downloads them in History, and downloads the ledger as it stands now. New `GET /api/audit`, `GET /api/export`, `GET|POST /api/backups`, `GET /api/backups/:id`. Downloads never include PIN hashes.
+- Receipts: `receiptFor` and `receiptText` in `src/ledger/receipt.ts` (40 columns, fits an 80mm receipt printer). After a counter sale the receipt shows with Print receipt and Email receipt; every paid order under Orders has a Receipt button. Email receipt opens the staff member's own email app with the receipt filled in; Depot sends nothing. Test sales and unpaid orders are marked so nobody takes them for a paid receipt. Address and phone stay as "coming soon" until the shop confirms them.
+- Railway: nothing new to set. Backups start on their own once Postgres is added.
+
+## 2026-12-03 (shared ledger)
+- With a database on the server, the back office runs on one shared ledger (ADR-0010). Staff sign in with their PIN (checked on the server); every change a screen makes is recorded and saved on the server as `ledger.apply`, with the server's own permission checks; other devices pick up changes within four seconds. A change another device beat to the server is refused and the screen reloads.
+- The counter's card button becomes "Charge on North" on the shared ledger: the server charges through the payments adapter, then records the payment. Card money can't be recorded by hand there.
+- Top bar shows who is signed in, a saving note and Sign out. The Till panel signs out on the server.
+- New `GET /api/head` (the ledger version, staff only). New command `ledger.apply`. `scripts/ledger-writes.mjs` generates `src/ledger/recorded.ts`.
+- Server review fixes from PR 2: a retried payment looks up its stored answer before any charge, a paid order takes no more money, a voided charge is never reused, keys replayed with another input or by another person are refused, the Lounge retry answers with the finished join, clerks can't sell held boxes or ring up with no tax, changed PINs survive restarts, the CLI refuses a PIN already in use, the client refuses a state missing what the screens read, and the shows read table counts units still set aside.
+- `src/Shelf.tsx` imports the ledger through its index; its lint exception is gone.
+- Railway: unchanged until Postgres is added (to-jeff).
+
 ## 2026-12-03 (server)
 - New `server/` (ADR-0008): Hono app with `/healthz`, `/readyz`, `/api/health`, `/api/openapi.json` (generated from the contract), `/api/session` (staff PIN sign-in), `/api/state` and `POST /api/commands/:name`. Serves the built site with the same headers and `noindex` rule as the old `server.mjs`, which is removed.
 - Postgres (ADR-0006): numbered migrations with checksums and an advisory lock; `0001_init.sql` has the ledger snapshot with its genesis, the command journal, the full log, staff PINs (scrypt) and sessions, and read tables for items, lots, sales, sale lines, payments, trade-ins, customers, members, events, shows, payouts and day closes. Every command is one transaction; idempotency keys make retries safe; replaying the journal from genesis equals the snapshot (tested).
