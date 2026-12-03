@@ -23,6 +23,8 @@ export interface Shared {
   run(fn: (s: LedgerState) => LedgerState, ok?: string): boolean;
   /** A named server command, for steps that touch money outside the ledger (a card charge on North). */
   command<K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, ok?: string): Promise<boolean>;
+  /** The server, for reads that aren't the ledger itself (history, backups). */
+  api: ApiClient;
 }
 
 const POLL_MS = 4000;
@@ -208,7 +210,7 @@ export function useShared(setToast: (t: Toast) => void, api: ApiClient = default
     [api, enqueue, reload, setToast],
   );
 
-  return { mode, me, state, version, saving, signIn, signOut, run, command };
+  return { mode, me, state, version, saving, signIn, signOut, run, command, api };
 }
 
 let api: ApiClient | undefined;

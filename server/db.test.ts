@@ -8,6 +8,7 @@ import { loadConfig } from './config';
 import { migrate, migrationState, readMigrations } from './db/migrate';
 import { createDb, type Db } from './db/pool';
 import { projectRows } from './db/projection';
+import { backupIfDue, PgBackupStore } from './backups';
 import { PgLedgerStore, replayJournal } from './ledgerStore';
 import { FakePayments } from './payments/fake';
 
@@ -140,6 +141,33 @@ describe.skipIf(!url)('Postgres', () => {
       expect((await store.read()).state.products[productId].shelfPriceCents).toBe(15999);
       const items = await db.query<{ shelf_price_cents: number }>('SELECT shelf_price_cents FROM items WHERE id = $1', [productId]);
       expect(items.rows[0].shelf_price_cents).toBe(15999);
+    });
+
+    it('history reads every change from the journal, newest first, with its log lines', async () => {
+      const { version } = await store.read();
+      const all = await store.history({ limit: 500 });
+      expect(all).toHaveLength(version);
+      expect(all.map((e) => e.version)).toEqual([...all.map((e) => e.version)].sort((a, b) => b - a));
+      const apply = all.find((e) => e.command === 'ledger.apply')!;
+      expect(apply).toMatchObject({ steps: ['setShelfPrice'], staffId: ownerId });
+      expect(apply.lines.join(' ')).toContain('$159.99');
+      expect(await store.history({ limit: 2, before: version })).toHaveLength(2);
+      expect((await store.history({ limit: 10, before: version }))[0].version).toBe(version - 1);
+    });
+
+    it('takes, lists, downloads and prunes backups', async () => {
+      const b = new PgBackupStore(db);
+      const t0 = new Date(Date.UTC(2026, 11, 2, 8));
+      expect(await backupIfDue(store, b, t0)).toMatchObject({ reason: 'nightly' });
+      expect(await backupIfDue(store, b, new Date(t0.getTime() + 3600_000))).toBeUndefined();
+      await b.take(await store.read(), 'manual', new Date(t0.getTime() + 7200_000));
+      const list = await b.list();
+      expect(list.map((x) => x.reason)).toEqual(['manual', 'nightly']);
+      const got = await b.get(list[0].id);
+      expect(got?.state).toEqual((await store.read()).state);
+      expect(await b.get('nope')).toBeUndefined();
+      expect(await b.prune(1)).toBe(1);
+      expect(await b.list()).toHaveLength(1);
     });
 
     it('replaying the journal from genesis gives the stored snapshot', async () => {

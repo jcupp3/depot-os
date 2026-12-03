@@ -2,6 +2,12 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (history, backups, receipts)
+- Close and staff gets a History tab. On the shop's server it lists every saved change from the command journal, newest first, with who was signed in, and pages back as far as the shop has been open; nothing there can be edited. The owner or a manager sees it. In the demo it shows this browser's log.
+- Daily backups: migration `0002_backups.sql`. The server copies the whole ledger when the newest copy is a day old (checked hourly and at start) and keeps the latest 30. The owner lists, takes and downloads them in History, and downloads the ledger as it stands now. New `GET /api/audit`, `GET /api/export`, `GET|POST /api/backups`, `GET /api/backups/:id`. Downloads never include PIN hashes.
+- Receipts: `receiptFor` and `receiptText` in `src/ledger/receipt.ts` (40 columns, fits an 80mm receipt printer). After a counter sale the receipt shows with Print receipt and Email receipt; every paid order under Orders has a Receipt button. Email receipt opens the staff member's own email app with the receipt filled in; Depot sends nothing. Test sales and unpaid orders are marked so nobody takes them for a paid receipt. Address and phone stay as "coming soon" until the shop confirms them.
+- Railway: nothing new to set. Backups start on their own once Postgres is added.
+
 ## 2026-12-03 (shared ledger)
 - With a database on the server, the back office runs on one shared ledger (ADR-0010). Staff sign in with their PIN (checked on the server); every change a screen makes is recorded and saved on the server as `ledger.apply`, with the server's own permission checks; other devices pick up changes within four seconds. A change another device beat to the server is refused and the screen reloads.
 - The counter's card button becomes "Charge on North" on the shared ledger: the server charges through the payments adapter, then records the payment. Card money can't be recorded by hand there.

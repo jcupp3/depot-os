@@ -43,6 +43,7 @@ import { Singles } from './office/Singles';
 import { Customers } from './office/Customers';
 import { Holds, SplitPay } from './office/Holds';
 import { OnTill, StaffDesk } from './office/Staff';
+import { ReceiptPanel } from './office/Receipt';
 import { EventDesk } from './office/EventDesk';
 import { AskDepot } from './office/AskDepot';
 import { ShowDesk } from './office/ShowDesk';
@@ -387,6 +388,7 @@ export function Counter({ s, run }: Props) {
   const [customerId, setCustomerId] = useState<string | null>(null);
   const [deposit, setDeposit] = useState('');
   const [depositBy, setDepositBy] = useState<'cash' | 'north'>('cash');
+  const [lastPaid, setLastPaid] = useState<string | null>(null);
   const order = orderId ? s.orders[orderId] : null;
   const busy = !!order && order.status === 'awaiting_payment';
   const who = customerId ? s.customers[customerId] : undefined;
@@ -400,6 +402,7 @@ export function Counter({ s, run }: Props) {
       return;
     }
     setCart((c) => ({ ...c, [hit.id]: (c[hit.id] ?? 0) + 1 }));
+    setLastPaid(null);
     setQ('');
   };
   useWedgeScan(addToCart, !busy);
@@ -437,6 +440,11 @@ export function Counter({ s, run }: Props) {
     setUseOverride(false);
     setOverride('');
   };
+  /** Sale paid: empty the cart and offer the receipt until the next sale starts. */
+  const finish = (id: string) => {
+    clear();
+    setLastPaid(id);
+  };
 
   const charge = () => {
     let oid = '';
@@ -462,13 +470,13 @@ export function Counter({ s, run }: Props) {
     if (!order) return;
     // On the shop's ledger the server charges the card through North; nothing card-related is recorded here.
     if (live) {
-      void live.command('order.pay', { orderId: order.id, rest: { processor: 'north' } }, `Approved. Order ${order.number} done.`).then((ok) => ok && clear());
+      void live.command('order.pay', { orderId: order.id, rest: { processor: 'north' } }, `Approved. Order ${order.number} done.`).then((ok) => ok && finish(order.id));
       return;
     }
     const at = now();
     const amt = orderTotal(order);
     const ok = run((x) => setPaymentFee(recordPayment(x, order.id, { processor: 'north', transactionId: `test_${order.id}`, amountCents: amt, tipCents: 0, at }), order.id, testFee(amt), at), `Approved. Order ${order.number} done.`);
-    if (ok) clear();
+    if (ok) finish(order.id);
   };
   const decline = () => {
     if (!order) return;
@@ -511,7 +519,16 @@ export function Counter({ s, run }: Props) {
               const st = stockOf(s, p.id);
               const inCart = cart[p.id] ?? 0;
               return (
-                <button key={p.id} className="pick" aria-pressed={inCart > 0} onClick={() => setCart({ ...cart, [p.id]: inCart + 1 })} disabled={busy}>
+                <button
+                  key={p.id}
+                  className="pick"
+                  aria-pressed={inCart > 0}
+                  onClick={() => {
+                    setCart({ ...cart, [p.id]: inCart + 1 });
+                    setLastPaid(null);
+                  }}
+                  disabled={busy}
+                >
                   <span className="art">
                     <Art p={p} size={84} />
                   </span>
@@ -541,7 +558,7 @@ export function Counter({ s, run }: Props) {
                 <button
                   className="btn big"
                   onClick={() => {
-                    if (run((x) => payWithCredit(x, order.id, who.id, now()), `Paid with ${who.name}'s store credit.`)) clear();
+                    if (run((x) => payWithCredit(x, order.id, who.id, now()), `Paid with ${who.name}'s store credit.`)) finish(order.id);
                   }}
                 >
                   Use {money(orderTotal(order))} store credit instead
@@ -554,17 +571,19 @@ export function Counter({ s, run }: Props) {
                 onPay={(x) => {
                   if (live) {
                     const rest = x.rest ? { processor: x.rest === 'cash' ? ('cash' as const) : ('north' as const) } : undefined;
-                    void live.command('order.pay', { orderId: order.id, gift: x.gift, credit: x.credit, rest }, `Paid. Order ${order.number} done.`).then((ok) => ok && clear());
+                    void live.command('order.pay', { orderId: order.id, gift: x.gift, credit: x.credit, rest }, `Paid. Order ${order.number} done.`).then((ok) => ok && finish(order.id));
                     return;
                   }
                   const at = now();
-                  if (run((y) => payOrder(y, { orderId: order.id, gift: x.gift, credit: x.credit, rest: { processor: x.rest, transactionId: x.rest === 'test' ? `test_${order.id}` : undefined, feeCents: x.fee }, at }), `Paid. Order ${order.number} done.`)) clear();
+                  if (run((y) => payOrder(y, { orderId: order.id, gift: x.gift, credit: x.credit, rest: { processor: x.rest, transactionId: x.rest === 'test' ? `test_${order.id}` : undefined, feeCents: x.fee }, at }), `Paid. Order ${order.number} done.`)) finish(order.id);
                 }}
               />
               <button className="btn big" onClick={decline} style={{ background: 'transparent', color: 'inherit' }}>
                 Decline
               </button>
             </div>
+          ) : lastPaid && lines.length === 0 && s.orders[lastPaid] ? (
+            <ReceiptPanel s={s} orderId={lastPaid} onClose={() => setLastPaid(null)} />
           ) : (
             <div className="panel">
               <div className="spread">
@@ -1249,6 +1268,7 @@ function ReceiveNext({ s, run, go, pid, qty, onAgain }: Props & { pid: string; q
 
 export function Orders({ s, run, go, nav }: Props) {
   const [postage, setPostage] = useState<Record<string, string>>({});
+  const [showReceipt, setShowReceipt] = useState<string | null>(null);
   const sub = (nav.sub as 'pull' | 'ready' | 'pack' | 'all') ?? 'pull';
   const paid = Object.values(s.orders).filter((o) => o.status !== 'awaiting_payment');
   const by = (f: string) => paid.filter((o) => o.status === 'paid' && o.fulfillmentStatus === f);
@@ -1343,6 +1363,14 @@ export function Orders({ s, run, go, nav }: Props) {
                   )}
                 </div>
               )}
+              {o.status === 'paid' &&
+                (showReceipt === o.id ? (
+                  <ReceiptPanel s={s} orderId={o.id} onClose={() => setShowReceipt(null)} bare />
+                ) : (
+                  <button className="btn small" style={{ marginTop: 8 }} onClick={() => setShowReceipt(o.id)}>
+                    Receipt
+                  </button>
+                ))}
             </article>
           );
         })}

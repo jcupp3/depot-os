@@ -16,3 +16,4 @@ Write one when a change adds a dependency, a service, a new folder at the top of
 | [0008](0008-server-runtime.md) | Server runtime: Node 22, Hono, pg, bundled with Vite | Accepted |
 | [0009](0009-quality-gates.md) | Quality gates: layer lint, Postgres tests, Playwright, reconciliation proofs | Accepted |
 | [0010](0010-shared-ledger.md) | The shared ledger: screens record, the server replays | Accepted |
+| [0011](0011-history-backups-receipts.md) | History, backups and receipts | Accepted |

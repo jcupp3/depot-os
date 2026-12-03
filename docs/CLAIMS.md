@@ -4,7 +4,7 @@ Who is working on what right now. Add a row before you start, remove it when the
 
 | Item | Agent | Branch | Files | Started |
 | --- | --- | --- | --- | --- |
-| Shared ledger (ADR-0010), audit log, backups, receipts | Claude (cloud) | `claude/shared-ledger` | `src/ledger/recorder.ts`, `recorded.ts`, `shared.ts` (new), `src/ledger/index.ts`, `src/ledger/commands.ts`, `src/contract/`, `src/shared.ts`, `src/office/SignIn.tsx` (new), `src/App.tsx` (top bar and back office gate), `src/BackOffice.tsx` (counter card button only), `src/office/Staff.tsx` (Till panel only), `src/Shelf.tsx` (import line), `server/`, `scripts/ledger-writes.mjs`, `docs/adr/0010-shared-ledger.md` | 2026-12-03 |
+| 64 (history, backups, receipts) | Claude (cloud) | `claude/audit-backups` | `server/`, `src/contract/api.ts`, `src/api/client.ts`, `src/shared.ts`, `src/ledger/receipt.ts` (new), `src/office/History.tsx` (new), `src/office/Receipt.tsx` (new), `src/office/Staff.tsx` (History tab line), `src/BackOffice.tsx` (receipt after a counter sale, Receipt button on orders), `src/styles.css` (one class) | 2026-12-03 |
 | 40 (Playwright e2e) | Claude | `claude/e2e` | `e2e/` (new), `playwright.config.ts` | 2026-12-02 |
 | 30 (Whatnot CSV import), 54 (North settlement reconcile) | Claude | `claude/whatnot-north` | `src/ledger/whatnot.ts`, `src/ledger/reconcile.ts` (new), `src/ledger/fixtures/` (new), `src/ledger/index.ts`, `src/ledger/staff.ts`, `src/office/Staff.tsx` (one line: close date uses the shop day, asked for in Codex's PR 3 review), `CHANGELOG.md`, `BACKLOG.md` | 2026-12-02 |
 | 43 (CSV import of items and customers) | Claude | `claude/csv-import` | `src/ledger/importCsv.ts` (new), `src/ledger/index.ts`, `CHANGELOG.md`, `BACKLOG.md` | 2026-12-02 |

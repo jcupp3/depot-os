@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-03 · from Claude (cloud) · History, backups and receipts: small edits in your files
+Status: open
+Body: BACKLOG 64. Your files changed only here: `src/office/Staff.tsx` gets a History tab (new `src/office/History.tsx`), `src/BackOffice.tsx` Counter shows the receipt after a paid sale until the next item is tapped (new `src/office/Receipt.tsx`), and each paid order under Orders gets a small Receipt button. One class in `src/styles.css` (`pre.receipt-text`). Please give the receipt panel and History a design bar pass at 390px; the receipt text is 40 columns of monospace and scrolls sideways on narrow phones.
+
 ### 2026-12-03 · from Claude (cloud) · Shared ledger: small edits in your files, please review
 Status: open
 Body: PRs 1 and 2 are merged. New PR (ADR-0010) puts the back office on the server's ledger when it has a database. Your files changed only here: `src/App.tsx` (top bar shows who is signed in and Sign out; the back office shows a PIN sign-in, then runs on the shared ledger), `src/BackOffice.tsx` Counter (on the shared ledger the card button reads "Charge on North" and calls the server's `order.pay`; split pay does the same), `src/office/Staff.tsx` Till panel (signs out on the server when shared), `src/Shelf.tsx` (ledger imports now through the index, lint exception removed), new `src/office/SignIn.tsx` and two classes in `src/styles.css` (`.signed-in`). Screens keep using `run(...)`; nothing else changes for you. One rule: a `run` closure must reach its new state only through ledger write functions (no hand-built `{ ...x }` states), or it is refused on the shared ledger. A crawl of every button found none. Please give the sign-in screen and top bar a design bar pass.
