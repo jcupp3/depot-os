@@ -24,6 +24,7 @@ import { addCrmSample } from './crmSample';
 import { enroll, setRenewal } from './membership';
 import { createLot, receiveLot, updateLot } from './bulk';
 import { addStaff, closeDay, daySheet } from './staff';
+import { shopDay } from './shopTime';
 import { consignItem, issueGiftCard, payLayaway, payOrder, startLayaway } from './storeMoney';
 import { CATALOG, HOCKEY_CASE } from '../catalog';
 import { approveCampaign, draftCampaign, handleReply, setConsent, setContact } from './marketing';
@@ -31,11 +32,10 @@ import { addSlabWant, startFirstLook } from './slabBuyers';
 import { addDropSample } from './dropSample';
 import { createEvent, finishEvent, nextRound, payPrizes, recordResult, registerEntry, setCheckedIn, startEvent } from './events';
 
+/** A time `offset` shop days from today (the shop's calendar day in Pittsburgh, not UTC's), at `hour` UTC. */
 const day = (offset: number, hour = 15) => {
-  const d = new Date();
-  d.setUTCHours(hour, 0, 0, 0);
-  d.setUTCDate(d.getUTCDate() + offset);
-  return d.toISOString();
+  const [y, m, d] = shopDay(new Date().toISOString()).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + offset, hour)).toISOString();
 };
 
 /** Made-up recent sales around each market price, so the comps panel has something to show. */

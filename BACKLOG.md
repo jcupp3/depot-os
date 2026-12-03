@@ -66,7 +66,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 37. [ ] **(Claude)** **Coverage report.** Add `vitest --coverage` as `npm run coverage`. Done when ledger coverage is reported and any ledger file under 80% gets tests.
 38. [ ] **(Claude)** **Types tighten.** Remove `any` and unchecked casts in `src/ledger/`. Done when `grep -rn ": any\|as any" src/ledger` finds nothing.
 39. [ ] **(Claude)** **Dependency check.** Done when `npm audit` has no high or critical issues and versions are pinned in `package-lock.json`.
-40. [ ] **(Claude)** **Browser smoke test.** Add Playwright (dev dependency) with one test per main flow against `npm run build && npm start`: open shop, hold a box, sell to us with a file, open back office, ring a sale, close the day. Done when `npm run e2e` passes locally and in CI (separate job).
+40. [ ] **(Claude)** **Browser smoke test.** (Checkout, trade-in typed list, Lounge join and close the day landed 2026-12-02 with a CI job; still to add: hold a box, sell to us with a file.) Add Playwright (dev dependency) with one test per main flow against `npm run build && npm start`: open shop, hold a box, sell to us with a file, open back office, ring a sale, close the day. Done when `npm run e2e` passes locally and in CI (separate job).
 
 ## F. Groundwork for the real system (Phase 1), behind the demo
 
