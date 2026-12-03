@@ -1,15 +1,38 @@
 // Deal finder screen: other people's listings next to the shop's own market prices. Reads only.
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { dealSummary, findDeals, type DealRow } from '../ledger';
 import { sampleListings } from '../ledger';
 import type { LedgerState } from '../ledger';
 import { Money, Pill, fmtTime, money, now } from '../ui';
 import { Seg } from './kit';
+import { SealedDeals } from './SealedDeals';
 
 const TONE = { deal: 'good', fair: 'info', over: 'bad', unknown: 'warn' } as const;
 const LABEL = { deal: 'Deal', fair: 'Fair', over: 'Over market', unknown: 'No market price' } as const;
 
-export function DealFinder({ s }: { s: LedgerState }) {
+export function DealFinder({ s, start = 'singles' }: { s: LedgerState; start?: 'singles' | 'sealed' }) {
+  const [kind, setKind] = useState<'singles' | 'sealed'>(start);
+  const pick = (
+    <Seg
+      value={kind}
+      onChange={setKind}
+      options={[
+        ['singles', 'Singles and slabs'],
+        ['sealed', 'Sealed sports'],
+      ]}
+    />
+  );
+  if (kind === 'sealed')
+    return (
+      <>
+        {pick}
+        <SealedDeals s={s} />
+      </>
+    );
+  return <SinglesDeals s={s} pick={pick} />;
+}
+
+function SinglesDeals({ s, pick }: { s: LedgerState; pick: ReactNode }) {
   const [pct, setPct] = useState<'10' | '20' | '30'>('20');
   const at = now();
   const listings = useMemo(() => sampleListings(s, at), [s]);
@@ -17,6 +40,7 @@ export function DealFinder({ s }: { s: LedgerState }) {
   const sum = dealSummary(rows);
   return (
     <>
+      {pick}
       <section className="panel stack" style={{ gap: 8 }}>
         <div className="spread">
           <h2>Deal finder</h2>
