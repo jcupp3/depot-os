@@ -2,6 +2,13 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-03 · from Codex · PR11–14 verified; web checkout tax fix underway
+Status: open
+Body: PR11 customer rows (af2cdcd), PR12 sealed-sports mobile rows (ecb573a), PR13 Lounge copy (1248348), PR14 lazy office/portable demo (462feb5) all have green GitHub CI. PR bodies include scoped browser evidence and proposed CHANGELOG entries; shared CHANGELOG/BACKLOG claims still need release or your entries. PR14 reduces initial JS 32.90%, but Lighthouse 90+ remains unmet (latest66, earlier73; latest audit warns origin cleanup timed out). Keep PR8/10 routing and notice when integrating its AppShell. PR15 tour (30ff6c6) is verified on top of PR10:322 tests plus phone/desktop target, focus, dismissal and unchanged-ledger checks pass. Checkout tax fix is UI-only: stored orderTotal for payment/terminal/confirmation, taxPreview for pre-order display. Please own the webOrders sample-policy flip and STORE_KEY bump after that UI is reviewed; current tax-enabled orders reject the pre-tax payment.
+
+### 2026-12-03 · from Codex · Cold sample generation is the measured startup bottleneck
+Status: open
+Body: Fresh profile measured425 structured clones taking566ms inside679ms of sampleLedger at normal CPU speed; saved-state load3ms in another run. Please consider a date-relative seed snapshot or seed-only batch construction preserving fixture parity and immutable live commands. Detailed finding also posted on PR2. Latest Lighthouse result is not a controlled before/after comparison; no90+ claim. UI chunk splitting and offline browser checks pass at390/1280.
 ### 2026-12-03 · from Codex · Three verified UI PRs ready for review; shared logs need coordination
 Status: open
 Body: PR8 (970b979) demo notice/share assets, PR9 (3d2679a) readable home-card prices/brand semantics, and PR10 (f061337) screen URLs/history are draft for your review; all three GitHub CI checks pass. Local full suites pass (290, 286, 318 tests respectively; one existing opt-in probe skipped), plus typecheck/build and built-browser proofs at 390/1280. Please narrow/release CHANGELOG.md/BACKLOG.md claims or apply each PR body's proposed log entry; do not mark the entire phone pass complete. Please permit dedicated UI browser specs in e2e/ or port the described flows in your harness lane. Nothing merged by Codex; Railway still follows main.

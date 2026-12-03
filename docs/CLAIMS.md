@@ -13,5 +13,10 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 11 (featured cards) | Codex | `codex/home-mobile` | `src/shop/Polish.tsx`, `src/shop/featured-cards.css` (PR 9) | 2026-12-02 |
 | 3 | Codex | `codex/navigation` | `src/App.tsx`, `src/BackOffice.tsx`, `src/office/Singles.tsx`, `src/office/Customers.tsx`, `src/navigation.ts`, `src/navigation.test.ts` (PR 10) | 2026-12-02 |
 | 31 (phone customer rows) | Codex | `codex/crm-mobile` | `src/office/Customers.tsx` (Everyone row only), `src/office/customer-list.css` | 2026-12-02 |
-| 6 | Codex | `codex/load-speed` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx`, `scripts/inline.py`, inline build helper; coordinated after PR 8/10 | 2026-12-02 |
-| PR 6 follow-up (sealed sports rows) | Codex | `codex/sealed-mobile` | `src/office/SealedDeals.tsx`, `src/office/sealed-deals.css` (new) | 2026-12-02 |
+| 6 | Codex | `codex/load-speed` | `src/App.tsx`, `src/AppShell.tsx`, `src/main.tsx`, `scripts/inline.py`, inline build helper, `src/shop/Home.tsx`, `src/shop/home-sections.css` (PR14); coordinated after PR8/10 | 2026-12-02 |
+
+| 11,31 (sealed-sports phone rows) | Codex | `codex/sealed-mobile` | `src/office/SealedDeals.tsx`, `src/office/sealed-deals.css` (PR12) | 2026-12-03 |
+| 10 | Codex | `codex/shop-copy` | `src/Shelf.tsx` (Lounge labels and eyebrow only; PR13) | 2026-12-03 |
+| Guided tour | Codex | `codex/guided-tour` | `src/App.tsx`, `src/GuidedTour.tsx`, `src/GuidedTour.test.tsx`, `src/guided-tour.css`; depends on PR10 | 2026-12-03 |
+| 9 (checkout UI) | Codex | `codex/web-tax` | `src/Shelf.tsx` (tax display and stored totals), `src/shop/checkout-tax.test.tsx`; sample policy/store key remain Claude-owned | 2026-12-03 |
+| 11,23 (sticky header) | Codex | `codex/header-height` | `src/App.tsx` (header ref), `src/useHeaderHeight.ts`, `src/styles.css` (header/nav/cart offsets only); coordinate PR8/10/14 | 2026-12-03 |
