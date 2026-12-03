@@ -2,6 +2,10 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (times on the shop's clock)
+- Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
+- `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
+
 ## 2026-12-03 (hot list for singles and slabs)
 - Singles, In the case, opens with a **Hot list**: cards moving up or cooling (recent sold prices against the weeks before, from the comps on file), raw near-mint cards in stock where a PSA 10 clears the raw price and the fee by $75 or more, and what customers asked for, grouped by card, marked In stock when something on hand fills it. Each row opens the item. The list says where its prices came from; in the demo that's Sample prices, with a few made-up price moves so it has something to show.
 - `hotList` in `src/ledger/hotList.ts`. Read only: no new writes.
