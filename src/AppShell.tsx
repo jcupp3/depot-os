@@ -12,6 +12,8 @@ import { useLedger } from './store';
 import { SharedContext, useShared } from './shared';
 import { Connecting, StaffSignIn } from './office/SignIn';
 import { SiteFooter } from './shop/Polish';
+import { useGuidedTour } from './GuidedTour';
+import { useStickyHeight } from './useStickyHeight';
 
 import { parseRoute, routeHash, type Route } from './navigation';
 
@@ -23,6 +25,7 @@ interface Screens {
 }
 
 export function AppShell({ Office, SellCards }: Screens) {
+  const header = useStickyHeight('--topbar-height');
   const { state, run, reset, toast, setToast } = useLedger();
   const shared = useShared(setToast);
   const live = shared.mode === 'shared';
@@ -56,9 +59,11 @@ export function AppShell({ Office, SellCards }: Screens) {
     window.scrollTo?.(0, 0);
   };
   const go = (t: ShopTab) => navigate({ mode: 'shelf', tab: t });
+  const tourAvailable = shared.mode === 'demo' || (live && !!shared.me && !!shared.state);
+  const tour = useGuidedTour(route, navigate, tourAvailable);
   return (
     <>
-      <header className="topbar">
+      <header ref={header} className="topbar">
         <div className="wrap">
           <span className="brand">
             <b>
@@ -83,6 +88,7 @@ export function AppShell({ Office, SellCards }: Screens) {
               Back office
             </button>
           </div>
+          {tour.launcher}
         </div>
       </header>
       {!(live && mode === 'office') && (
@@ -90,6 +96,7 @@ export function AppShell({ Office, SellCards }: Screens) {
         <div className="wrap">Demo shop with sample stock. Checkout runs on North in test mode, so nothing is charged.</div>
       </div>
       )}
+      {tour.panel}
       {mode === 'shelf' && (
         <nav className="shop-nav" aria-label="The Shelf">
           <div className="wrap">

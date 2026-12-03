@@ -2,6 +2,7 @@
 import { WhatnotImportBox } from './office/WhatnotImport';
 import { useSharedLedger } from './shared';
 import { Fragment, useMemo, useState } from 'react';
+import { useStickyHeight } from './useStickyHeight';
 import { can, guarded } from './ledger';
 import { Assistant } from './office/Assistant';
 import { DropDesk } from './office/DropDesk';
@@ -112,6 +113,7 @@ type BackOfficeProps = ViewProps & {
 };
 
 export function BackOffice({ s, run, reset, nav: route, onNavigate }: BackOfficeProps) {
+  const side = useStickyHeight('--office-nav-height');
   const [localNav, setLocalNav] = useState<Nav>({ section: 'today' });
   const requested = route ?? localNav;
   const items = requested.section === 'shows' ? s.shows : requested.section === 'people' ? s.customers : s.products;
@@ -136,7 +138,7 @@ export function BackOffice({ s, run, reset, nav: route, onNavigate }: BackOffice
   };
   return (
     <div className="wrap office">
-      <nav className="side" aria-label="Back office">
+      <nav ref={side} className="side" aria-label="Back office">
         <OnTill s={s} onOpen={() => go('close', 'till')} />
         {SECTIONS.map(([k, label, hint]) => (
           <button key={k} aria-current={nav.section === k ? 'page' : undefined} onClick={() => go(k)}>

@@ -1,8 +1,6 @@
-import { lazy, StrictMode, Suspense, type ComponentProps } from 'react';
+import { createElement, lazy, StrictMode, Suspense, type FunctionComponent } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppShell } from './AppShell';
-import type { BackOffice } from './BackOffice';
-import type { SellCards } from './shop/SellCards';
 import './styles.css';
 
 function LoadError({ screen }: { screen: string }) {
@@ -14,33 +12,29 @@ function LoadError({ screen }: { screen: string }) {
   );
 }
 
-const LazyOffice = lazy(() =>
-  import('./BackOffice')
-    .then(({ BackOffice }) => ({ default: BackOffice }))
-    .catch(() => ({ default: () => <LoadError screen="The back office" /> })),
-);
-
-const LazySellCards = lazy(() =>
-  import('./shop/SellCards')
-    .then(({ SellCards }) => ({ default: SellCards }))
-    .catch(() => ({ default: () => <LoadError screen="Sell to us" /> })),
-);
-
-function TradeIn(props: ComponentProps<typeof SellCards>) {
-  return (
-    <Suspense fallback={<main className="wrap"><p role="status">Loading Sell to us…</p></main>}>
-      <LazySellCards {...props} />
-    </Suspense>
-  );
+function deferredScreen<Props extends object>(
+  name: string,
+  loading: string,
+  load: () => Promise<FunctionComponent<Props>>,
+) {
+  const View = lazy<FunctionComponent<Props>>(async () => {
+    try {
+      return { default: await load() };
+    } catch {
+      return { default: () => <LoadError screen={name} /> };
+    }
+  });
+  return function DeferredScreen(props: Props) {
+    return (
+      <Suspense fallback={<main className="wrap"><p role="status">{loading}</p></main>}>
+        {createElement(View, props)}
+      </Suspense>
+    );
+  };
 }
 
-function Office(props: ComponentProps<typeof BackOffice>) {
-  return (
-    <Suspense fallback={<main className="wrap"><p role="status">Loading back office…</p></main>}>
-      <LazyOffice {...props} />
-    </Suspense>
-  );
-}
+const Office = deferredScreen('The back office', 'Loading back office…', async () => (await import('./BackOffice')).BackOffice);
+const TradeIn = deferredScreen('Sell to us', 'Loading Sell to us…', async () => (await import('./shop/SellCards')).SellCards);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

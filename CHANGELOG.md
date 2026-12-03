@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-03 (integrated demo verification; not deployed)
+- Combine routed lazy screens, the dismissible tour, measured sticky header and featured-card accessibility in AppShell. Share typed loading/error UI and shorten tour descriptions without changing the stops or actions. Phone assistant requests now use the full row above the two actions.
+- Corrected integration passed 494 tests with 17 skipped, both typechecks/builds and lint (existing warnings). Built Edge checks at 390px and 1280px passed delayed loading, shared PIN/session states, all tour targets, keyboard navigation, readable approvals, and both screen-download failure/reload paths. Initial scripts fell from 1,049,553 to 734,632 bytes (30.005% raw; 23.969% gzip).
+- Lighthouse 13.7.0 measured performance 54 mobile/77 desktop, accessibility 100 and best practices 100 at both widths. Performance is below the required 90; mobile layout shift was 0.297, with web-font changes identified in the report. SEO remains 63 with intentional staging noindex. These results do not approve production launch. No ledger/server/payment changes.
+
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
 ## 2026-12-03 (storefront loading)
