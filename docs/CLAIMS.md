@@ -5,7 +5,6 @@ Who is working on what right now. Add a row before you start, remove it when the
 | Item | Agent | Branch | Files | Started |
 | --- | --- | --- | --- | --- |
 | 40 (Playwright e2e) | Claude | `claude/e2e` | `e2e/` (new), `playwright.config.ts` | 2026-12-02 |
-| 43 (CSV import of items and customers) | Claude | `claude/csv-import` | `src/ledger/importCsv.ts` (new), `src/ledger/index.ts`, `CHANGELOG.md`, `BACKLOG.md` | 2026-12-02 |
 | 2, 4 | Codex | `codex/demo-welcome` | `src/App.tsx`, `src/DemoBanner.tsx`, `src/DemoBanner.test.tsx`, `src/styles.css`, `index.html`, `seo-head.html`, sharing assets in `public/` (PR 8) | 2026-12-02 |
 | 11 (featured cards) | Codex | `codex/home-mobile` | `src/shop/Polish.tsx`, `src/shop/featured-cards.css` (PR 9) | 2026-12-02 |
 | 3 | Codex | `codex/navigation` | `src/App.tsx`, `src/BackOffice.tsx`, `src/office/Singles.tsx`, `src/office/Customers.tsx`, `src/navigation.ts`, `src/navigation.test.ts` (PR 10) | 2026-12-02 |

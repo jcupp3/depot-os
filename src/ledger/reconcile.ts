@@ -240,3 +240,22 @@ export function readNorthSettlement(text: string): SettlementBatch[] {
   if (r.problems.length) throw new LedgerError('invalid', `The North report has ${r.problems.length} bad row${r.problems.length === 1 ? '' : 's'}: ${r.problems.map((p) => `row ${p.row}: ${p.reason}`).join('; ')}`);
   return r.batches;
 }
+
+/**
+ * A made-up North report built from the ledger's own card days, so the demo can show a balanced match before North
+ * sends a real one. Fees are a sample 2.9% + 30¢. Never use it as the shop's records.
+ */
+export function sampleNorthReport(s: LedgerState, dates: string[]): string {
+  const csvMoney = (c: number) => `"${c < 0 ? `(${fmt(-c)})` : fmt(c)}"`;
+  const rows = ['Batch ID,Business Date,Deposit Date,Transaction ID,Transaction Type,Amount,Fee,Transaction Time,Invoice'];
+  let n = 0;
+  for (const date of dates) {
+    for (const t of ledgerCardTxns(s, date)) {
+      n += 1;
+      const fee = t.kind === 'sale' ? Math.round(t.amountCents * 0.029) + 30 : 0;
+      const id = t.transactionId ?? `SAMPLE-${String(n).padStart(4, '0')}`;
+      rows.push([`SAMPLE-${date.replace(/-/g, '')}`, date, '', id, t.kind === 'sale' ? 'Sale' : 'Refund', csvMoney(t.amountCents), csvMoney(fee), t.at, `"${t.ref}"`].join(','));
+    }
+  }
+  return rows.join('\n') + '\n';
+}

@@ -2,6 +2,13 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (North settlement and Whatnot import on screen)
+- Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
+- A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
+- `sampleNorthReport` in `src/ledger/reconcile.ts`.
+- `docs/GAPS.md`: each app the shop pays for, job by job, marked done, partly done or not done by Depot; what Depot replaces today and the monthly saving; the ten things that still separate Depot from software the shop can run on; how Lightspeed, Shopify, Clover, CollX and TCGplayer compare; and paid data sources with prices.
+- For the accountant: a **Balance sheet** file (what the shop owns, owes and is worth on the last day of the month, with a check line that assets equal liabilities plus equity).
+
 ## 2026-12-03 (browser tests)
 - Playwright 1.63.0 (`npm run e2e`): checkout at the counter on North test, trade-in from Sell to us, Lounge join with the first month paid, and the close-of-day count to even, plus the same close at 8 pm Eastern with the clock fixed, so the shop's day is checked where the UTC date has already turned over. Each runs at 1280px and on a Pixel 7, against the built server, and checks the saved ledger, not just the screen.
 - CI gains an `e2e` job (report uploaded on failure). Vitest now skips `e2e/`.

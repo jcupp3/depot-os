@@ -1003,6 +1003,19 @@ export function pnlCsv(p: Pnl): string {
   return lines.join('\n') + '\n';
 }
 
+/** The balance sheet as the accountant's file: what the shop owns, owes and is worth on one date. */
+export function balanceSheetCsv(b: BalanceSheet): string {
+  const lines = [`Section,Account,Amount as of ${b.asOf}`];
+  for (const r of b.assets) lines.push(`Assets,${csvCell(`${r.code} ${r.name}`)},${money2(r.cents)}`);
+  lines.push(`Assets,Total assets,${money2(b.assetCents)}`);
+  for (const r of b.liabilities) lines.push(`Liabilities,${csvCell(`${r.code} ${r.name}`)},${money2(r.cents)}`);
+  lines.push(`Liabilities,Total liabilities,${money2(b.liabilityCents)}`);
+  for (const r of b.equity) lines.push(`Equity,${csvCell(`${r.code} ${r.name}`)},${money2(r.cents)}`);
+  lines.push(`Equity,Total equity,${money2(b.equityCents)}`);
+  lines.push(`Check,Liabilities and equity,${money2(b.liabilityCents + b.equityCents)}`);
+  return lines.join('\n') + '\n';
+}
+
 export function trialBalanceCsv(t: ReturnType<typeof trialBalance>): string {
   const lines = ['Account,Debit,Credit'];
   for (const r of t.rows) lines.push(`${csvCell(`${r.code} ${r.name}`)},${r.debit ? money2(r.debit) : ''},${r.credit ? money2(r.credit) : ''}`);
