@@ -111,7 +111,7 @@ export function useGuidedTour(route: Route, navigate: (next: Route) => void, ava
       <button type="button" className="tour-replay" ref={launcher} onClick={() => visit(0)}>Shop tour</button>
     ),
     panel: available && position === 'invitation' ? (
-      <section ref={panel} className="tour-invitation" aria-labelledby="tour-invitation-title">
+      <section ref={panel} className={`tour-invitation${route.mode === 'office' ? ' tour-invitation-office' : ''}`} aria-labelledby="tour-invitation-title">
         <div className="wrap">
           <h2 id="tour-invitation-title">Tour the back office?</h2>
           <div className="tour-actions">

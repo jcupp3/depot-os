@@ -2,6 +2,12 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (first-visit layout, PR15 follow-up)
+
+- The storefront tour invitation sits above the bottom edge and keeps its heading beside Start and Skip. The back office keeps the invitation in the page so staff can reach approval controls.
+- Shop fonts can use a local fallback throughout a visit when the brand fonts arrive late. At 390px and 1280px the PR15 base moved the shop navigation and hero down 57px when the invitation appeared. This build moved them 0px. All three price rectangles clear the invitation. A strict price hit check still found the center card covering the left card’s price on both builds. PR9 addresses the card layout.
+- Both typechecks, client and server builds and lint passed. The New York suite passed 494 tests with 17 skipped. Built-browser checks covered all four tour stops, dismissal and replay focus, shared sign-in and sign-out, and access to approval actions with the office invitation visible.
+
 ## 2026-12-03 (guided back-office tour)
 
 - First-time visitors can tour Today, Whatnot shows, Ask Depot and assistant approvals. Staff can close the tour at any step and replay it from the header. In a shared shop the invitation appears after sign-in and ledger loading. Signing out closes the guide.
