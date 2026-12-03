@@ -34,10 +34,11 @@ function deferredScreen<Props extends object>(
 }
 
 const Office = deferredScreen('The back office', 'Loading back office…', async () => (await import('./BackOffice')).BackOffice);
+const Drops = deferredScreen('The Drop Desk', 'Loading drops and restocks…', async () => (await import('./shop/Drops')).Drops);
 const TradeIn = deferredScreen('Sell to us', 'Loading Sell to us…', async () => (await import('./shop/SellCards')).SellCards);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <AppShell Office={Office} SellCards={TradeIn} />
+    <AppShell Office={Office} SellCards={TradeIn} Drops={Drops} />
   </StrictMode>,
 );

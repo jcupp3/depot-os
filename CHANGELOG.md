@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 (Counter recovery and on-demand Drop Desk integration)
+
+- The integrated app shell shows payment details above the terminal actions. On phone and desktop, staff could retry a refusal with the first-visit tour invitation open. A later paid refresh restored the receipt and cleared the cart.
+- The first combined build missed the 30% Home JavaScript reduction by 367 bytes. Loading Drop Desk on navigation brought the initial raw JavaScript from 1,049,553 to 718,900 bytes (31.50% smaller), or 296,349 to 221,473 bytes gzipped (25.27% smaller). Home hover and focus did not fetch Drop Desk. Direct links, failed load recovery, browser history and a test-paid pickup worked at 390px and 1280px. The single-file demo also completed the pickup with no external script.
+- Twelve focused tests, 506 full tests (17 skipped), type checks, build and lint passed. A fresh Lighthouse 13.7.0 run scored 66 performance on mobile and 70 on desktop. Accessibility and Best Practices scored 100, and SEO scored 63 at both sizes. The performance target of 90 remains open.
+
 ## 2026-12-03 (startup stability follow-up; not deployed)
 - Stop the first-visit tour invitation from pushing storefront content down. Keep its heading beside the 44px controls so phone prices remain clear; place the invitation in normal flow in the back office so it cannot cover approval actions. Use optional web-font display to avoid late font swaps.
 - Built-browser proof passed all six phases at 390px and 1280px: invitation geometry/focus, full tour, shared session gates, featured cards, approval rows, and failed lazy-screen reloads. Preserved two failed intermediate runs: the first card covered prices, and the compact card then covered office actions; both were corrected without relaxing assertions.

@@ -5,13 +5,14 @@ import { SinglesCase } from './shop/SinglesCase';
 import { Lounge } from './shop/Lounge';
 import { Home } from './shop/Home';
 import { Events } from './shop/Events';
-import { Drops } from './shop/Drops';
+import type { Drops as DropsScreen } from './shop/Drops';
 import type { SellCards as TradeInScreen } from './shop/SellCards';
 import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
 import { SharedContext, useShared } from './shared';
 import { Connecting, StaffSignIn } from './office/SignIn';
 import { SiteFooter } from './shop/Polish';
+import { CounterNoticeProvider } from './office/CounterNotice';
 import { useGuidedTour } from './GuidedTour';
 import { useStickyHeight } from './useStickyHeight';
 
@@ -20,11 +21,12 @@ import { parseRoute, routeHash, type Route } from './navigation';
 const currentRoute = () => parseRoute(typeof window === 'undefined' ? '' : window.location?.hash ?? '');
 
 interface Screens {
+  Drops: ComponentType<ComponentProps<typeof DropsScreen>>;
   Office: ComponentType<ComponentProps<typeof BackOffice>>;
   SellCards: ComponentType<ComponentProps<typeof TradeInScreen>>;
 }
 
-export function AppShell({ Office, SellCards }: Screens) {
+export function AppShell({ Office, SellCards, Drops }: Screens) {
   const header = useStickyHeight('--topbar-height');
   const { state, run, reset, toast, setToast } = useLedger();
   const shared = useShared(setToast);
@@ -62,7 +64,7 @@ export function AppShell({ Office, SellCards }: Screens) {
   const tourAvailable = shared.mode === 'demo' || (live && !!shared.me && !!shared.state);
   const tour = useGuidedTour(route, navigate, tourAvailable);
   return (
-    <>
+    <CounterNoticeProvider toast={toast}>
       <header ref={header} className="topbar">
         <div className="wrap">
           <span className="brand">
@@ -156,11 +158,6 @@ export function AppShell({ Office, SellCards }: Screens) {
           />
         </SharedContext.Provider>
       )}
-      {toast && (
-        <div className={`toast ${toast.kind}`} role="status">
-          {toast.text}
-        </div>
-      )}
-    </>
+    </CounterNoticeProvider>
   );
 }
