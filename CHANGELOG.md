@@ -2,11 +2,55 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
-## 2026-12-02 (Whatnot import and North reconcile, PR claude/whatnot-north)
+## 2026-12-03 (Whatnot import and North reconcile)
 - BACKLOG 30: `src/ledger/whatnot.ts` reads a Whatnot order export into a preview (orders, totals, estimated payout, skipped cancelled rows, problems by row number, warnings when more sold than was held), then imports it all or nothing: one paid Whatnot order per Whatnot order, from the show's held stock. A repeat import does nothing. A SKU that doesn't match is a problem, never a guess by name. Made-up sample file in `src/ledger/fixtures/`.
 - BACKLOG 54 (sample data only, waiting on a real North report): `src/ledger/reconcile.ts` matches every North card payment and refund in a shop day to North's settlement by transaction id, gift cards by amount. It reports balanced or names each transaction found on one side only or with a different amount. Also reads North's report (all rows or nothing) and fills each sale's card fee from it.
 - `src/ledger/csv.ts`: a CSV reader that handles quoted line breaks, and money to exact cents without floats, for every import.
 - Fix: the day close and same-day void now use the shop's day (America/New_York) instead of the UTC date. Before, a card sale after 7 pm (8 pm in summer) counted on the next day's close. New `src/ledger/shopTime.ts`.
+
+## 2026-12-03 (shared ledger)
+- With a database on the server, the back office runs on one shared ledger (ADR-0010). Staff sign in with their PIN (checked on the server); every change a screen makes is recorded and saved on the server as `ledger.apply`, with the server's own permission checks; other devices pick up changes within four seconds. A change another device beat to the server is refused and the screen reloads.
+- The counter's card button becomes "Charge on North" on the shared ledger: the server charges through the payments adapter, then records the payment. Card money can't be recorded by hand there.
+- Top bar shows who is signed in, a saving note and Sign out. The Till panel signs out on the server.
+- New `GET /api/head` (the ledger version, staff only). New command `ledger.apply`. `scripts/ledger-writes.mjs` generates `src/ledger/recorded.ts`.
+- Server review fixes from PR 2: a retried payment looks up its stored answer before any charge, a paid order takes no more money, a voided charge is never reused, keys replayed with another input or by another person are refused, the Lounge retry answers with the finished join, clerks can't sell held boxes or ring up with no tax, changed PINs survive restarts, the CLI refuses a PIN already in use, the client refuses a state missing what the screens read, and the shows read table counts units still set aside.
+- `src/Shelf.tsx` imports the ledger through its index; its lint exception is gone.
+- Railway: unchanged until Postgres is added (to-jeff).
+
+## 2026-12-03 (server)
+- New `server/` (ADR-0008): Hono app with `/healthz`, `/readyz`, `/api/health`, `/api/openapi.json` (generated from the contract), `/api/session` (staff PIN sign-in), `/api/state` and `POST /api/commands/:name`. Serves the built site with the same headers and `noindex` rule as the old `server.mjs`, which is removed.
+- Postgres (ADR-0006): numbered migrations with checksums and an advisory lock; `0001_init.sql` has the ledger snapshot with its genesis, the command journal, the full log, staff PINs (scrypt) and sessions, and read tables for items, lots, sales, sale lines, payments, trade-ins, customers, members, events, shows, payouts and day closes. Every command is one transaction; idempotency keys make retries safe; replaying the journal from genesis equals the snapshot (tested).
+- Payments adapter (ADR-0007): `FakePayments` (default) and a `NorthPayments` stub that refuses to run outside the sandbox. Card results come from the adapter, never the browser. A charge that can't be recorded is voided.
+- Staff sign-in on the server: scrypt PINs, HttpOnly SameSite=Strict session cookie, a cap on wrong PINs. Shoppers may only send `trade.request` and `lounge.join`; managers or the owner close the day.
+- `src/api/client.ts`: the one typed API client, checking every response against the contract. `src/store.ts` gains `dispatch(command)`.
+- `src/ledger`: `staff.add` command (server only), `order.pay` takes `expectRestCents` so a charge always matches what is recorded, `finishJoin` records the real transaction id.
+- Lint: the server can't import UI; screens can't call `fetch` or import server code; the API client can't import UI.
+- CI: a `db` job runs the Postgres tests on `postgres:16`; the `check` job also starts the built server and checks `/healthz`, `/robots.txt` and the SPA fallback. `railway.json` runs migrations before each deploy and starts `dist-server/main.js`.
+- `public/robots.txt` now disallows all, matching the server's `noindex` (BACKLOG 5). `docker-compose.yml` for a local Postgres.
+- Railway: no new variables needed for the demo. To turn on the API, add Postgres and set `DATABASE_URL` and `SEED=sample` (asked in `to-jeff.md`).
+
+## 2026-12-03 (books)
+- Books (back office, Staff, Books). A double-entry journal built from what already happened in Depot: sales, returns, deliveries and supplier bills, buys for cash or credit, collections, grading, counts, gift cards, layaway, consignment, store credit and the drawer close. Cost of goods comes from each item's recorded cost. Chart of accounts in QuickBooks style.
+- Bank lines: load the checking account's CSV (signed Amount, or money in and out columns, PNC-style Withdrawals and Deposits). North deposits that equal a day's card sales less fees to the cent, and supplier payments that equal a bill, sort themselves. Everything else is two taps, and a sorted payee is remembered. Unsorted lines sit in "Bank lines not sorted yet" so checking always equals the bank.
+- Twelve checks tie the books to the shop's own records: debits equal credits, inventory equals stock at cost, grading, case splits, sales tax, store credit, gift cards, layaway, consignors, North on the way, checking and unsorted lines. The sample shop passes all of them.
+- Profit and loss by month, bills paid from the drawer or by the owner, month close (locks that month's bills; flags any month whose profit changes after it closed), and downloads for the accountant: journal in QuickBooks Online's import layout (daily or every entry), P&L, trial balance and chart of accounts.
+- Sample bank file, every line marked SAMPLE, with a sample opening balance. Loading the real file replaces the sample lines.
+- Ledger: `books.ts`. New optional `books` and `creditLog` on the ledger: every store credit change is now logged with its kind so credit can tie out. No `STORE_KEY` bump. New permission `keep_books` (owner by default).
+- Fix: the sample shop's "today so far" sales landed in the future in the first minutes after midnight, which failed the sealed-deal tests on main.
+- Not yet: Lounge renewals move the date but don't ring up the dues (BACKLOG 61). Real numbers need the shop's bank CSV, opening balance and the accountant's chart (to-jeff).
+
+## 2026-12-03 (architecture)
+- ADR-0004 target architecture and folder layout (layers: ledger, contract, API client, UI, server; one import direction). ADR-0005 shared zod contract. ADR-0006 Postgres with command journal, snapshot and read tables. ADR-0007 payments adapter, North test mode only. ADR-0008 server runtime (Node 22, Hono, pg, Vite SSR build). ADR-0009 quality gates and the proofs we accept. ADR-0001's "Next" section is superseded by 0004.
+- `docs/domain.md` finalised: every core entity with its interface, schema and read table; lifecycles; commands per workflow; reconciliation checks.
+- New `src/contract/` (zod 4.6.7): entity schemas locked to `src/ledger/types.ts` by compile-time tests, client command inputs (strict; no card results or clock from a browser), payments adapter types, API types. The whole sample shop parses against the schemas in a test.
+- New `src/ledger/commands.ts`: `runCommand(state, { name, input }, { at, by })`, the one entry point for writes, used by both the browser and the server. New `src/ledger/payouts.ts`: every payout (consignor, buy lot, card buy, event prize) as one derived list.
+- Lint: the ledger may not import zod or the contract; the contract may not import UI, API client or server code.
+
+## 2026-12-03
+- Customer CRM, built from the patterns in Signature Vitality OS (code only, none of its data). Back office, Customers now opens on Today: who to reach out to and why, stage counts and automations ready to look over. Everyone gains stage and tag filters, search by phone, email, handle or tag, possible duplicates with merge, and the stage rules. Messages gains Saved lists (with a CSV of consented people only), Email look and Results. New Automations tab: welcome, win-back, store credit, birthday and renewal sequences that only draft; staff approve each batch. Customer card gains profile (how they found us, birthday, handles, referrer), tags, pinned notes and a full timeline.
+- Ledger: `stages.ts` and `crm.ts`, sample data in `crmSample.ts`. New optional fields on `Customer` and an optional `crm` block on the ledger, so saved data still loads; no `STORE_KEY` bump. Consent changes are now logged with how and when. Lists skip bounced emails. Merging customers keeps the stricter consent.
+- Nothing sends. Real email or texts need a provider and Jeff's yes.
+- Sealed sports deal finder (Singles, Deal finder, Sealed sports). Hobby box and case listings priced per box with shipping, against the lower of the shelf price and the last 30 days of sales, with profit per box, the most to pay, and the shop's own distributor cost (received batches first, then open orders; nothing guessed). Flags resealed risk (wording, price far under sales, new or low-feedback sellers, no wrap photo) and overstock from the shop's own sell speed. Restock tab ranks sports boxes by sell speed and suggests preorders for upcoming releases from the closest line sold. Walk-in tab works out cash and credit offers (sample rates, capped at distributor cost, lower when overstocked). Assistant action `find_sealed_deals` (read only). Listings, sold prices and release news are sample data until an eBay feed is connected.
 
 ## 2026-12-02 (later)
 - Two-agent setup: COLLAB.md (Codex owns screens, Claude Code owns ledger, server, data and tests), mailbox in `docs/mailbox/`, claims in `docs/CLAIMS.md`, start prompts in `docs/prompts/`.

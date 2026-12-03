@@ -20,6 +20,7 @@ import {
 } from './ledger';
 import { CompSale, LedgerState, Order } from './types';
 import { addCustomer, checkIn } from './customers';
+import { addCrmSample } from './crmSample';
 import { enroll, setRenewal } from './membership';
 import { createLot, receiveLot, updateLot } from './bulk';
 import { addStaff, closeDay, daySheet } from './staff';
@@ -175,7 +176,8 @@ export function sampleLedger(): LedgerState {
   }
 
   // Today so far at the counter, so the back office opens on a working day. Times count back from now.
-  const hoursAgo = (h: number) => new Date(Math.max(Date.now() - h * 3_600_000, new Date().setHours(0, 5, 0, 0))).toISOString();
+  // Never later than now: in the first minutes after midnight the clamp would put sales in the future.
+  const hoursAgo = (h: number) => new Date(Math.min(Date.now() - 1000, Math.max(Date.now() - h * 3_600_000, new Date().setHours(0, 5, 0, 0)))).toISOString();
   const today: [sku: string, qty: number, h: number, member?: number][] = [
     ['PKM-ME-TIN', 3, 3.2],
     ['PKM-151-BUN', 1, 2.6, 0],
@@ -444,6 +446,8 @@ export function sampleLedger(): LedgerState {
       by: 'Duet',
       at: day(0, 14),
     }).state;
+
+  s = addCrmSample(s);
 
   s.log.unshift({ at: new Date().toISOString(), text: 'Loaded sample data. Nothing here is a real order or payment.' });
   return s;

@@ -215,7 +215,7 @@ export function redeemReward(state: LedgerState, customerId: string, at: string)
   if (!m.rewardPoints || !m.rewardCents) throw new LedgerError('bad_state', 'The shop hasn’t set a points reward yet');
   const pts = pointsOf(state, customerId);
   if (pts.left < m.rewardPoints) throw new LedgerError('bad_state', `Needs ${m.rewardPoints} points; has ${pts.left}`);
-  let s = adjustCredit(state, customerId, m.rewardCents, at, `points reward (${m.rewardPoints} points)`);
+  let s = adjustCredit(state, customerId, m.rewardCents, at, `points reward (${m.rewardPoints} points)`, 'reward');
   s = clone(s);
   const c = s.customers[customerId];
   c.pointsRedeemed = (c.pointsRedeemed ?? 0) + m.rewardPoints;

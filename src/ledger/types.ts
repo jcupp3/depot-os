@@ -1,3 +1,4 @@
+import type { BooksState } from './books';
 // Core types for the Depot OS ledger.
 // All money is integer cents. All quantities are whole units.
 // Depot OS is the system of record for orders and stock; the payment
@@ -87,7 +88,46 @@ export interface Customer {
   email?: string;
   /** Yes or no to marketing on each channel, with when and how they said it. */
   consent?: Partial<Record<MsgChannel, Consent>>;
+  /** When the account was opened. Older records fall back to their first activity. */
+  createdAt?: string;
+  /** Every yes and no they've given, oldest first. Never edited, only added to. */
+  consentLog?: ConsentChange[];
+  /** Staff notes. Pinned ones show first on their card. */
+  notes?: CustomerNote[];
+  /** Shop's own labels, like "Breaks" or "Vintage". */
+  tags?: string[];
+  /** How they found the shop. */
+  source?: CustomerSource;
+  /** Customer id of whoever sent them. */
+  referredBy?: string;
+  /** Month and day only, as MM-DD. No year is kept. */
+  birthday?: string;
+  /** Handles, so staff can match Whatnot buyers and Instagram DMs to the account. */
+  whatnot?: string;
+  instagram?: string;
+  /** Set when an email to them bounced or was marked as spam. Email stops until staff clear it. */
+  emailBouncedAt?: string;
 }
+
+export interface ConsentChange {
+  at: string;
+  channel: MsgChannel;
+  on: boolean;
+  how: string;
+}
+
+export interface CustomerNote {
+  id: string;
+  at: string;
+  by?: string;
+  text: string;
+  pinned?: boolean;
+}
+
+export type CustomerSource = 'walk_in' | 'instagram' | 'whatnot' | 'event' | 'website' | 'referral' | 'other';
+
+/** Where a customer stands, worked out from what they do. Staff never set it by hand. */
+export type Stage = 'prospect' | 'new' | 'regular' | 'vip' | 'slipping' | 'lapsed';
 
 export type MsgChannel = 'text' | 'email';
 
@@ -109,6 +149,18 @@ export interface Segment {
   hasCredit?: boolean;
   /** Leave out people who already have a seat at this event. */
   notAtEventId?: string;
+  /** Customer stages to include. */
+  stages?: Stage[];
+  /** Has at least one of these tags. */
+  tags?: string[];
+  sources?: CustomerSource[];
+  /** Birthday falls in the next this-many days. */
+  birthdayWithinDays?: number;
+  /** Waiting on a slab from the slab buyer list. */
+  hasSlabWant?: boolean;
+  /** Has sold cards to the shop. */
+  soldToUs?: boolean;
+  minOrders?: number;
 }
 
 export interface Recipient {
@@ -122,7 +174,7 @@ export interface Campaign {
   id: string;
   number: string;
   name: string;
-  kind: 'event' | 'show' | 'arrivals' | 'want' | 'custom';
+  kind: 'event' | 'show' | 'arrivals' | 'want' | 'custom' | 'flow';
   channel: MsgChannel;
   segment: Segment;
   subject?: string;
@@ -145,6 +197,11 @@ export interface Campaign {
   wantIds?: string[];
   /** Want alerts carry their own message per person. */
   perPerson?: Recipient[];
+  /** Items shown in an email, by product id. */
+  featured?: string[];
+  /** The automation and step this came from. */
+  flowId?: string;
+  flowStep?: number;
 }
 
 export interface MarketingPolicy {
@@ -189,6 +246,70 @@ export interface SlabBuyerState {
   firstLooks: Record<string, FirstLook>;
   /** How long buyers on the list get before the slab goes on the website. */
   hours: number;
+}
+
+/** A saved list of customers, by rule. Who's on it changes as customers change. */
+export interface SavedAudience {
+  id: string;
+  name: string;
+  segment: Segment;
+  createdAt: string;
+}
+
+export type FlowTrigger = 'welcome' | 'win_back' | 'credit' | 'birthday' | 'renewal';
+
+export interface FlowStep {
+  /** Days after they join the automation. */
+  day: number;
+  channel: MsgChannel;
+  subject?: string;
+  /** With {first}, {shop}, {credit}, {perk} and {renews} filled in per person. */
+  body: string;
+}
+
+/** An automation: a few messages over time, each one still approved by staff before it counts. */
+export interface Flow {
+  id: string;
+  trigger: FlowTrigger;
+  name: string;
+  on: boolean;
+  /** Only people who qualify after this time join, so turning one on doesn't message the whole list. */
+  since?: string;
+  steps: FlowStep[];
+  /** Birthday perk or other value used in the copy. */
+  perk?: string;
+}
+
+export interface FlowEnrollment {
+  id: string;
+  flowId: string;
+  customerId: string;
+  startedAt: string;
+  /** The next step due. Equal to the step count once finished. */
+  step: number;
+  /** One run per key, like the birthday year, so nobody joins twice for the same reason. */
+  key: string;
+  doneAt?: string;
+  exitedAt?: string;
+  exitWhy?: string;
+}
+
+export interface CrmSettings {
+  /** Spend in the last 12 months that makes someone VIP. */
+  vipCents: number;
+  /** Days without a visit or order before someone counts as slipping. */
+  slippingDays: number;
+  /** Days before someone counts as lapsed. */
+  lapsedDays: number;
+  /** How long a new customer stays new. */
+  newDays: number;
+}
+
+export interface CrmState {
+  settings: CrmSettings;
+  audiences: Record<string, SavedAudience>;
+  flows: Record<string, Flow>;
+  enrollments: Record<string, FlowEnrollment>;
 }
 
 export interface MarketingState {
@@ -418,6 +539,8 @@ export interface LedgerState {
   /** Market prices for singles and slabs, by product id. */
   comps: Record<string, Comps>;
   customers: Record<string, Customer>;
+  /** Customer stages, saved lists and automations. Older saved demos may not have it yet. */
+  crm?: CrmState;
   /** Trade-in requests customers send from the website before they bring cards in. */
   trades: Record<string, TradeRequest>;
   /** Grading submissions to PSA, BGS, CGC or SGC. */
@@ -444,6 +567,21 @@ export interface LedgerState {
   events: Record<string, StoreEvent>;
   /** Restock reports, staff drop notes and Depot's incoming stock. */
   drops: DropDeskState;
+  /** The shop's books: bank lines, how they're sorted, bills and closed months. */
+  books?: BooksState;
+  /** Every change to a customer's store credit, so the books can tie out. Older saved demos start without it. */
+  creditLog?: CreditMove[];
+}
+
+export type CreditKind = 'spend' | 'layaway' | 'consign' | 'buy' | 'prize' | 'reward' | 'manual';
+
+export interface CreditMove {
+  at: string;
+  customerId: string;
+  /** Positive adds credit, negative uses it. */
+  cents: number;
+  reason: string;
+  kind: CreditKind;
 }
 
 export interface EventEntry {
