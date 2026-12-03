@@ -39,3 +39,4 @@ Who is working on what right now. Add a row before you start, remove it when the
 
 | 70 (grading due dates) | Codex | `codex/grading-shop-day` | `src/office/Grading.tsx` (late status/import), `src/office/Singles.tsx` (grading badge/import), `src/office/grading-shop-day.test.tsx`; separate from controlled navigation; public shopDay only | 2026-12-03 |
 | Counter terminal notices | Codex | `codex/counter-notice` | `src/App.tsx` (notice provider/render only), `src/BackOffice.tsx` (Counter outlet only), `src/office/CounterNotice.tsx`, `src/office/counter-terminal.css`, `src/office/counter-notice.test.tsx`; stacked on PR36, coordinate AppShell/header | 2026-12-03 |
+| Stock list ledger boundary | Codex | `codex/stock-ledger-view` | `src/BackOffice.tsx` (OnHand and ledger import only), screen-owned stock-view test; replace duplicate cost averaging with public stockTable, preserve existing filters and UI | 2026-12-03 |

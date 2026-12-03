@@ -2,6 +2,12 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (On hand stock report)
+
+- On hand reads quantities and weighted average cost from the ledger’s stock report. Searching or changing categories reuses the report for the current ledger.
+- The screen test and built-browser checks at 390px and 1280px verified five available, two held and three reserved at an average cost of $32.40. Receiving two units at $42 brought available stock to seven and average cost to $34.00. Search, name order, category filters and the item drawer all passed. Viewing left the ledger unchanged.
+- Both typechecks, the client and server builds and lint passed. The New York test suite passed 450 tests with 17 skipped.
+
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
