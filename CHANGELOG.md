@@ -6,6 +6,10 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Singles and slabs on the site opens with **The showcase**: the three priciest cards at $250 and up, shown larger, with the slab's cert number on the card. They aren't repeated in the grid under it. A new **$250 and up** filter shows the whole high end.
 - A slab's details show its grader and cert number. Once the case shows the shop's real slabs, PSA slabs link to PSA's own cert lookup so a buyer can check it before paying. Demo slabs say sample number and have no link, since their numbers are made up.
 
+## 2026-12-03 (hot list for singles and slabs)
+- Singles, In the case, opens with a **Hot list**: cards moving up or cooling (recent sold prices against the weeks before, from the comps on file), raw near-mint cards in stock where a PSA 10 clears the raw price and the fee by $75 or more, and what customers asked for, grouped by card, marked In stock when something on hand fills it. Each row opens the item. The list says where its prices came from; in the demo that's Sample prices, with a few made-up price moves so it has something to show.
+- `hotList` in `src/ledger/hotList.ts`. Read only: no new writes.
+
 ## 2026-12-03 (North settlement and Whatnot import on screen)
 - Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
 - A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
