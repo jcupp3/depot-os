@@ -1,0 +1,32 @@
+.customer-list-badges {
+  display: contents;
+}
+
+@media (max-width: 560px) {
+  .list-row.customer-list-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 6px;
+  }
+
+  .customer-list-row > .avatar {
+    align-self: start;
+    grid-row: 1 / 3;
+  }
+
+  .customer-list-row > .grow {
+    overflow-wrap: anywhere;
+  }
+
+  .customer-list-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .customer-list-badges .pill {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

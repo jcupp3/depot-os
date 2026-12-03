@@ -1,5 +1,6 @@
 // Customers, the membership lounge and store credit.
 import { useState } from 'react';
+import './customer-list.css';
 import { MarketingDesk, ReachPanel } from './Marketing';
 import { guarded } from '../ledger';
 import { orderTotal } from '../ledger';
@@ -198,7 +199,7 @@ export function Customers({ s, run, nav }: Props) {
               {everyone.map((c) => {
                 const f = facts.get(c.id)!;
                 return (
-                  <button className="list-row tap" key={c.id} onClick={() => setOpen(c.id)}>
+                  <button className="list-row tap customer-list-row" key={c.id} onClick={() => setOpen(c.id)}>
                     <span className="avatar" aria-hidden="true">
                       {c.name.slice(0, 1)}
                     </span>
@@ -210,8 +211,10 @@ export function Customers({ s, run, nav }: Props) {
                         {c.creditCents ? ` · ${money(c.creditCents)} credit` : ''}
                       </span>
                     </span>
-                    {c.member && <Pill tone="gold">{planOf(s, c)?.name ?? 'Member'}</Pill>}
-                    <StagePill s={s} c={c} />
+                    <span className="customer-list-badges">
+                      {c.member && <Pill tone="gold">{planOf(s, c)?.name ?? 'Member'}</Pill>}
+                      <StagePill s={s} c={c} />
+                    </span>
                   </button>
                 );
               })}
