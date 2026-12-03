@@ -19,6 +19,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - `hotList` in `src/ledger/hotList.ts`. Read only: no new writes.
 
 ## 2026-12-03 (North settlement and Whatnot import on screen)
+- North and Whatnot file pickers work from the keyboard and show which file is being read. Replacing or cancelling a file removes its old actions immediately; a late read cannot replace the current preview. Switching Whatnot shows clears that show's file so an export cannot be submitted to a different show.
 - Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
 - A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
 - `sampleNorthReport` in `src/ledger/reconcile.ts`.
