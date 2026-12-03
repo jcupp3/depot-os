@@ -3,6 +3,7 @@
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
 ## 2026-12-03 (times on the shop's clock)
+- The Tax screen selects report months using Pittsburgh midnight, including daylight-saving changes, so another device timezone cannot move late-evening sales into a different month. Tax calculation and policy rules are unchanged.
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
 

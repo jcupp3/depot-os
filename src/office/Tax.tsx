@@ -1,23 +1,23 @@
 // Sales tax: the rate, what gets taxed, and what to put on the PA return.
 import { useState } from 'react';
-import { guarded } from '../ledger';
+import { guarded, monthLabel, shopDay, shopTimeToIso } from '../ledger';
 import { pctLabel, saveTax, taxReport } from '../ledger';
 import type { TaxPart } from '../ledger';
 import { Pill, ViewProps, fmtDate, money, now } from '../ui';
-
-const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 
 export function TaxDesk({ s, run }: ViewProps) {
   const t = s.policies.tax;
   const [parts, setParts] = useState<{ name: string; pct: string }[]>(t.parts.map((p) => ({ name: p.name, pct: (p.bps / 100).toString() })));
   const [ago, setAgo] = useState(0);
-  const start = monthStart(new Date());
-  start.setMonth(start.getMonth() - ago);
-  const end = new Date(start);
-  end.setMonth(end.getMonth() + 1);
-  const r = taxReport(s, start.toISOString(), end.toISOString());
+  const today = shopDay(now());
+  // Select calendar months independently of the viewer's device timezone.
+  const start = new Date(Date.UTC(Number(today.slice(0, 4)), Number(today.slice(5, 7)) - 1 - ago, 1));
+  const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
+  const from = shopTimeToIso(start.getUTCFullYear(), start.getUTCMonth() + 1, 1, 0, 0)!;
+  const to = shopTimeToIso(end.getUTCFullYear(), end.getUTCMonth() + 1, 1, 0, 0)!;
+  const r = taxReport(s, from, to);
   const rate = t.parts.reduce((n, p) => n + p.bps, 0);
-  const monthName = start.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const monthName = monthLabel(start.toISOString().slice(0, 7));
 
   const parsed = (): TaxPart[] => parts.map((p) => ({ name: p.name.trim(), bps: Math.round(Number(p.pct.replace('%', '')) * 100) }));
   const save = (patch: Parameters<typeof saveTax>[1], msg: string) => run(guarded('set_policies', (x) => saveTax(x, patch, now())), msg);
