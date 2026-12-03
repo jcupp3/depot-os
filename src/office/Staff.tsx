@@ -8,8 +8,9 @@ import { Head, Seg } from './kit';
 import { TaxDesk } from './Tax';
 import { BooksDesk } from './Books';
 import { HistoryDesk } from './History';
+import { ImportDesk } from './Imports';
 
-type Tab = 'close' | 'books' | 'tax' | 'history' | 'till' | 'staff';
+type Tab = 'close' | 'books' | 'tax' | 'history' | 'import' | 'till' | 'staff';
 const dollars = (t: string) => {
   const v = Number(t.replace(/[$,\s]/g, ''));
   return Number.isFinite(v) && t.trim() ? Math.round(v * 100) : NaN;
@@ -21,11 +22,12 @@ export function StaffDesk({ s, run, sub }: ViewProps & { sub?: string }) {
   return (
     <>
       <Head title="Close and staff" sub={me ? `${me.name} is on the till (${ROLE_LABEL[me.role].toLowerCase()})` : 'Nobody signed in at the counter'} />
-      <Seg value={tab} onChange={setTab} options={[['close', 'Close the day'], ['books', 'Books'], ['tax', 'Sales tax'], ['history', 'History'], ['till', 'Sign in'], ['staff', 'Staff and roles', Object.keys(s.staff.members).length]]} />
+      <Seg value={tab} onChange={setTab} options={[['close', 'Close the day'], ['books', 'Books'], ['tax', 'Sales tax'], ['history', 'History'], ['import', 'Bring records over'], ['till', 'Sign in'], ['staff', 'Staff and roles', Object.keys(s.staff.members).length]]} />
       {tab === 'close' && <CloseDay s={s} run={run} />}
       {tab === 'books' && <BooksDesk s={s} run={run} />}
       {tab === 'tax' && <TaxDesk s={s} run={run} />}
       {tab === 'history' && <HistoryDesk s={s} run={run} />}
+      {tab === 'import' && <ImportDesk s={s} run={run} />}
       {tab === 'till' && <Till s={s} run={run} />}
       {tab === 'staff' && <StaffList s={s} run={run} />}
     </>

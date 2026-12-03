@@ -12,6 +12,7 @@ import * as dropDeskM from './dropDesk';
 import * as dropSampleM from './dropSample';
 import * as eventsM from './events';
 import * as gradingM from './grading';
+import * as importCsvM from './importCsv';
 import * as joinOnlineM from './joinOnline';
 import * as ledgerM from './ledger';
 import * as marketingM from './marketing';
@@ -96,6 +97,9 @@ export const createSubmission = rec('createSubmission', gradingM.createSubmissio
 export const markSubmissionSent = rec('markSubmissionSent', gradingM.markSubmissionSent);
 export const recordGrades = rec('recordGrades', gradingM.recordGrades);
 export const removeCardFromSubmission = rec('removeCardFromSubmission', gradingM.removeCardFromSubmission);
+export const importCustomers = rec('importCustomers', importCsvM.importCustomers);
+export const importGiftCards = rec('importGiftCards', importCsvM.importGiftCards);
+export const importItems = rec('importItems', importCsvM.importItems);
 export const cancelJoin = rec('cancelJoin', joinOnlineM.cancelJoin);
 export const finishJoin = rec('finishJoin', joinOnlineM.finishJoin);
 export const startJoin = rec('startJoin', joinOnlineM.startJoin);
@@ -236,6 +240,9 @@ export const WRITES: Record<string, (s: any, ...args: any[]) => any> = {
   markSubmissionSent: gradingM.markSubmissionSent,
   recordGrades: gradingM.recordGrades,
   removeCardFromSubmission: gradingM.removeCardFromSubmission,
+  importCustomers: importCsvM.importCustomers,
+  importGiftCards: importCsvM.importGiftCards,
+  importItems: importCsvM.importItems,
   cancelJoin: joinOnlineM.cancelJoin,
   finishJoin: joinOnlineM.finishJoin,
   startJoin: joinOnlineM.startJoin,
