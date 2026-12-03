@@ -18,7 +18,7 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 11,23 (sticky header) | Codex | `codex/header-height` | `src/App.tsx` (header ref), `src/useStickyHeight.ts`, `src/BackOffice.tsx` (nav ref only), `src/styles.css` (header/nav/cart offsets only); coordinate PR8/10/14 | 2026-12-03 |
 | 16 (collection upload) | Codex | `codex/collection-upload` | `src/shop/SellCards.tsx`, `src/shop/collection-template.ts`, `src/shop/collection-upload.test.tsx`, `src/shop/collection-upload.css`; template and upload/reset only | 2026-12-03 |
 | Books UI review | Codex | `codex/books-ui` | `src/office/Books.tsx`, `src/office/books.css`, new screen-owned tests; ledger untouched | 2026-12-03 |
-| 29 (large collection review) | Codex | `codex/trades-ui` | `src/office/Trades.tsx`, `src/office/trade-list.test.tsx`; per-card offers and accessible 200-card review | 2026-12-03 |
+| 29 (large collection review) | Codex | `codex/trades-current` | `src/office/Trades.tsx`, `src/office/trade-list.test.tsx`; per-card offers and accessible 200-card review | 2026-12-03 |
 | Import preview safety | Codex | `codex/import-preview` | `src/office/Imports.tsx`, `src/office/Imports.test.tsx`, `src/office/import-picker.css`; latest-file-only preview and keyboard picker (PR28) | 2026-12-03 |
 | 25,64 (receipt readability) | Codex | `codex/receipt-ui` | `src/office/Receipt.tsx`, scoped receipt CSS and screen-owned tests; preserve ledger/print/email payloads | 2026-12-03 |
 | Report file safety | Codex | `codex/report-uploads` | `src/office/NorthReport.tsx`, `src/office/WhatnotImport.tsx`, `src/office/useReportFile.ts`, scoped CSS and screen tests; latest-file-only report actions | 2026-12-03 |

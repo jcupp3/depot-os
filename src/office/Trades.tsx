@@ -1,4 +1,5 @@
 // Trade-in requests sent from the website: who's coming in, with what, and a rough offer from prices on file.
+import { useState } from 'react';
 import { setTradeStatus, openTrades, tradeTotals } from '../ledger';
 import { tradeToLot } from '../ledger';
 import { gradeLabel } from '../ledger';
@@ -6,7 +7,10 @@ import type { LedgerState } from '../ledger';
 import { Pill, ViewProps, fmtTime, money, now } from '../ui';
 import type { BuyPrefill } from './Singles';
 
+const previewRows = 40;
+
 export function TradeRequests({ s, run, onPrice, onLot }: ViewProps & { onPrice: (p: BuyPrefill) => void; onLot: (lotId: string) => void }) {
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const list = openTrades(s);
   const done = Object.values(s.trades)
     .filter((t) => t.status === 'bought' || t.status === 'declined')
@@ -27,8 +31,10 @@ export function TradeRequests({ s, run, onPrice, onLot }: ViewProps & { onPrice:
       {list.map((t) => {
         const tot = tradeTotals(t, s.buyRates);
         const who = t.customerId ? s.customers[t.customerId] : undefined;
+        const showAll = expanded[t.id] === true;
+        const cards = showAll ? t.cards : t.cards.slice(0, previewRows);
         return (
-          <article className="panel stack" key={t.id} style={{ gap: 8 }}>
+          <article className="panel stack" key={t.id} style={{ gap: 8, minWidth: 0, overflowWrap: 'anywhere' }}>
             <div className="spread">
               <b>
                 <span className="num">{t.number}</span> · {who?.name ?? t.name}
@@ -41,8 +47,22 @@ export function TradeRequests({ s, run, onPrice, onLot }: ViewProps & { onPrice:
               {t.contact ? ' · contact on file' : ''}
               {t.file ? ` · from spreadsheet ${t.file}` : ''}
             </span>
-            <div className="list">
-              {t.cards.slice(0, 40).map((c, i) => (
+            {t.cards.length > previewRows && (
+              <div className="spread">
+                <span className="small muted">{cards.length} of {t.cards.length} rows</span>
+                <button
+                  className="btn"
+                  style={{ minHeight: 44 }}
+                  aria-expanded={showAll}
+                  aria-controls={`trade-lines-${t.id}`}
+                  onClick={() => setExpanded(current => ({ ...current, [t.id]: !current[t.id] }))}
+                >
+                  {showAll ? 'Show fewer' : 'Show all'}
+                </button>
+              </div>
+            )}
+            <div className="list" id={`trade-lines-${t.id}`}>
+              {cards.map((c, i) => (
                 <div className="list-row" key={i}>
                   <span className="grow">
                     <span style={{ display: 'block' }}>
@@ -52,14 +72,20 @@ export function TradeRequests({ s, run, onPrice, onLot }: ViewProps & { onPrice:
                     <span className="small muted">
                       {c.card.game} · {c.card.set || 'set not given'} · {gradeLabel(c.card) || 'Raw'}
                     </span>
+                    <span className="small" style={{ display: 'block' }}>
+                      {c.estimate ? `Per card · ${money(c.estimate.cashCents)} cash or ${money(c.estimate.creditCents)} credit` : 'Needs a price'}
+                    </span>
                   </span>
-                  <span className="small">{c.estimate ? `${money(c.estimate.cashCents)} cash` : 'needs a price'}</span>
-                  <button className="btn small" onClick={() => onPrice({ card: c.card, customerId: t.customerId, marketCents: c.estimate?.marketCents })}>
+                  <button
+                    className="btn small"
+                    style={{ minHeight: 44 }}
+                    aria-label={`Price it, row ${i + 1}, ${c.card.name} ${c.card.number}`.trimEnd()}
+                    onClick={() => onPrice({ card: c.card, customerId: t.customerId, marketCents: c.estimate?.marketCents })}
+                  >
                     Price it
                   </button>
                 </div>
               ))}
-              {t.cards.length > 40 && <p className="small muted">And {t.cards.length - 40} more cards on this list.</p>}
               {(t.bulk ?? []).map((b) => (
                 <div className="list-row" key={b.tierId}>
                   <span className="grow">

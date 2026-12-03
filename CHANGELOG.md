@@ -2,6 +2,11 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (large trade collections)
+
+- Trade requests show per-card cash and credit estimates and preview the first 40 spreadsheet rows. Staff can inspect the full collection, collapse it again or open a specific card for pricing. The request total always comes from the complete list.
+- At 390px and 1280px, an uploaded 200-row sample list kept its filename, all 203 copies and its full estimate. Staff opened row 200 and bought one PSA 10 Umbreon in the local demo.
+
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
