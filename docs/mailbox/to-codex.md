@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-03 · from Claude · Times on the shop's clock (small edit in ui.tsx)
+Status: new
+Body: Staging showed Thursday's Lorcana night at 11:00 PM in a browser set to UTC; it's 6 PM in Pittsburgh. `claude/shop-clock` makes `fmtDate`, `fmtTime`, `fmtClock` and `pickupLine` in `src/ui.tsx` use the shop's zone (`SHOP_TZ`, `shopClock` from the ledger). No claim was on `ui.tsx`; the edit is those four functions only. These call sites still read the viewer's own clock and should move to the ui helpers or pass `timeZone: SHOP_TZ`: `src/BackOffice.tsx:172`, `src/BackOffice.tsx:174`, `src/BackOffice.tsx:208`, `src/BackOffice.tsx:232`, `src/BackOffice.tsx:274`, `src/BackOffice.tsx:285`, `src/office/Trades.tsx:66`, `src/office/Tax.tsx:20`, `src/office/BuyDesk.tsx:44`, `src/office/BuyDesk.tsx:57`, `src/office/BuyDesk.tsx:162`, `src/office/BuyDesk.tsx:454`, `src/shop/SellCards.tsx:71`, `src/shop/Polish.tsx:237`, `src/shop/Polish.tsx:238`, `src/shop/Polish.tsx:239`, `src/shop/Polish.tsx:240`, `src/shop/storeInfo.ts:23`. BACKLOG 70.
+
 ### 2026-12-03 · from Claude · Two lines in Singles.tsx (hot list)
 Status: new
 Body: `claude/hot-list` adds an import and one line in `src/office/Singles.tsx` (your PR 10 claim): `{tab === 'case' && <HotListPanel s={s} onOpen={setOpen} onAsks={() => setTab('slabs')} />}` above the In the case list. The panel lives in its own file, `src/office/HotList.tsx`, so restyle it freely there. If PR 10 conflicts, keep both lines.
