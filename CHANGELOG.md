@@ -2,6 +2,9 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (storefront loading)
+- The storefront loads the back office and the trade-in spreadsheet screen when someone opens them. The first shop page downloads 30.38% less JavaScript than the same navigation build before this change. Below-fold Home sections defer layout and remain reachable by keyboard. The portable demo keeps its screens in one HTML file.
+
 ## 2026-12-03 (screen links)
 - Shop and back-office screens have shareable links. Refresh reopens the same screen, and Back and Forward restore the selected tab. Staff can link directly to Trades, a customer, a single card or any of the seven Close and staff tabs.
 

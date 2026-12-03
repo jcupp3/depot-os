@@ -11,6 +11,7 @@ import { defaultPlan, planPerks } from '../ledger';
 import { onFirstLook } from '../ledger';
 import { PHONE_TEXT, STORE, WEEKLY, addressLine, hoursRows, type ShopTab } from './storeInfo';
 import { BrandLockup, Cal, EventCard, calFor, HeroHand, PromiseTicker, ShopTiles, SiteFooter, StatStrip, upcomingEvents, useReveal } from './Polish';
+import './home-sections.css';
 
 interface Props {
   s: LedgerState;
@@ -109,7 +110,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
         </div>
       </section>
       <PromiseTicker memberPct={pct} />
-      <main className="wrap stack shop-page" ref={page}>
+      <main className="wrap stack shop-page home-sections" ref={page}>
         {paused && (
           <div className="notice bad">Online stock is paused while the shop's count syncs. You can browse, and buying comes back as soon as the count matches.</div>
         )}
@@ -190,7 +191,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
           </section>
         )}
 
-        <section className="stack" data-reveal>
+        <section className="stack home-products" data-reveal>
           <div className="section-head">
             <h2>Best sellers</h2>
             <button className="link-btn" onClick={() => go('sealed')}>See all sealed</button>
@@ -219,7 +220,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
           )}
         </section>
 
-        <section className="stack" data-reveal>
+        <section className="stack home-products" data-reveal>
           <div className="section-head">
             <h2>In the case</h2>
             <button className="link-btn" onClick={() => go('singles')}>See all singles</button>
@@ -252,7 +253,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
         </section>
 
         {upcoming.length > 0 && (
-          <section className="stack">
+          <section className="stack home-upcoming">
             <h2>New and upcoming</h2>
             <div className="cols-2">
               {upcoming.map((i) => (
@@ -270,7 +271,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
           </section>
         )}
 
-        <section className="stack" data-reveal>
+        <section className="stack home-events" data-reveal>
           <div className="section-head">
             <h2>Coming up</h2>
             <button className="link-btn" onClick={() => go('events')}>All events</button>

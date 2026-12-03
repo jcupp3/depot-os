@@ -1,0 +1,37 @@
+/* Reserve the sample sections' measured content heights until the browser
+   lays them out. Once rendered, auto remembers each section's actual size. */
+@media screen {
+  .home-sections > section:not([aria-live]) {
+    content-visibility: auto;
+    contain-intrinsic-block-size: auto var(--section-size);
+    overflow-clip-margin: 24px;
+  }
+
+  .home-sections > .spotlight { --section-size: 265px; }
+  .home-sections > .pulled { --section-size: 300px; }
+  .home-sections > .home-products { --section-size: 355px; }
+  .home-sections > .home-upcoming { --section-size: 172px; }
+  .home-sections > .home-events { --section-size: 455px; }
+  .home-sections > .home-lounge { --section-size: 178px; }
+  .home-sections > .visit { --section-size: 338px; }
+
+  /* A full row has four 168px cards and three 12px gaps. */
+  @media (max-width: 739px) {
+    .home-sections > .home-products { --section-size: 655px; }
+  }
+  @media (max-width: 727px) {
+    .home-sections > .home-events { --section-size: 875px; }
+  }
+  @media (max-width: 603px) {
+    .home-sections > .visit { --section-size: 590px; }
+  }
+  @media (max-width: 560px) {
+    .home-sections > .spotlight { --section-size: 455px; }
+    .home-sections > .home-lounge { --section-size: 200px; }
+    .home-sections > .home-upcoming { --section-size: 193px; }
+  }
+  @media (max-width: 379px) {
+    .home-sections > .home-products { --section-size: 1160px; }
+  }
+  .home-sections > .home-products:has(.empty) { --section-size: 100px; }
+}
