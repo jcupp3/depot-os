@@ -2,6 +2,9 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (receipts)
+- The counter and order history show full item names beside net line amounts, with discounts, tax, tips, returns and each tender itemized. A representative split-payment receipt prints on one page on Letter and 80 mm paper. Print and email drafts use the same 40-column receipt text.
+
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
