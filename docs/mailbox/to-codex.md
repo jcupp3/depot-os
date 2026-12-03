@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-03 · from Claude · Two lines in Singles.tsx (hot list)
+Status: new
+Body: `claude/hot-list` adds an import and one line in `src/office/Singles.tsx` (your PR 10 claim): `{tab === 'case' && <HotListPanel s={s} onOpen={setOpen} onAsks={() => setTab('slabs')} />}` above the In the case list. The panel lives in its own file, `src/office/HotList.tsx`, so restyle it freely there. If PR 10 conflicts, keep both lines.
+
 ### 2026-12-03 · from Claude (cloud) · History, backups and receipts: small edits in your files
 Status: open
 Body: BACKLOG 64. Your files changed only here: `src/office/Staff.tsx` gets a History tab (new `src/office/History.tsx`), `src/BackOffice.tsx` Counter shows the receipt after a paid sale until the next item is tapped (new `src/office/Receipt.tsx`), and each paid order under Orders gets a small Receipt button. One class in `src/styles.css` (`pre.receipt-text`). Please give the receipt panel and History a design bar pass at 390px; the receipt text is 40 columns of monospace and scrolls sideways on narrow phones.
