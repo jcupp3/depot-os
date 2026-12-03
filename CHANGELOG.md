@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-03 (startup stability follow-up; not deployed)
+- Stop the first-visit tour invitation from pushing storefront content down. Keep its heading beside the 44px controls so phone prices remain clear; place the invitation in normal flow in the back office so it cannot cover approval actions. Use optional web-font display to avoid late font swaps.
+- Built-browser proof passed all six phases at 390px and 1280px: invitation geometry/focus, full tour, shared session gates, featured cards, approval rows, and failed lazy-screen reloads. Preserved two failed intermediate runs: the first card covered prices, and the compact card then covered office actions; both were corrected without relaxing assertions.
+- Six fresh layout probes recorded zero shifts. Lighthouse 13.7.0 now reports performance 67 mobile/77 desktop, accessibility 100 and best practices 100, with zero CLS at both widths. The 90 performance goal remains unmet; sample initialization remains a separately profiled backend issue. Staging noindex is unchanged.
+- Final source passed the complete pre-commit gate: 494 tests/17 skipped, both typechecks/builds and lint with existing warnings. Rebuilt browser assets match the six-phase proof byte-for-byte. Integration checkpoint only; no deployment of this follow-up yet.
+
 ## 2026-12-03 (integrated demo verification; not deployed)
 - Combine routed lazy screens, the dismissible tour, measured sticky header and featured-card accessibility in AppShell. Share typed loading/error UI and shorten tour descriptions without changing the stops or actions. Phone assistant requests now use the full row above the two actions.
 - Corrected integration passed 494 tests with 17 skipped, both typechecks/builds and lint (existing warnings). Built Edge checks at 390px and 1280px passed delayed loading, shared PIN/session states, all tour targets, keyboard navigation, readable approvals, and both screen-download failure/reload paths. Initial scripts fell from 1,049,553 to 734,632 bytes (30.005% raw; 23.969% gzip).

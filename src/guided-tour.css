@@ -10,8 +10,17 @@
 }
 
 .tour-invitation {
+  position: fixed;
+  z-index: 8;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(350px, calc(100% - 24px));
+  max-height: 45dvh;
+  overflow: auto;
   background: var(--surface);
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 22%);
 }
 
 .tour-invitation .wrap,
@@ -23,12 +32,22 @@
 }
 
 .tour-invitation .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
   justify-content: space-between;
-  padding-block: 6px;
+  padding: 12px;
 }
 
 .tour-invitation h2 {
   font-size: 1rem;
+}
+
+.tour-invitation-office {
+  position: static;
+  width: auto;
+  max-height: none;
+  margin: 12px;
 }
 
 .tour-actions .btn {
