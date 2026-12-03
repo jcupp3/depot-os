@@ -4,6 +4,7 @@
 // rule, nurture sequences, merge). No data comes from it. Nothing here sends a message: automations
 // make approved-not-sent records the same way hand-written messages do.
 import { fmt, log, nextId, orderSubtotal, orderTotal } from './ledger';
+import { shopDay } from './shopTime';
 import { CH_NAME, SHOP, SOURCE_NAME, audience, fill, gameOf, gamesFor, inSegment, sendTime } from './marketing';
 import { memberStatus, planOf, pointsOf, renewalsDue } from './membership';
 import { activityOf, crmSettings, daysToBirthday, ensureCrm, shopDate, stageOf, type StageFacts } from './stages';
@@ -440,7 +441,7 @@ export function audienceCsv(s: LedgerState, seg: Segment, channel: MsgChannel, a
   for (const r of a.to) {
     const c = r.customerId ? s.customers[r.customerId] : undefined;
     const k = c?.consent?.[channel];
-    lines.push([r.name, first(r.name), r.to, k?.at.slice(0, 10) ?? '', k?.how ?? ''].map(cell).join(','));
+    lines.push([r.name, first(r.name), r.to, k ? shopDay(k.at) : '', k?.how ?? ''].map(cell).join(','));
   }
   return { csv: lines.join('\n') + '\n', rows: a.to.length };
 }
