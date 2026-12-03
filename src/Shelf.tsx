@@ -88,7 +88,7 @@ export function Shelf({ s, run, openId, onOpen }: ViewProps & { openId: string |
     <>
       <section className="hero">
         <div className="wrap">
-          <span className="eyebrow" style={{ color: '#f2b705' }}>The Shelf · Mt. Lebanon</span>
+          <span className="eyebrow" style={{ color: '#f2b705' }}>The Shelf</span>
           <h1>See what's on the shelf today. Pay now, pick up when it's ready.</h1>
           <p>No calling to ask if it's in. We text you the moment your order is pulled and waiting at the counter.</p>
           <div className="row">
@@ -265,7 +265,7 @@ function ProductDrawer({ s, run, id, onClose }: ViewProps & { id: string; onClos
           </span>
           {p.kind === 'sealed' && p.category !== 'Supplies' && (
             <span className="member">
-              Collectors Club price <Money c={memberPrice(unit)} /> ({MEMBER_PCT}% off)
+              Lounge price <Money c={memberPrice(unit)} /> ({MEMBER_PCT}% off)
             </span>
           )}
         </div>
@@ -287,7 +287,7 @@ function ProductDrawer({ s, run, id, onClose }: ViewProps & { id: string; onClos
               </div>
               {p.kind === 'sealed' && p.category !== 'Supplies' && (
                 <label className="check">
-                  <input type="checkbox" checked={member} onChange={(e) => setMember(e.target.checked)} /> I'm a Collectors Club member
+                  <input type="checkbox" checked={member} onChange={(e) => setMember(e.target.checked)} /> I'm a Lounge member
                 </label>
               )}
               <div className="spread">
