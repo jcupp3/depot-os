@@ -6,6 +6,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
 - A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
 - `sampleNorthReport` in `src/ledger/reconcile.ts`.
+- For the accountant: a **Balance sheet** file (what the shop owns, owes and is worth on the last day of the month, with a check line that assets equal liabilities plus equity).
 
 ## 2026-12-03 (CSV import and the Square move)
 - Close and staff gets a **Bring records over** tab: three steps (items and stock, customers, gift card balances), each with where to find the file in Square, an example file to download, and a preview listing every row it can't read before anything is saved.

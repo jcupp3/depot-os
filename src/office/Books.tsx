@@ -2,7 +2,7 @@
 import { NorthReportPanel } from './NorthReport';
 import { useState } from 'react';
 import {
-  BANK_KIND_NAME, EXPENSE_CATEGORIES, accountName, addExpense, bankRows, booksChecks, booksOf, buildBooks, changedSinceClose, chartCsv, closeMonth,
+  BANK_KIND_NAME, EXPENSE_CATEGORIES, accountName, addExpense, balanceSheet, balanceSheetCsv, bankRows, booksChecks, booksOf, buildBooks, changedSinceClose, chartCsv, closeMonth,
   guarded, importBankLines, journalCsv, lastClosedMonth, monthLabel, parseBankCsv, pnlCsv, profitAndLoss, removeExpense, reopenMonth, sampleBankLines,
   setOpeningChecking, shopDate, tagBankLine, trialBalance, trialBalanceCsv, untagBankLine,
 } from '../ledger';
@@ -175,6 +175,9 @@ export function BooksDesk({ s, run }: ViewProps) {
           </button>
           <button className="btn" onClick={() => download(`depot-trial-balance-${file}.csv`, trialBalanceCsv(trialBalance(books, to)))}>
             Trial balance
+          </button>
+          <button className="btn" onClick={() => download(`depot-balance-sheet-${to}.csv`, balanceSheetCsv(balanceSheet(books, to)))}>
+            Balance sheet
           </button>
           <button className="btn" onClick={() => download('depot-chart-of-accounts.csv', chartCsv())}>
             Chart of accounts

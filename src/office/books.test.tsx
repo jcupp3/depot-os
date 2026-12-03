@@ -9,7 +9,7 @@ const run = () => true;
 describe('books screen', () => {
   it('a new shop offers the sample bank file and the accountant files', () => {
     const html = renderToString(<StaffDesk s={emptyLedger()} run={run} sub="books" />);
-    for (const t of ['Books for', 'Load bank file', 'Load sample bank file', 'Books tie out', 'Journal,', 'Trial balance', 'Chart of accounts', 'North settlement', 'No report loaded']) expect(html).toContain(t);
+    for (const t of ['Books for', 'Load bank file', 'Load sample bank file', 'Books tie out', 'Journal,', 'Trial balance', 'Balance sheet', 'Chart of accounts', 'North settlement', 'No report loaded']) expect(html).toContain(t);
   });
   it('shows sample lines as sample and the lines left to sort', () => {
     const now = new Date().toISOString();
