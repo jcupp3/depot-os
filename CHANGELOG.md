@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (books)
+- Books (back office, Staff, Books). A double-entry journal built from what already happened in Depot: sales, returns, deliveries and supplier bills, buys for cash or credit, collections, grading, counts, gift cards, layaway, consignment, store credit and the drawer close. Cost of goods comes from each item's recorded cost. Chart of accounts in QuickBooks style.
+- Bank lines: load the checking account's CSV (signed Amount, or money in and out columns, PNC-style Withdrawals and Deposits). North deposits that equal a day's card sales less fees to the cent, and supplier payments that equal a bill, sort themselves. Everything else is two taps, and a sorted payee is remembered. Unsorted lines sit in "Bank lines not sorted yet" so checking always equals the bank.
+- Twelve checks tie the books to the shop's own records: debits equal credits, inventory equals stock at cost, grading, case splits, sales tax, store credit, gift cards, layaway, consignors, North on the way, checking and unsorted lines. The sample shop passes all of them.
+- Profit and loss by month, bills paid from the drawer or by the owner, month close (locks that month's bills; flags any month whose profit changes after it closed), and downloads for the accountant: journal in QuickBooks Online's import layout (daily or every entry), P&L, trial balance and chart of accounts.
+- Sample bank file, every line marked SAMPLE, with a sample opening balance. Loading the real file replaces the sample lines.
+- Ledger: `books.ts`. New optional `books` and `creditLog` on the ledger: every store credit change is now logged with its kind so credit can tie out. No `STORE_KEY` bump. New permission `keep_books` (owner by default).
+- Fix: the sample shop's "today so far" sales landed in the future in the first minutes after midnight, which failed the sealed-deal tests on main.
+- Not yet: Lounge renewals move the date but don't ring up the dues (BACKLOG 61). Real numbers need the shop's bank CSV, opening balance and the accountant's chart (to-jeff).
+
 ## 2026-12-03
 - Customer CRM, built from the patterns in Signature Vitality OS (code only, none of its data). Back office, Customers now opens on Today: who to reach out to and why, stage counts and automations ready to look over. Everyone gains stage and tag filters, search by phone, email, handle or tag, possible duplicates with merge, and the stage rules. Messages gains Saved lists (with a CSV of consented people only), Email look and Results. New Automations tab: welcome, win-back, store credit, birthday and renewal sequences that only draft; staff approve each batch. Customer card gains profile (how they found us, birthday, handles, referrer), tags, pinned notes and a full timeline.
 - Ledger: `stages.ts` and `crm.ts`, sample data in `crmSample.ts`. New optional fields on `Customer` and an optional `crm` block on the ledger, so saved data still loads; no `STORE_KEY` bump. Consent changes are now logged with how and when. Lists skip bounced emails. Merging customers keeps the stricter consent.

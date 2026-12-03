@@ -502,7 +502,7 @@ export function payPrizes(state: LedgerState, eventId: string, at: string): Ledg
   const guest = lines.find((l) => !l.customerId);
   if (guest) throw new LedgerError('invalid', `Link ${guest.name} to a customer first, so the credit has a home`);
   let s = state;
-  for (const l of lines) s = adjustCredit(s, l.customerId!, l.cents, at, `${e0.name} prize${l.place ? `, place ${l.place}` : ''}`);
+  for (const l of lines) s = adjustCredit(s, l.customerId!, l.cents, at, `${e0.name} prize${l.place ? `, place ${l.place}` : ''}`, 'prize');
   s = clone(s);
   s.events[eventId].prizesPaid = { at, lines: lines.map((l) => ({ entryId: l.entryId, customerId: l.customerId!, cents: l.cents, place: l.place })) };
   log(s, at, `${e0.name} prizes paid: ${fmt(lines.reduce((n, l) => n + l.cents, 0))} in store credit to ${lines.length} players`);
