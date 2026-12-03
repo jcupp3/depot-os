@@ -4,6 +4,7 @@
 // byes count as wins, ties broken by opponents' match win rate (floored at 33%).
 // Sanctioned events still get reported in the game's own tournament software.
 import { addProduct, batchesFor, cancelOrder, createOrder, fmt, log, nextId, receiveBatch, recordCount, recordPayment, recordReturn, resolveInspect, stockOf } from './ledger';
+import { shopDay } from './shopTime';
 import { adjustCredit } from './customers';
 import { memberStatus } from './membership';
 import { EventEntry, EventRound, LedgerError, LedgerState, Pairing, StoreEvent } from './types';
@@ -48,7 +49,7 @@ export function createEvent(state: LedgerState, input: EventInput): { state: Led
   s.events ??= {};
   const id = nextId(s, 'evt');
   const number = `E${1000 + Object.keys(s.events).length + 1}`;
-  const prod = addProduct(s, { sku: `EVT-${number}`, name: `Entry: ${input.name.trim()}`, category: 'Event entry', kind: 'sealed', shelfPriceCents: input.feeCents, description: `${input.game} · ${input.startsAt.slice(0, 10)}`, at: input.at });
+  const prod = addProduct(s, { sku: `EVT-${number}`, name: `Entry: ${input.name.trim()}`, category: 'Event entry', kind: 'sealed', shelfPriceCents: input.feeCents, description: `${input.game} · ${shopDay(input.startsAt)}`, at: input.at });
   s = prod.state;
   s.products[prod.productId].ticketFor = id;
   if (input.taxEntry === false) s.products[prod.productId].noTax = true;
@@ -502,7 +503,7 @@ export function payPrizes(state: LedgerState, eventId: string, at: string): Ledg
   const guest = lines.find((l) => !l.customerId);
   if (guest) throw new LedgerError('invalid', `Link ${guest.name} to a customer first, so the credit has a home`);
   let s = state;
-  for (const l of lines) s = adjustCredit(s, l.customerId!, l.cents, at, `${e0.name} prize${l.place ? `, place ${l.place}` : ''}`);
+  for (const l of lines) s = adjustCredit(s, l.customerId!, l.cents, at, `${e0.name} prize${l.place ? `, place ${l.place}` : ''}`, 'prize');
   s = clone(s);
   s.events[eventId].prizesPaid = { at, lines: lines.map((l) => ({ entryId: l.entryId, customerId: l.customerId!, cents: l.cents, place: l.place })) };
   log(s, at, `${e0.name} prizes paid: ${fmt(lines.reduce((n, l) => n + l.cents, 0))} in store credit to ${lines.length} players`);
@@ -543,6 +544,6 @@ export function eventMoney(s: LedgerState, e: StoreEvent): EventMoney {
 /** Events still to come, soonest first: for the website and the daily list. */
 export function upcomingEvents(s: LedgerState, at: string): StoreEvent[] {
   return Object.values(s.events ?? {})
-    .filter((e) => (e.status === 'planned' && e.startsAt.slice(0, 10) >= at.slice(0, 10)) || e.status === 'running')
+    .filter((e) => (e.status === 'planned' && shopDay(e.startsAt) >= shopDay(at)) || e.status === 'running')
     .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }

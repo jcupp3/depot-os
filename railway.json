@@ -4,7 +4,8 @@
     "buildCommand": "npm run build"
   },
   "deploy": {
-    "startCommand": "node server.mjs",
+    "preDeployCommand": "node dist-server/cli.js migrate",
+    "startCommand": "node dist-server/main.js",
     "healthcheckPath": "/healthz",
     "restartPolicyType": "ON_FAILURE"
   }

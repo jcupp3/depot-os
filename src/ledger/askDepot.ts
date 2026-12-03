@@ -2,6 +2,7 @@
 // each answer says what it was worked out from, and a question it can't place gets a list of what it can answer.
 // Read only. Staff ask from the back office, and assistants ask through the ask_depot action.
 import { fmt, stockOf } from './ledger';
+import { shopDay, shopTimeToIso } from './shopTime';
 import { inventoryValue, salesSummary, stockTable } from './reports';
 import { renewalsDue } from './membership';
 import { seatsLeft } from './events';
@@ -34,14 +35,18 @@ export const SUGGESTIONS = [
   'Whose memberships are due?',
 ];
 
-const DAY = 86_400_000;
 const n = (k: number, one: string, many = `${one}s`) => `${k} ${k === 1 ? one : many}`;
-const startOfDay = (at: string, back = 0) => new Date(Date.parse(at.slice(0, 10) + 'T00:00:00.000Z') - back * DAY).toISOString();
+/** Midnight in the shop, `back` shop days before the day `at` falls on (daylight saving included). */
+const startOfDay = (at: string, back = 0) => {
+  const [y, m, d] = shopDay(at).split('-').map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d - back));
+  return shopTimeToIso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate(), 0, 0) ?? t.toISOString();
+};
 
 /** The period a question names. Days are counted the way the rest of the ledger counts them. */
 export function periodOf(q: string, at: string): { from: string; to: string; label: string } {
   const today = startOfDay(at);
-  const tomorrow = new Date(Date.parse(today) + DAY).toISOString();
+  const tomorrow = startOfDay(at, -1);
   if (/yesterday/.test(q)) return { from: startOfDay(at, 1), to: today, label: 'yesterday' };
   if (/last week/.test(q)) return { from: startOfDay(at, 13), to: startOfDay(at, 6), label: 'the week before this one' };
   if (/(this|past) week|7 days|week/.test(q)) return { from: startOfDay(at, 6), to: tomorrow, label: 'the last 7 days' };
@@ -198,7 +203,7 @@ export function askDepot(s: LedgerState, question: string, at = new Date().toISO
   }
   if (/member|renew|lounge/.test(q)) {
     const members = Object.values(s.customers).filter((c) => c.member);
-    const due = renewalsDue(s, at.slice(0, 10));
+    const due = renewalsDue(s, shopDay(at));
     return {
       topic: 'Members',
       answer: `${n(members.length, 'lounge member')}, ${due.length} due to renew in the next two weeks or already lapsed.`,
