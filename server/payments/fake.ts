@@ -1,5 +1,6 @@
 // A stand-in processor for tests, local development and the demo. Deterministic, no network, no money.
 // Amounts ending in 13 cents are declined, so tests can walk the decline path on purpose.
+import { randomUUID } from 'node:crypto';
 import { ChargeRequest, RefundRequest, type ChargeResultT, type RefundResultT, type SettlementT } from '../../src/contract';
 import type { PaymentsAdapter } from './adapter';
 
@@ -21,18 +22,18 @@ export class FakePayments implements PaymentsAdapter {
   private byKey = new Map<string, FakeTxn>();
   private byId = new Map<string, FakeTxn>();
   private refundKeys = new Map<string, RefundResultT>();
-  private n = 0;
 
   constructor(private clock: () => Date = () => new Date()) {}
 
   async charge(input: unknown): Promise<ChargeResultT> {
     const req = ChargeRequest.parse(input);
     const seen = this.byKey.get(req.idempotencyKey);
+    if (seen?.voided) return { status: 'declined', reason: 'That payment was voided. Start a new payment.' };
     if (seen) return { status: 'approved', transactionId: seen.transactionId, amountCents: seen.amountCents, feeCents: seen.feeCents, at: seen.at };
     if (req.amountCents % 100 === 13) return { status: 'declined', reason: 'Card declined (test amount ending in 13 cents)' };
-    this.n += 1;
     const t: FakeTxn = {
-      transactionId: `fake_${this.n.toString().padStart(6, '0')}`,
+      // Unique across restarts, so a new adapter never hands out an id another order already holds.
+      transactionId: `fake_${randomUUID()}`,
       amountCents: req.amountCents,
       feeCents: FAKE_FEE(req.amountCents),
       at: this.clock().toISOString(),

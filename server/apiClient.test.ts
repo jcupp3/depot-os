@@ -52,6 +52,15 @@ describe('API client', () => {
     expect(e).toMatchObject({ code: 'forbidden', status: 403 });
   });
 
+  it('refuses a state that is missing what the screens read', async () => {
+    const reply = (body: unknown) => createApiClient({ fetch: async () => new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } }) });
+    await expect(reply({ version: 0, state: {} }).state()).rejects.toBeInstanceOf(ApiClientError);
+    const full = seedState('sample');
+    const { orders: _orders, ...noOrders } = full;
+    await expect(reply({ version: 0, state: noOrders }).state()).rejects.toBeInstanceOf(ApiClientError);
+    expect((await reply({ version: 3, state: full }).state()).version).toBe(3);
+  });
+
   it('reports a dropped connection plainly', async () => {
     const api = createApiClient({ fetch: async () => Promise.reject(new TypeError('network')) });
     await expect(api.health()).rejects.toMatchObject({ code: 'offline' });

@@ -5,7 +5,7 @@
 import { z } from 'zod';
 import { clientCommandInputs, MANAGER_COMMANDS, PUBLIC_COMMANDS, isClientCommand, type ClientCommandInput, type ClientCommandName } from '../src/contract';
 import { orderTotal, restDue, type Command, type LedgerState } from '../src/ledger';
-import type { Executed, LedgerStore } from './ledgerStore';
+import type { Executed, LedgerStore, Replay } from './ledgerStore';
 import type { PaymentsAdapter } from './payments/adapter';
 
 export class ApiFailure extends Error {
@@ -55,19 +55,32 @@ export async function handleCommand(deps: CommandDeps, rawName: string, rawInput
   const ctx = () => ({ at: at(), by: PUBLIC_COMMANDS.includes(name) ? undefined : actor?.staffId });
   const run = (cmd: Command, k = key) => deps.store.execute(cmd, ctx(), k);
 
-  if (name === 'order.pay') return payOrder(deps, input as ClientCommandInput<'order.pay'>, key, run);
+  if (name === 'order.pay') return payOrder(deps, input as ClientCommandInput<'order.pay'>, key, run, actor?.staffId);
   if (name === 'lounge.join') return joinLounge(deps, input as ClientCommandInput<'lounge.join'>, key, run);
+  if (name === 'order.create') {
+    const o = input as ClientCommandInput<'order.create'>;
+    // The ledger checks these too; the server answers 403 before any work.
+    if ((o.override || o.taxExempt !== undefined) && actor?.role === 'clerk') throw new ApiFailure('forbidden', 403, o.override ? 'A manager or the owner sells a box held for a show' : 'A manager or the owner rings up a sale with no tax');
+  }
   // Every other client command has the same name and input as its ledger command (locked by conformance.test.ts).
   return run({ name, input } as Command);
 }
 
 type Run = (cmd: Command, key?: string) => Promise<Executed>;
 
-async function payOrder(deps: CommandDeps, input: ClientCommandInput<'order.pay'>, key: string, run: Run): Promise<Executed> {
-  if (input.rest?.processor !== 'north') return run({ name: 'order.pay', input: { ...input, rest: input.rest && { processor: 'cash' } } });
+async function payOrder(deps: CommandDeps, input: ClientCommandInput<'order.pay'>, key: string, run: Run, by: string | undefined): Promise<Executed> {
+  // A retry with the same key gets the stored answer before anything is charged, even after a restart.
+  const before = await deps.store.lookup({ name: 'order.pay' }, { by }, key);
+  if (before) {
+    if ((before.input as { orderId?: string } | null)?.orderId !== input.orderId) throw new ApiFailure('conflict', 409, 'That idempotency key was already used for another order');
+    return strip(before);
+  }
   const { state } = await deps.store.read();
   const order = state.orders[input.orderId];
   if (!order) throw new ApiFailure('not_found', 404, 'No such order');
+  // A paid or cancelled order takes no more money: refuse before any card, gift card or credit is touched.
+  if (order.status !== 'awaiting_payment') throw new ApiFailure('conflict', 409, order.status === 'paid' ? `Order ${order.number} is already paid` : `Order ${order.number} is ${order.status}`);
+  if (input.rest?.processor !== 'north') return run({ name: 'order.pay', input: { ...input, rest: input.rest && { processor: 'cash' } } });
   const due = restDue(state, input);
   if (due <= 0) return run({ name: 'order.pay', input: { ...input, rest: undefined } });
   const charged = await deps.payments.charge({ amountCents: due, reference: order.number, idempotencyKey: key, channel: order.channel === 'web' ? 'web' : 'counter' });
@@ -83,14 +96,19 @@ async function payOrder(deps: CommandDeps, input: ClientCommandInput<'order.pay'
   }
 }
 
+const strip = (r: Replay): Executed => ({ version: r.version, result: r.result, replayed: true });
+
 async function joinLounge(deps: CommandDeps, input: ClientCommandInput<'lounge.join'>, key: string, run: Run): Promise<Executed> {
   const started = await run({ name: 'lounge.startJoin', input }, `${key}:start`);
   const orderId = String(started.result.orderId);
   const customerId = String(started.result.customerId);
+  // Already finished with this key: answer with the finish, not the start.
+  const finished = await deps.store.lookup({ name: 'lounge.finishJoin' }, { by: undefined }, `${key}:finish`);
+  if (finished) return { ...strip(finished), result: { orderId, customerId } };
   const { state }: { state: LedgerState } = await deps.store.read();
   const order = state.orders[orderId];
   if (!order) throw new ApiFailure('conflict', 409, 'The join order is missing');
-  if (order.status === 'paid') return { ...started, result: { orderId, customerId } };
+  if (order.status !== 'awaiting_payment') throw new ApiFailure('conflict', 409, `That join is ${order.status === 'paid' ? 'already paid' : order.status}`);
   const charged = await deps.payments.charge({ amountCents: orderTotal(order), reference: order.number, idempotencyKey: key, channel: 'web' });
   if (charged.status === 'declined') {
     await run({ name: 'lounge.cancelJoin', input: { orderId } }, `${key}:cancel`);

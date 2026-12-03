@@ -31,10 +31,23 @@ export const CommandResponse = z.object({
   replayed: z.boolean(),
 });
 
+const Rec = z.record(z.string(), z.unknown());
+const Obj = z.looseObject({});
+/** The parts of the ledger every screen reads. A state missing one of them is refused, not shown half-empty. */
+const LedgerShape = z.looseObject({
+  version: z.literal(1),
+  seq: NonNegInt,
+  products: Rec, batches: Rec, stock: Rec, shows: Rec, orders: Rec, returns: Rec,
+  adjustments: z.array(z.unknown()), seenExternalIds: Rec, channelHealth: Rec, wants: z.array(z.unknown()),
+  marketing: Obj, slabBuyers: Obj, log: z.array(z.unknown()), comps: Rec, customers: Rec,
+  trades: Rec, grading: Rec, assist: Obj, membership: Obj, buyRates: Obj, buyLots: Rec, giftCards: Rec,
+  layaways: Rec, consignment: Obj, policies: Obj, staff: z.looseObject({ members: Rec }), events: Rec, drops: Obj,
+});
+
 export const StateResponse = z.object({
   version: NonNegInt,
   /** The ledger state, as src/ledger/types.ts describes it (PIN hashes removed). */
-  state: z.record(z.string(), z.unknown()),
+  state: LedgerShape,
 });
 
 export const SignInRequest = z.object({ pin: z.string().regex(/^\d{4,8}$/) });

@@ -69,7 +69,8 @@ export function projectRows(s: LedgerState): Record<ReadTable, Row[]> {
     })),
     shows: Object.values(s.shows).map((sh) => ({
       id: sh.id, name: sh.name, date: day(sh.date), status: sh.status, account: sh.account ?? null,
-      reserved_units: sum(Object.values(sh.reservations), (n) => n), ended_at: sh.endedAt ?? null,
+      // Units still set aside right now, not the running total the settle report uses.
+      reserved_units: sum(Object.values(s.stock), (st) => st.reserved[sh.id] ?? 0), ended_at: sh.endedAt ?? null,
     })),
     payouts: payouts(s).map((p) => ({ id: p.id, kind: p.kind, paid_to: p.to, cents: p.cents, at: p.at, party_id: p.partyId ?? null, ref: p.ref })),
     day_closes: s.staff.closes.map((c) => ({

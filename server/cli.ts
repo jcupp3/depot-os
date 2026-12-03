@@ -28,7 +28,10 @@ async function run(args: string[]) {
       if (!name || !['owner', 'manager', 'clerk'].includes(role)) throw new Error('Usage: STAFF_PIN=1234 cli add-staff "Name" owner|manager|clerk');
       if (!PIN_RE.test(pin)) throw new Error('Set STAFF_PIN to 4 to 8 digits. It is never stored as typed.');
       const store = new PgLedgerStore(db);
+      const auth = new PgAuthStore(db);
       await migrate(db, config.migrationsDir);
+      // Check the PIN first, so a taken PIN never leaves a staff member with no way to sign in.
+      if (await auth.staffForPin(pin)) throw new Error('Someone already uses that PIN. Pick another.');
       await store.ensureSeeded(config.seed);
       // The ledger keeps a demo hash of a random throwaway PIN; the real PIN lives only in staff_credentials.
       const { state } = await store.read();
@@ -45,7 +48,7 @@ async function run(args: string[]) {
           if (i > 20 || !(e instanceof Error) || !e.message.includes('already uses that PIN')) throw e;
         }
       }
-      await new PgAuthStore(db).setPin(String(out.result.staffId), pin);
+      await auth.setPin(String(out.result.staffId), pin);
       console.log(`Added ${name} (${role}) as ${out.result.staffId}`);
       return;
     }

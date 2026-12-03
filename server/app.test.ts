@@ -9,6 +9,7 @@ import { createApp } from './app';
 import { FailureLimiter, MemoryAuthStore, SAMPLE_PINS } from './auth';
 import { loadConfig } from './config';
 import { MemoryLedgerStore, seedState } from './ledgerStore';
+import { seedSamplePins } from './main';
 import { FAKE_FEE, FakePayments } from './payments/fake';
 
 const site = mkdtempSync(join(tmpdir(), 'depot-site-'));
@@ -160,7 +161,7 @@ describe('commands', () => {
     const s = (await store.read()).state;
     const o = s.orders[orderId];
     expect(o.status).toBe('paid');
-    expect(o.payment).toMatchObject({ processor: 'north', transactionId: 'fake_000001', amountCents: orderTotal(o), feeCents: FAKE_FEE(orderTotal(o)) });
+    expect(o.payment).toMatchObject({ processor: 'north', transactionId: expect.stringMatching(/^fake_/), amountCents: orderTotal(o), feeCents: FAKE_FEE(orderTotal(o)) });
     expect(s.log[0].by).toBe(Object.values(s.staff.members).find((m) => m.role === 'clerk')!.name);
     expect(s.staff.onShift).toBeUndefined();
   });
@@ -218,5 +219,125 @@ describe('commands', () => {
     const ok = await command(app, 'day.close', input, { cookie: await signIn(app, '2222') });
     expect(ok.status).toBe(200);
     expect((await store.read()).state.staff.closes.some((c) => c.date === '2026-01-05')).toBe(true);
+  });
+});
+
+describe('payments and keys hold up under retries', () => {
+  let ctx: Awaited<ReturnType<typeof setup>>;
+  beforeEach(async () => {
+    ctx = await setup();
+  });
+
+  const newOrder = async (app: App, cookie: string, s: LedgerState) => {
+    const r = await command(app, 'order.create', { channel: 'counter', lines: [{ productId: sealed(s).id, qty: 1 }] }, { cookie });
+    expect(r.status).toBe(200);
+    return String(((await js(r)) as CommandResponseT).result.orderId);
+  };
+
+  it('a retry after a restart replays the stored answer and charges nothing new', async () => {
+    const { app, store, auth, state } = ctx;
+    const cookie = await signIn(app, '3333');
+    const orderId = await newOrder(app, cookie, state);
+    const k = key();
+    const first = (await js(command(app, 'order.pay', { orderId, rest: { processor: 'north' } }, { cookie, k }))) as CommandResponseT;
+    // A fresh processor stands in for a restarted server: it has never seen this key.
+    const fresh = new FakePayments(() => NOW);
+    const restarted = createApp({ config: { ...loadConfig({ STATIC_DIR: site }), version: 'test' }, clock: () => NOW, payments: fresh, store, auth, limiter: new FailureLimiter(3) });
+    const again = (await js(command(restarted, 'order.pay', { orderId, rest: { processor: 'north' } }, { cookie, k }))) as CommandResponseT;
+    expect(again).toEqual({ ...first, replayed: true });
+    expect((await fresh.getSettlement(NOW.toISOString().slice(0, 10))).batches).toEqual([]);
+  });
+
+  it('a key used for one order cannot pay another', async () => {
+    const { app, state } = ctx;
+    const cookie = await signIn(app, '3333');
+    const a = await newOrder(app, cookie, state);
+    const b = await newOrder(app, cookie, state);
+    const k = key();
+    expect((await command(app, 'order.pay', { orderId: a, rest: { processor: 'cash' } }, { cookie, k })).status).toBe(200);
+    expect((await command(app, 'order.pay', { orderId: b, rest: { processor: 'cash' } }, { cookie, k })).status).toBe(409);
+  });
+
+  it('a second payment on a paid order takes no credit and keeps the first payment', async () => {
+    const { app, store, state } = ctx;
+    const cookie = await signIn(app, '3333');
+    const orderId = await newOrder(app, cookie, state);
+    const cust = Object.values(state.customers).find((c) => c.creditCents > 200)!;
+    const pay = () => command(app, 'order.pay', { orderId, credit: { customerId: cust.id, cents: 100 }, rest: { processor: 'cash' } }, { cookie });
+    expect((await pay()).status).toBe(200);
+    const after = (await store.read()).state;
+    const second = await pay();
+    expect(second.status).toBe(409);
+    expect((await js(second)).error.message).toMatch(/already paid/);
+    const s = (await store.read()).state;
+    expect(s.customers[cust.id].creditCents).toBe(cust.creditCents - 100);
+    expect(s.orders[orderId].payment).toEqual(after.orders[orderId].payment);
+  });
+
+  it('a voided card payment is never reused by a retry', async () => {
+    const { app, store, state } = ctx;
+    const cookie = await signIn(app, '3333');
+    const orderId = await newOrder(app, cookie, state);
+    const real = store.execute.bind(store);
+    let fail = true;
+    store.execute = async (...args) => {
+      if (fail && args[0].name === 'order.pay') {
+        fail = false;
+        throw new Error('database went away');
+      }
+      return real(...args);
+    };
+    const k = key();
+    expect((await command(app, 'order.pay', { orderId, rest: { processor: 'north' } }, { cookie, k })).status).toBe(500);
+    const retry = await command(app, 'order.pay', { orderId, rest: { processor: 'north' } }, { cookie, k });
+    expect(retry.status).toBe(402);
+    expect((await js(retry)).error.message).toMatch(/voided/);
+    expect((await store.read()).state.orders[orderId].status).toBe('awaiting_payment');
+    expect((await command(app, 'order.pay', { orderId, rest: { processor: 'north' } }, { cookie })).status).toBe(200);
+  });
+
+  it('only a manager sells a held box or rings up a sale with no tax', async () => {
+    const { app, state } = ctx;
+    const lines = [{ productId: sealed(state).id, qty: 1 }];
+    const clerk = await signIn(app, '3333');
+    const manager = await signIn(app, '2222');
+    expect((await command(app, 'order.create', { channel: 'counter', lines, override: { reason: 'Regular' } }, { cookie: clerk })).status).toBe(403);
+    expect((await command(app, 'order.create', { channel: 'counter', lines, taxExempt: 'Resale certificate' }, { cookie: clerk })).status).toBe(403);
+    expect((await command(app, 'order.create', { channel: 'counter', lines, override: { reason: 'Regular' } }, { cookie: manager })).status).toBe(200);
+    expect((await command(app, 'order.create', { channel: 'counter', lines, taxExempt: 'Resale certificate' }, { cookie: manager })).status).toBe(200);
+  });
+
+  it('a key replayed with a different request or by someone else is refused', async () => {
+    const { app, state } = ctx;
+    const clerk = await signIn(app, '3333');
+    const manager = await signIn(app, '2222');
+    const p = sealed(state);
+    const k = key();
+    const input = { channel: 'counter', lines: [{ productId: p.id, qty: 1 }] };
+    expect((await command(app, 'order.create', input, { cookie: clerk, k })).status).toBe(200);
+    expect((await command(app, 'order.create', input, { cookie: clerk, k })).status).toBe(200);
+    expect((await command(app, 'order.create', { ...input, lines: [{ productId: p.id, qty: 2 }] }, { cookie: clerk, k })).status).toBe(409);
+    expect((await command(app, 'order.create', input, { cookie: manager, k })).status).toBe(409);
+  });
+
+  it('a Lounge join retried with the same key answers with the finished join', async () => {
+    const { app, payments } = ctx;
+    const k = key();
+    const first = (await js(command(app, 'lounge.join', { name: 'Retry Member' }, { k }))) as CommandResponseT;
+    const again = (await js(command(app, 'lounge.join', { name: 'Retry Member' }, { k }))) as CommandResponseT;
+    expect(again).toEqual({ ...first, replayed: true });
+    const day = await payments.getSettlement(NOW.toISOString().slice(0, 10));
+    expect(day.batches[0].transactions.filter((t) => t.kind === 'sale')).toHaveLength(1);
+  });
+});
+
+describe('sample PINs', () => {
+  it('a PIN the owner changed survives a restart', async () => {
+    const { store, auth, state } = await setup();
+    const clerk = Object.values(state.staff.members).find((m) => m.role === 'clerk')!;
+    await auth.setPin(clerk.id, '4848');
+    await seedSamplePins(store, auth);
+    expect(await auth.staffForPin('4848')).toBe(clerk.id);
+    expect(await auth.staffForPin(SAMPLE_PINS.clerk)).toBeFalsy();
   });
 });

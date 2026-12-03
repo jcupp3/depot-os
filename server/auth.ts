@@ -32,6 +32,8 @@ export interface AuthStore {
   /** Which staff member this PIN belongs to, if any. */
   staffForPin(pin: string): Promise<string | null>;
   setPin(staffId: string, pin: string): Promise<void>;
+  /** True once this staff member has a server-side PIN, whatever it is. */
+  hasPin(staffId: string): Promise<boolean>;
   createSession(staffId: string, now: Date): Promise<string>;
   staffForSession(token: string, now: Date): Promise<string | null>;
   revokeSession(token: string, now: Date): Promise<void>;
@@ -65,6 +67,11 @@ export class PgAuthStore implements AuthStore {
        ON CONFLICT (staff_id) DO UPDATE SET pin_hash = EXCLUDED.pin_hash, updated_at = now()`,
       [staffId, await hashPin(pin)],
     );
+  }
+
+  async hasPin(staffId: string) {
+    const r = await this.db.query('SELECT 1 FROM staff_credentials WHERE staff_id = $1', [staffId]);
+    return !!r.rowCount;
   }
 
   async createSession(staffId: string, now: Date) {
@@ -103,6 +110,10 @@ export class MemoryAuthStore implements AuthStore {
     const other = await this.staffForPin(pin);
     if (other && other !== staffId) throw new Error('Another staff member already uses that PIN');
     this.creds.set(staffId, await hashPin(pin));
+  }
+
+  async hasPin(staffId: string) {
+    return this.creds.has(staffId);
   }
 
   async createSession(staffId: string, now: Date) {

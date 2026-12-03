@@ -5,7 +5,7 @@ import { createLot, receiveLot, tradeToLot, updateLot, type LotPatch } from './b
 import { addProduct, cancelOrder, createOrder, createShow, receiveBatch, releaseShow, reserveForShow, orderTotal, setShelfPrice, type AddProductInput, type CreateOrderInput, type ReceiveInput } from './ledger';
 import { cancelJoin, finishJoin, startJoin } from './joinOnline';
 import { buyCard, type BuyCardInput } from './singles';
-import { addStaff, closeDay, setFloat } from './staff';
+import { addStaff, can, closeDay, setFloat } from './staff';
 import { payOrder, type PayInput } from './storeMoney';
 import { requestTrade, type TradeInput } from './trades';
 import { LedgerError, type LedgerState } from './types';
@@ -86,6 +86,9 @@ function exec(s: LedgerState, cmd: Command, at: string): CommandOutcome {
       return { state: r.state, result: { batchId: r.batchId } };
     }
     case 'order.create': {
+      // Selling a held box and selling with no tax are permissions of their own, not just of ringing up.
+      if (cmd.input.override && !can(s, 'override_hold')) throw new LedgerError('bad_state', 'A manager or the owner sells a box held for a show');
+      if (cmd.input.taxExempt !== undefined && !can(s, 'tax_exempt')) throw new LedgerError('bad_state', 'A manager or the owner rings up a sale with no tax');
       const r = createOrder(s, { ...cmd.input, at });
       return { state: r.state, result: { orderId: r.orderId, duplicate: r.duplicate } };
     }

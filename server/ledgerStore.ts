@@ -26,6 +26,34 @@ export class ConflictError extends Error {
 export interface LedgerStore {
   read(): Promise<Snapshot>;
   execute(cmd: Command, ctx: CommandContext, idempotencyKey: string): Promise<Executed>;
+  /**
+   * The stored answer for a key already used for this same request, before anything outside the ledger
+   * (a card charge) happens. Undefined for a new key; a conflict for a key used for a different request.
+   */
+  lookup(cmd: Pick<Command, 'name'> & { input?: unknown }, ctx: Pick<CommandContext, 'by'>, idempotencyKey: string): Promise<Replay | undefined>;
+}
+
+/** A stored answer, with the input the ledger ran, so a caller can check what it was for. */
+export type Replay = Executed & { input: unknown };
+
+/** JSON with keys sorted, so the same request reads the same however it was stored. */
+export function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(',')}]`;
+  if (v && typeof v === 'object') {
+    return `{${Object.keys(v)
+      .filter((k) => (v as Record<string, unknown>)[k] !== undefined)
+      .sort()
+      .map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`)
+      .join(',')}}`;
+  }
+  return JSON.stringify(v);
+}
+
+/** A replayed key must be the same request from the same person, or it's refused. */
+function sameRequest(stored: { name: string; input: unknown; by: string | null }, cmd: Pick<Command, 'name'> & { input?: unknown }, by: string | undefined) {
+  if (stored.name !== cmd.name) throw new ConflictError('That idempotency key was already used for a different command');
+  if ((stored.by ?? null) !== (by ?? null)) throw new ConflictError('That idempotency key was already used by someone else');
+  if (cmd.input !== undefined && canonical(stored.input) !== canonical(cmd.input)) throw new ConflictError('That idempotency key was already used for a different request');
 }
 
 const LOG_CAP = 500;
@@ -67,6 +95,17 @@ export class PgLedgerStore implements LedgerStore {
     return r;
   }
 
+  async lookup(cmd: Pick<Command, 'name'> & { input?: unknown }, ctx: Pick<CommandContext, 'by'>, key: string): Promise<Replay | undefined> {
+    const r = await this.db.query<{ name: string; input: unknown; actor_staff_id: string | null; result: CommandResult; version_after: number }>(
+      'SELECT name, input, actor_staff_id, result, version_after FROM command_journal WHERE idempotency_key = $1',
+      [key],
+    );
+    const row = r.rows[0];
+    if (!row) return undefined;
+    sameRequest({ name: row.name, input: row.input, by: row.actor_staff_id }, cmd, ctx.by);
+    return { version: row.version_after, result: row.result, replayed: true, input: row.input };
+  }
+
   async read(): Promise<Snapshot> {
     const r = await this.db.query<{ version: number; state: LedgerState }>(`SELECT version, state FROM ledger_head WHERE shop = 'main'`);
     if (!r.rows[0]) throw new ConflictError('The ledger has not been set up yet');
@@ -77,12 +116,12 @@ export class PgLedgerStore implements LedgerStore {
     return this.db.tx(async (q) => {
       const head = await q.query<{ version: number; state: LedgerState }>(`SELECT version, state FROM ledger_head WHERE shop = 'main' FOR UPDATE`);
       if (!head.rows[0]) throw new ConflictError('The ledger has not been set up yet');
-      const seen = await q.query<{ name: string; result: CommandResult; version_after: number }>(
-        'SELECT name, result, version_after FROM command_journal WHERE idempotency_key = $1',
+      const seen = await q.query<{ name: string; input: unknown; actor_staff_id: string | null; result: CommandResult; version_after: number }>(
+        'SELECT name, input, actor_staff_id, result, version_after FROM command_journal WHERE idempotency_key = $1',
         [key],
       );
       if (seen.rows[0]) {
-        if (seen.rows[0].name !== cmd.name) throw new ConflictError('That idempotency key was already used for a different command');
+        sameRequest({ name: seen.rows[0].name, input: seen.rows[0].input, by: seen.rows[0].actor_staff_id }, cmd, ctx.by);
         return { version: seen.rows[0].version_after, result: seen.rows[0].result, replayed: true };
       }
       const { version, state } = head.rows[0];
@@ -127,7 +166,7 @@ export async function replayJournal(db: Db): Promise<Snapshot> {
 
 export class MemoryLedgerStore implements LedgerStore {
   private version = 0;
-  private journal = new Map<string, { name: string; executed: Executed }>();
+  private journal = new Map<string, { name: string; input: unknown; by: string | null; executed: Executed }>();
   readonly fullLog: LogEntry[] = [];
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -137,12 +176,20 @@ export class MemoryLedgerStore implements LedgerStore {
     return { version: this.version, state: structuredClone(this.state) };
   }
 
+  async lookup(cmd: Pick<Command, 'name'> & { input?: unknown }, ctx: Pick<CommandContext, 'by'>, key: string): Promise<Replay | undefined> {
+    await this.queue;
+    const seen = this.journal.get(key);
+    if (!seen) return undefined;
+    sameRequest(seen, cmd, ctx.by);
+    return { ...seen.executed, replayed: true, input: seen.input };
+  }
+
   execute(cmd: Command, ctx: CommandContext, key: string): Promise<Executed> {
     // One at a time, like the row lock in Postgres.
     const run = this.queue.then(() => {
       const seen = this.journal.get(key);
       if (seen) {
-        if (seen.name !== cmd.name) throw new ConflictError('That idempotency key was already used for a different command');
+        sameRequest(seen, cmd, ctx.by);
         return { ...seen.executed, replayed: true };
       }
       const out = applyCommand(this.state, cmd, ctx);
@@ -150,7 +197,7 @@ export class MemoryLedgerStore implements LedgerStore {
       this.version += 1;
       this.fullLog.unshift(...out.newLog);
       const executed = { version: this.version, result: out.result, replayed: false };
-      this.journal.set(key, { name: cmd.name, executed });
+      this.journal.set(key, { name: cmd.name, input: structuredClone(cmd.input), by: ctx.by ?? null, executed });
       return executed;
     });
     this.queue = run.catch(() => {});

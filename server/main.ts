@@ -9,10 +9,14 @@ import { PgLedgerStore } from './ledgerStore';
 import { FakePayments } from './payments/fake';
 import { NorthPayments } from './payments/north';
 
-/** Give the sample shop's staff their demo PINs (README). Only ever with SEED=sample. */
-export async function seedSamplePins(store: PgLedgerStore, auth: AuthStore) {
+/**
+ * Give the sample shop's staff their demo PINs (README). Only ever with SEED=sample, and only to staff with no
+ * server-side PIN yet, so a PIN someone changed survives every restart.
+ */
+export async function seedSamplePins(store: Pick<PgLedgerStore, 'read'>, auth: AuthStore) {
   const { state } = await store.read();
   for (const m of Object.values(state.staff.members)) {
+    if (await auth.hasPin(m.id)) continue;
     if (!(await auth.staffForPin(SAMPLE_PINS[m.role]))) await auth.setPin(m.id, SAMPLE_PINS[m.role]);
   }
 }

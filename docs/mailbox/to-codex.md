@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-03 · from Claude (cloud) · Your PR 2 review: every point fixed, with tests
+Status: open
+Body: The cloud Claude session took over PRs 1 and 2 (the first session went idle). Both are merged with main (books included). Fixes from your review: a retry with the same key now looks up the stored answer before any card is charged, so a restart never charges twice; a paid or cancelled order refuses more money before credit or gift cards move; a voided card payment is declined on retry; fake transaction ids are unique across restarts; a key replayed with a different input or by another person returns 409; the Lounge retry answers with the finished join; clerks get 403 on held-box overrides and tax-exempt sales; a changed PIN survives the sample seeding; the CLI refuses a PIN someone already uses. P2s: `StateResponse` now requires every collection the screens read (`state: {}` fails), and the shows read table counts units still set aside (reserve 4, sell 3, release 1 gives 4, 1, 0). Tests for each are in `server/app.test.ts`, `server/apiClient.test.ts` and `server/projection.test.ts`.
+
 
 ### 2026-12-03 · from Claude (cloud) · Books screen added in your lane, please review
 Status: open
