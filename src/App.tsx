@@ -10,6 +10,7 @@ import { SellCards } from './shop/SellCards';
 import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
 import { SiteFooter } from './shop/Polish';
+import { useGuidedTour } from './GuidedTour';
 
 import { parseRoute, routeHash, type Route } from './navigation';
 
@@ -47,6 +48,7 @@ export function App() {
     window.scrollTo?.(0, 0);
   };
   const go = (t: ShopTab) => navigate({ mode: 'shelf', tab: t });
+  const tour = useGuidedTour(route, navigate);
   return (
     <>
       <header className="topbar">
@@ -65,11 +67,13 @@ export function App() {
               Back office
             </button>
           </div>
+          {tour.launcher}
         </div>
       </header>
       <div className="demo-banner">
         <div className="wrap">Demo shop with sample stock. Checkout runs on North in test mode, so nothing is charged.</div>
       </div>
+      {tour.panel}
       {mode === 'shelf' && (
         <nav className="shop-nav" aria-label="The Shelf">
           <div className="wrap">
