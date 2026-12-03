@@ -105,6 +105,7 @@ export {
   handleReply,
   importBankLines,
   importCustomers,
+  importGiftCards,
   importItems,
   importWhatnot,
   issueGiftCard,

@@ -10,7 +10,7 @@ import { cardCost } from './grading';
 import { inventoryValue } from './reports';
 import { taxReport } from './tax';
 import { shopDate } from './stages';
-import { LedgerError } from './types';
+import { LedgerError, OPENING_STOCK_REF } from './types';
 import type { LedgerState, Payment } from './types';
 
 // ---------------------------------------------------------------- chart of accounts
@@ -345,10 +345,11 @@ export function supplierBills(s: LedgerState): SupplierBill[] {
   return [...by.values()].filter((x) => x.cents > 0).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-type BatchKind = 'supplier' | 'buy_lot' | 'buy_card' | 'consigned' | 'ticket' | 'graded' | 'split';
+type BatchKind = 'opening' | 'supplier' | 'buy_lot' | 'buy_card' | 'consigned' | 'ticket' | 'graded' | 'split';
 function batchKind(s: LedgerState, b: LedgerState['batches'][string]): BatchKind {
   const p = s.products[b.productId];
   if (b.sourceBatchId) return 'split';
+  if (b.reference?.startsWith(OPENING_STOCK_REF)) return 'opening';
   if (p?.consignment || b.reference === 'consignment') return 'consigned';
   if (p?.ticketFor) return 'ticket';
   if (b.supplier?.startsWith('Graded by ')) return 'graded';
@@ -461,6 +462,7 @@ export function buildBooks(s: LedgerState): Books {
     const v = bt.unitCostCents * bt.qtyReceived;
     if (k === 'consigned' || k === 'ticket' || !v) continue;
     if (k === 'split') e(`bat-${bt.id}`, bt.receivedAt, 'adjust', 'Case split into boxes').dr('1200', v).cr('1250', v);
+    else if (k === 'opening') e(`bat-${bt.id}`, bt.receivedAt, 'opening', `Opening stock (${bt.reference!.slice(OPENING_STOCK_REF.length)})`).dr('1200', v).cr('3900', v);
     else if (k === 'supplier') e(`bat-${bt.id}`, bt.receivedAt, 'receive', `Received from ${bt.supplier ?? 'supplier'}${bt.reference ? ` (${bt.reference})` : ''}`).dr('1200', v).cr('2000', v);
     else if (k === 'buy_card') e(`bat-${bt.id}`, bt.receivedAt, 'buy', `Card bought, ${bt.reference}`).dr('1200', v).cr(bt.reference === 'cash' ? '1000' : '2200', v);
     else if (k === 'buy_lot') lotPaid.set(bt.reference ?? '', (lotPaid.get(bt.reference ?? '') ?? 0) + v);
@@ -499,7 +501,7 @@ export function buildBooks(s: LedgerState): Books {
 
   // Gift cards: money held for whoever has the card.
   for (const g of Object.values(s.giftCards)) {
-    e(`gft-${g.id}`, g.issuedAt, 'gift', `Gift card ${g.code} sold`).dr(g.soldVia === 'north' ? '1050' : g.soldVia === 'cash' ? '1000' : '6420', g.initialCents).cr('2210', g.initialCents);
+    e(`gft-${g.id}`, g.issuedAt, 'gift', g.soldVia === 'carried' ? `Gift card ${g.code} carried over` : `Gift card ${g.code} sold`).dr(g.soldVia === 'north' ? '1050' : g.soldVia === 'cash' ? '1000' : g.soldVia === 'carried' ? '3900' : '6420', g.initialCents).cr('2210', g.initialCents);
     for (const h of g.history) if (h.ref.startsWith('voided')) e(`gfv-${g.id}`, h.at, 'gift', `Gift card ${g.code} voided`).dr('2210', -h.cents).cr('4090', -h.cents);
   }
 

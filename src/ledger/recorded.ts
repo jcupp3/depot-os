@@ -98,6 +98,7 @@ export const markSubmissionSent = rec('markSubmissionSent', gradingM.markSubmiss
 export const recordGrades = rec('recordGrades', gradingM.recordGrades);
 export const removeCardFromSubmission = rec('removeCardFromSubmission', gradingM.removeCardFromSubmission);
 export const importCustomers = rec('importCustomers', importCsvM.importCustomers);
+export const importGiftCards = rec('importGiftCards', importCsvM.importGiftCards);
 export const importItems = rec('importItems', importCsvM.importItems);
 export const cancelJoin = rec('cancelJoin', joinOnlineM.cancelJoin);
 export const finishJoin = rec('finishJoin', joinOnlineM.finishJoin);
@@ -240,6 +241,7 @@ export const WRITES: Record<string, (s: any, ...args: any[]) => any> = {
   recordGrades: gradingM.recordGrades,
   removeCardFromSubmission: gradingM.removeCardFromSubmission,
   importCustomers: importCsvM.importCustomers,
+  importGiftCards: importCsvM.importGiftCards,
   importItems: importCsvM.importItems,
   cancelJoin: joinOnlineM.cancelJoin,
   finishJoin: joinOnlineM.finishJoin,

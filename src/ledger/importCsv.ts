@@ -5,7 +5,7 @@
 // Column names cover common exports (Square, spreadsheets). Add more names to the alias lists as real files arrive.
 import { findColumns, parseCents, readCsv } from './csv';
 import { findBySkuOrUpc, fmt, log, nextId } from './ledger';
-import { LedgerError, type CardInfo, type Condition, type Customer, type Grader, type LedgerState, type ProductKind } from './types';
+import { LedgerError, OPENING_STOCK_REF, type CardInfo, type Condition, type Customer, type Grader, type LedgerState, type ProductKind } from './types';
 
 type Problem = { row: number; reason: string };
 
@@ -137,7 +137,7 @@ export function importItems(state: LedgerState, preview: ItemPreview, at: string
   const receive = (productId: string, it: ItemRow) => {
     if (it.qty === 0) return;
     const id = nextId(s, 'bat');
-    s.batches[id] = { id, productId, receivedAt: at, qtyReceived: it.qty, unitCostCents: it.costCents!, supplier: it.supplier, reference: `Import: ${preview.fileName}` };
+    s.batches[id] = { id, productId, receivedAt: at, qtyReceived: it.qty, unitCostCents: it.costCents!, supplier: it.supplier, reference: `${OPENING_STOCK_REF}${preview.fileName}` };
     s.stock[id] = { available: it.qty, held: {}, reserved: {}, inspect: 0, damaged: 0 };
   };
   for (const it of preview.add) {
@@ -260,5 +260,101 @@ export function importCustomers(state: LedgerState, preview: CustomerPreview, at
   }
   const t = preview.totals;
   log(s, at, `Imported ${preview.fileName}: ${t.customers} customer${t.customers === 1 ? '' : 's'}, ${fmt(t.creditCents)} store credit carried over, ${t.members} member${t.members === 1 ? '' : 's'}`);
+  return { state: s, added: preview.add.length };
+}
+
+// ---------------------------------------------------------------- gift cards
+
+export const GIFT_COLUMNS = {
+  number: ['gift card number', 'card number', 'gan', 'gift card', 'code', 'number'],
+  balance: ['balance', 'current balance', 'remaining balance', 'amount'],
+  status: ['status', 'state'],
+  email: ['customer email', 'email', 'buyer email'],
+  phone: ['customer phone', 'phone', 'buyer phone'],
+} as const;
+
+export interface GiftRow {
+  row: number;
+  code: string;
+  balanceCents: number;
+  /** The customer it belongs to, when the file's email or phone matches one already in Depot. */
+  customerId?: string;
+}
+
+export interface GiftPreview {
+  fileName: string;
+  add: GiftRow[];
+  /** Rows left out on purpose, with why: empty cards and cards the old system turned off. */
+  skipped: Problem[];
+  problems: Problem[];
+  totals: { cards: number; owedCents: number; linked: number };
+}
+
+const normGift = (c: string) => c.replace(/[\s-]/g, '').toUpperCase();
+
+/**
+ * Read a gift card balance export (Square or a spreadsheet). Each card keeps its old number, so the plastic in a
+ * customer's wallet still works at Depot's counter. Cards with nothing left, or turned off in the old system, are
+ * skipped and listed; anything unreadable is a problem.
+ */
+export function previewGiftCards(state: LedgerState, text: string, fileName: string): GiftPreview {
+  const out: GiftPreview = { fileName, add: [], skipped: [], problems: [], totals: { cards: 0, owedCents: 0, linked: 0 } };
+  const rows = readCsv(text);
+  if (rows.length < 2) return { ...out, problems: [{ row: 1, reason: 'The file has no gift cards in it' }] };
+  const { cols, missing } = findColumns<keyof typeof GIFT_COLUMNS>(rows[0], GIFT_COLUMNS, ['number', 'balance']);
+  if (missing.length) return { ...out, problems: [{ row: 1, reason: `Missing columns: ${missing.join(', ')}` }] };
+  const cell = (r: string[], f: keyof typeof GIFT_COLUMNS) => (cols[f] === undefined ? '' : (r[cols[f]!] ?? '').trim());
+  const seen = new Map<string, string>();
+  for (const g of Object.values(state.giftCards)) seen.set(normGift(g.code), 'a card already in Depot');
+  const byEmail = new Map<string, string>();
+  const byPhone = new Map<string, string>();
+  for (const c of Object.values(state.customers)) {
+    if (c.email) byEmail.set(c.email.toLowerCase(), c.id);
+    if (c.phone) byPhone.set(phoneDigits(c.phone), c.id);
+  }
+
+  rows.slice(1).forEach((r, i) => {
+    const row = i + 2;
+    if (r.every((x) => !x.trim())) return;
+    const code = cell(r, 'number');
+    if (!code) return void out.problems.push({ row, reason: 'No gift card number' });
+    if (!/^[A-Za-z0-9 -]{4,32}$/.test(code)) return void out.problems.push({ row, reason: `Gift card number "${code}" has characters a scanner can't read` });
+    const balText = cell(r, 'balance');
+    const bal = parseCents(balText);
+    if (bal === null || bal < 0) return void out.problems.push({ row, reason: `${code}: balance "${balText}" is not an amount` });
+    const status = cell(r, 'status').toLowerCase();
+    if (status && !/^(active|activated|enabled|live|)$/.test(status)) return void out.skipped.push({ row, reason: `${code}: ${cell(r, 'status')} in the old system` });
+    if (bal === 0) return void out.skipped.push({ row, reason: `${code}: nothing left on it` });
+    if (seen.has(normGift(code))) return void out.problems.push({ row, reason: `${code}: same number as ${seen.get(normGift(code))}` });
+    seen.set(normGift(code), `row ${row}`);
+    const email = cell(r, 'email').toLowerCase();
+    const phone = phoneDigits(cell(r, 'phone'));
+    const customerId = (email && byEmail.get(email)) || (phone && byPhone.get(phone)) || undefined;
+    out.add.push({ row, code, balanceCents: bal, customerId });
+  });
+  for (const g of out.add) {
+    out.totals.cards += 1;
+    out.totals.owedCents += g.balanceCents;
+    if (g.customerId) out.totals.linked += 1;
+  }
+  return out;
+}
+
+/**
+ * Import a previewed gift card file. All or nothing. The balance is money the shop already owes, so it goes on the
+ * books against opening balances, not as a sale, and isn't held to the shop's top amount for new cards.
+ */
+export function importGiftCards(state: LedgerState, preview: GiftPreview, at: string): { state: LedgerState; added: number } {
+  if (preview.problems.length) throw new LedgerError('invalid', `Fix the ${preview.problems.length} problem${preview.problems.length === 1 ? '' : 's'} in the file first`);
+  const s = structuredClone(state);
+  const taken = new Set(Object.values(s.giftCards).map((g) => normGift(g.code)));
+  for (const g of preview.add) {
+    if (taken.has(normGift(g.code))) throw new LedgerError('bad_state', `${g.code} was added since the preview. Preview the file again.`);
+    if (g.customerId && !s.customers[g.customerId]) throw new LedgerError('bad_state', `The customer for ${g.code} is gone since the preview. Preview the file again.`);
+    const id = nextId(s, 'gft');
+    s.giftCards[id] = { id, code: g.code, issuedAt: at, initialCents: g.balanceCents, balanceCents: g.balanceCents, customerId: g.customerId, soldVia: 'carried', history: [{ at, cents: g.balanceCents, ref: `carried over from ${preview.fileName}` }], status: 'active' };
+  }
+  const t = preview.totals;
+  log(s, at, `Imported ${preview.fileName}: ${t.cards} gift card${t.cards === 1 ? '' : 's'} carrying ${fmt(t.owedCents)}`);
   return { state: s, added: preview.add.length };
 }

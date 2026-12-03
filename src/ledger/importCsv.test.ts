@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { importCustomers, importItems, previewCustomers, previewItems } from './importCsv';
+import { buildBooks, booksChecks, supplierBills, trialBalance } from './books';
+import { importCustomers, importGiftCards, importItems, previewCustomers, previewGiftCards, previewItems } from './importCsv';
+import { findGiftCard } from './storeMoney';
 import { addProduct, emptyLedger, stockOf } from './ledger';
 import { inventoryValue } from './reports';
 
@@ -72,7 +74,7 @@ describe('item import (BACKLOG 43)', () => {
     const prod = Object.values(state.products)[0];
     expect(prod.shelfPriceCents).toBe(12000);
     expect(stockOf(state, prod.id).available).toBe(4);
-    expect(Object.values(state.batches)[0]).toMatchObject({ unitCostCents: 8000, reference: 'Import: restock.csv' });
+    expect(Object.values(state.batches)[0]).toMatchObject({ unitCostCents: 8000, reference: 'Opening stock: restock.csv' });
   });
 
   it('reads singles and slabs, and refuses a slab with no grade', () => {
@@ -137,5 +139,60 @@ describe('customer import (BACKLOG 43)', () => {
     const first = importCustomers(emptyLedger(), previewCustomers(emptyLedger(), `${HEADC}\nSam,Sample,412-555-0101,,,,,`, 'a.csv'), at).state;
     const again = previewCustomers(first, `${HEADC}\nSam,Sample,4125550101,,,,,`, 'b.csv');
     expect(again.problems).toEqual([{ row: 2, reason: 'Sam Sample: same phone as Sam Sample (already in Depot)' }]);
+  });
+});
+
+describe('gift card import (Square move)', () => {
+  const HEADG = 'Gift Card Number,Balance,Status,Customer Email';
+
+  it('keeps each card number, skips empty and turned-off cards, and links the owner by email', () => {
+    const cust = importCustomers(emptyLedger(), previewCustomers(emptyLedger(), 'Name,Email\nSam Sample,sam@example.com', 'c.csv'), at).state;
+    const text = [HEADG, '7783 3200 0000 0001,$40.00,Active,sam@example.com', '7783320000000002,$0.00,Active,', '7783320000000003,$15.00,Deactivated,', '7783320000000004,12.50,,'].join('\n');
+    const p = previewGiftCards(cust, text, 'gift-cards.csv');
+    expect(p.problems).toEqual([]);
+    expect(p.skipped).toEqual([
+      { row: 3, reason: '7783320000000002: nothing left on it' },
+      { row: 4, reason: '7783320000000003: Deactivated in the old system' },
+    ]);
+    expect(p.totals).toEqual({ cards: 2, owedCents: 5250, linked: 1 });
+    const { state } = importGiftCards(cust, p, at);
+    const g = findGiftCard(state, '7783-3200-0000-0001')!;
+    expect(g).toMatchObject({ balanceCents: 4000, soldVia: 'carried', status: 'active' });
+    expect(state.customers[g.customerId!].name).toBe('Sam Sample');
+    expect(state.log[0].text).toBe('Imported gift-cards.csv: 2 gift cards carrying $52.50');
+  });
+
+  it('lists a bad balance or a repeated number and imports nothing', () => {
+    const text = [HEADG, '7783320000000001,forty,Active,', '7783320000000005,$5.00,Active,', '7783-3200-0000-0005,$6.00,Active,'].join('\n');
+    const p = previewGiftCards(emptyLedger(), text, 'g.csv');
+    expect(p.problems).toEqual([
+      { row: 2, reason: '7783320000000001: balance "forty" is not an amount' },
+      { row: 4, reason: '7783-3200-0000-0005: same number as row 3' },
+    ]);
+    expect(() => importGiftCards(emptyLedger(), p, at)).toThrow('Fix the 2 problems in the file first');
+    expect(previewGiftCards(emptyLedger(), 'Balance\n5', 'g.csv').problems).toEqual([{ row: 1, reason: 'Missing columns: number' }]);
+  });
+});
+
+describe('the whole move from Square lands in balanced books', () => {
+  it('books opening stock, carried credit and carried gift cards against opening balances, not as bills or sales', () => {
+    let s = emptyLedger();
+    s = importItems(s, previewItems(s, file500(), 'square-items.csv'), at).state;
+    s = importCustomers(s, previewCustomers(s, 'Name,Phone,Store Credit\nSam Sample,412-555-0101,$25.00\nRiley Sample,412-555-0102,$10.00', 'square-customers.csv'), at).state;
+    s = importGiftCards(s, previewGiftCards(s, 'Gift Card Number,Balance\n7783320000000001,$40.00\n7783320000000002,$12.50', 'square-gift-cards.csv'), at).state;
+    const books = buildBooks(s);
+    const failed = booksChecks(s, books, at).filter((c) => !c.ok && c.id !== 'bank');
+    expect(failed).toEqual([]);
+    // Nothing imported shows up as a bill to pay.
+    expect(supplierBills(s)).toEqual([]);
+    const tb = trialBalance(books);
+    expect(tb.debit).toBe(tb.credit);
+    const row = (code: string) => tb.rows.find((r) => r.code === code);
+    const stock = inventoryValue(s, at).costCents;
+    expect(row('1200')?.debit).toBe(stock);
+    expect(row('2200')?.credit).toBe(3500);
+    expect(row('2210')?.credit).toBe(5250);
+    expect(row('3900')?.credit).toBe(stock - 3500 - 5250 + s.staff.floatCents);
+    expect(row('2000')).toBeUndefined();
   });
 });

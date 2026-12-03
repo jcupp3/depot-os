@@ -57,6 +57,7 @@ export const WRITE_PERMS: Record<string, Perm> = {
   importWhatnot: 'close_day',
   importItems: 'keep_books',
   importCustomers: 'adjust_credit',
+  importGiftCards: 'keep_books',
   setOpeningChecking: 'keep_books',
   tagBankLine: 'keep_books',
   untagBankLine: 'keep_books',
