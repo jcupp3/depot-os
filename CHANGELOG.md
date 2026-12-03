@@ -12,6 +12,13 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Fix: the sample shop's "today so far" sales landed in the future in the first minutes after midnight, which failed the sealed-deal tests on main.
 - Not yet: Lounge renewals move the date but don't ring up the dues (BACKLOG 61). Real numbers need the shop's bank CSV, opening balance and the accountant's chart (to-jeff).
 
+## 2026-12-03 (architecture)
+- ADR-0004 target architecture and folder layout (layers: ledger, contract, API client, UI, server; one import direction). ADR-0005 shared zod contract. ADR-0006 Postgres with command journal, snapshot and read tables. ADR-0007 payments adapter, North test mode only. ADR-0008 server runtime (Node 22, Hono, pg, Vite SSR build). ADR-0009 quality gates and the proofs we accept. ADR-0001's "Next" section is superseded by 0004.
+- `docs/domain.md` finalised: every core entity with its interface, schema and read table; lifecycles; commands per workflow; reconciliation checks.
+- New `src/contract/` (zod 4.6.7): entity schemas locked to `src/ledger/types.ts` by compile-time tests, client command inputs (strict; no card results or clock from a browser), payments adapter types, API types. The whole sample shop parses against the schemas in a test.
+- New `src/ledger/commands.ts`: `runCommand(state, { name, input }, { at, by })`, the one entry point for writes, used by both the browser and the server. New `src/ledger/payouts.ts`: every payout (consignor, buy lot, card buy, event prize) as one derived list.
+- Lint: the ledger may not import zod or the contract; the contract may not import UI, API client or server code.
+
 ## 2026-12-03
 - Customer CRM, built from the patterns in Signature Vitality OS (code only, none of its data). Back office, Customers now opens on Today: who to reach out to and why, stage counts and automations ready to look over. Everyone gains stage and tag filters, search by phone, email, handle or tag, possible duplicates with merge, and the stage rules. Messages gains Saved lists (with a CSV of consented people only), Email look and Results. New Automations tab: welcome, win-back, store credit, birthday and renewal sequences that only draft; staff approve each batch. Customer card gains profile (how they found us, birthday, handles, referrer), tags, pinned notes and a full timeline.
 - Ledger: `stages.ts` and `crm.ts`, sample data in `crmSample.ts`. New optional fields on `Customer` and an optional `crm` block on the ledger, so saved data still loads; no `STORE_KEY` bump. Consent changes are now logged with how and when. Lists skip bounced emails. Merging customers keeps the stricter consent.

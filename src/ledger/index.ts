@@ -34,3 +34,5 @@ export * from './storeMoney';
 export * from './tax';
 export * from './trades';
 export * from './types';
+export * from './commands';
+export * from './payouts';

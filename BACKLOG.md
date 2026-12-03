@@ -86,6 +86,17 @@ Nothing here goes live or needs a real key. Build it so the demo keeps working w
 60. [x] **(Claude)** **Books.** Double-entry books from the ledger, bank CSV import with to-the-cent North and bill matching, P&L, month close and accountant exports, with checks that tie every balance to the shop's records. Done when the sample shop passes every check and a one-cent-off deposit is caught in a test.
 61. [ ] **(Claude)** **Lounge dues rung up.** `renew` and `enroll` move dates but record no payment, so dues never reach sales or the books. Ring dues up as an order on a non-stock dues item. Done when a renewal paid on North shows in the day close and the books.
 
+## H. Proof against real records (Claude, added 2026-12-02 by ADR-0009)
+
+Each needs a real file from Jeff (asked in `docs/mailbox/to-jeff.md`). Until then, build against made-up files in the same columns, marked sample.
+
+54. [ ] **(Claude)** **North settlement reconcile.** Read a North settlement report into `Settlement` (`src/contract/payments.ts`) and compare it to `daySheet` per business day: gross, count and fees. Done when a test per report file shows a match to the penny, and a mismatch names the transactions on one side only.
+55. [ ] **(Claude)** **Square history import.** Import Square's item sales and transactions exports as orders (channel counter, `externalId` from Square) through commands, with a preview and an error list. Done when imported days give the same gross, tax, discounts and refunds as Square's sales summary, per day, in a test.
+56. [ ] **(Claude)** **Square item and stock import.** The shop's Square item library and stock counts become items and opening lots. Done when item count and stock value match the export.
+57. [ ] **(Claude)** **Whatnot order export import.** Real column names from the shop's export (replaces the made-up file in item 30). Done when a show settles and its payout matches Whatnot's.
+58. [ ] **(Claude and Codex)** **Timed workflow script.** A written script for the five core workflows (sell, buy a collection, list a slab, run a Whatnot show, close the day), with a Playwright version that times each. Done when a staff member finishes all five without help and the times are logged in `docs/`.
+59. [ ] **(Codex)** **Screens move to commands.** Replace `run(state => fn(state, ...))` with `dispatch({ name, input })` from `src/store.ts`, one screen per PR, starting with the counter, buy desk, shows, Lounge join and end of day (ADR-0004). Done when no screen in those five calls a ledger write function directly.
+
 ## G. Ideas waiting on the shop
 
 Leave these until the shop gives what they need; list questions in CHANGELOG as you find them.
