@@ -1,3 +1,4 @@
+import type { BooksState } from './books';
 // Core types for the Depot OS ledger.
 // All money is integer cents. All quantities are whole units.
 // Depot OS is the system of record for orders and stock; the payment
@@ -566,6 +567,21 @@ export interface LedgerState {
   events: Record<string, StoreEvent>;
   /** Restock reports, staff drop notes and Depot's incoming stock. */
   drops: DropDeskState;
+  /** The shop's books: bank lines, how they're sorted, bills and closed months. */
+  books?: BooksState;
+  /** Every change to a customer's store credit, so the books can tie out. Older saved demos start without it. */
+  creditLog?: CreditMove[];
+}
+
+export type CreditKind = 'spend' | 'layaway' | 'consign' | 'buy' | 'prize' | 'reward' | 'manual';
+
+export interface CreditMove {
+  at: string;
+  customerId: string;
+  /** Positive adds credit, negative uses it. */
+  cents: number;
+  reason: string;
+  kind: CreditKind;
 }
 
 export interface EventEntry {
@@ -664,8 +680,8 @@ export interface GiftCard {
   initialCents: number;
   balanceCents: number;
   customerId?: string;
-  /** How the card was paid for when it was sold. */
-  soldVia: 'north' | 'cash' | 'promo';
+  /** How the card was paid for when it was sold. 'carried' is a card brought over from the old system: money already owed. */
+  soldVia: 'north' | 'cash' | 'promo' | 'carried';
   history: { at: string; cents: number; ref: string }[];
   status: 'active' | 'void';
 }
@@ -903,6 +919,9 @@ export interface TradeRequest {
   /** The spreadsheet the customer uploaded, if the list came from one. */
   file?: string;
 }
+
+/** Stock brought in by an import from the old system starts with this reference. It is opening stock, not a supplier bill. */
+export const OPENING_STOCK_REF = 'Opening stock: ';
 
 export class LedgerError extends Error {
   constructor(

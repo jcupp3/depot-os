@@ -17,6 +17,7 @@ import { BuyDesk } from './BuyDesk';
 import { lateSubmissions } from '../ledger';
 import { SlabList } from './SlabList';
 import { DealFinder } from './DealFinder';
+import { HotListPanel } from './HotList';
 import { slabBoard } from '../ledger';
 
 type Props = ViewProps & { go: Go; nav: Nav };
@@ -105,6 +106,7 @@ export function Singles({ s, run, go, nav }: Props) {
           ['deals', 'Deal finder'],
         ]}
       />
+      {tab === 'case' && <HotListPanel s={s} onOpen={setOpen} onAsks={() => setTab('slabs')} />}
       {tab === 'case' && (
         <section className="panel flush">
           <div className="list">

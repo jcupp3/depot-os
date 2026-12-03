@@ -2,6 +2,7 @@
 // Nothing here talks to a network. Payment processors (North) and channels
 // (Whatnot) feed results in through recordPayment / external ids.
 
+import { shopDay } from './shopTime';
 import { startingProgram } from './membershipDefaults';
 import { sampleBuyRates } from './bulkDefaults';
 import {
@@ -655,7 +656,7 @@ export function recordReturn(state: LedgerState, input: ReturnInput): { state: L
  */
 export function refundMethod(order: Order, now: string): 'void' | 'refund' {
   if (!order.paidAt) return 'refund';
-  return order.paidAt.slice(0, 10) === now.slice(0, 10) ? 'void' : 'refund';
+  return shopDay(order.paidAt) === shopDay(now) ? 'void' : 'refund';
 }
 
 export function resolveInspect(state: LedgerState, batchId: string, qty: number, to: 'available' | 'damaged', at: string): LedgerState {

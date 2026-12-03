@@ -1,5 +1,8 @@
 node_modules
 dist
+dist-server
 .env*
 *.local
 demo-build.html
+test-results
+playwright-report

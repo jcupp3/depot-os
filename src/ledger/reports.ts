@@ -1,6 +1,7 @@
 // Owner reports: what's on hand, what money is tied up, and what each channel kept.
 
 import { batchesFor, orderSubtotal, stockOf } from './ledger';
+import { shopDay } from './shopTime';
 import { onFirstLook } from './slabBuyers';
 import { Channel, LedgerState } from './types';
 
@@ -192,7 +193,7 @@ export function shopCatalog(s: LedgerState, now = new Date().toISOString()): Sho
     .filter((p) => p.active && !p.ticketFor && !onFirstLook(s, p.id, now))
     .map((p) => {
       const a = stockOf(s, p.id).available;
-      const upcoming = !!p.releaseDate && p.releaseDate > now.slice(0, 10);
+      const upcoming = !!p.releaseDate && p.releaseDate > shopDay(now);
       const availability: ShopItem['availability'] = paused
         ? 'paused'
         : upcoming && a === 0

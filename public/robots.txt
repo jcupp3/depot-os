@@ -1,3 +1,4 @@
 User-agent: *
-Allow: /
-# Add a Sitemap: line once the shop has its domain.
+Disallow: /
+# The demo stays out of search results. When the shop's real domain goes live, set ALLOW_INDEXING=1 on Railway
+# and change this file to "Allow: /" with a Sitemap: line, in the same PR.
