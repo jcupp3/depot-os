@@ -680,8 +680,8 @@ export interface GiftCard {
   initialCents: number;
   balanceCents: number;
   customerId?: string;
-  /** How the card was paid for when it was sold. */
-  soldVia: 'north' | 'cash' | 'promo';
+  /** How the card was paid for when it was sold. 'carried' is a card brought over from the old system: money already owed. */
+  soldVia: 'north' | 'cash' | 'promo' | 'carried';
   history: { at: string; cents: number; ref: string }[];
   status: 'active' | 'void';
 }
@@ -919,6 +919,9 @@ export interface TradeRequest {
   /** The spreadsheet the customer uploaded, if the list came from one. */
   file?: string;
 }
+
+/** Stock brought in by an import from the old system starts with this reference. It is opening stock, not a supplier bill. */
+export const OPENING_STOCK_REF = 'Opening stock: ';
 
 export class LedgerError extends Error {
   constructor(

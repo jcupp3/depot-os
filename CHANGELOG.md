@@ -2,6 +2,16 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (CSV import and the Square move)
+- Close and staff gets a **Bring records over** tab: three steps (items and stock, customers, gift card balances), each with where to find the file in Square, an example file to download, and a preview listing every row it can't read before anything is saved.
+- Gift card balances import (`previewGiftCards`, `importGiftCards`): each card keeps its Square number so it still scans at the counter. Empty and turned-off cards are left out and listed. A matching email or phone links the card to a customer already in Depot.
+- Books fix: stock brought in by an import was booked as a bill owed to the supplier. It is now opening stock against Opening balances, and gift cards carried over book the same way, so the accountant sees opening entries and no fake bills. A test imports items, customers and gift cards and checks every books check stays green.
+- `docs/SQUARE-CUTOVER.md`: the plan for the day the shop stops ringing sales in Square.
+- BACKLOG 43: `src/ledger/importCsv.ts` previews and imports items and customers from CSV, all or nothing, with every bad row listed by number.
+  - Items: SKU, name and price, plus optional barcode, category, cost, quantity, vendor and card fields for singles and slabs. A new SKU becomes an item with an opening lot at its cost; a known SKU gets a new lot and keeps its price. Stock without a cost is refused, so profit stays right.
+  - Customers: name or first and last, phone, email, carried-over store credit (a balance, not a sale), member flag, and consent only where the file says yes, recorded with the file it came from. Duplicate phones and emails are listed, whether earlier in the file or already in Depot.
+  - A made-up 500-row file imports in a test in well under a second, in one pass.
+
 ## 2026-12-03 (Whatnot import and North reconcile)
 - BACKLOG 30: `src/ledger/whatnot.ts` reads a Whatnot order export into a preview (orders, totals, estimated payout, skipped cancelled rows, problems by row number, warnings when more sold than was held), then imports it all or nothing: one paid Whatnot order per Whatnot order, from the show's held stock. A repeat import does nothing. A SKU that doesn't match is a problem, never a guess by name. Made-up sample file in `src/ledger/fixtures/`.
 - BACKLOG 54 (sample data only, waiting on a real North report): `src/ledger/reconcile.ts` matches every North card payment and refund in a shop day to North's settlement by transaction id, gift cards by amount. It reports balanced or names each transaction found on one side only or with a different amount. Also reads North's report (all rows or nothing) and fills each sale's card fee from it.
