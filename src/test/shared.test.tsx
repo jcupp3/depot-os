@@ -30,6 +30,9 @@ function fakeServer() {
     },
     state: async () => ({ version: srv.version, state: structuredClone(srv.state) }),
     head: async () => srv.version,
+    audit: async () => ({ entries: [], next: null }),
+    backups: async () => ({ backups: [], keep: 30 }),
+    takeBackup: async () => ({ backups: [], keep: 30 }),
     command: async (name, input) => {
       if (name !== 'ledger.apply') throw new Error(`stand-in has no ${name}`);
       const i = input as { baseVersion: number };

@@ -19,6 +19,7 @@ export * from './ledger';
 export * from './marketing';
 export * from './membership';
 export * from './membershipDefaults';
+export * from './receipt';
 export * from './reports';
 export * from './sample';
 export * from './sealedDeals';
