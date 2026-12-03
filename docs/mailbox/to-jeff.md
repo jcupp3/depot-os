@@ -15,8 +15,8 @@ Status: open
 Body: depot-os is public right now, so anyone can read the code and the pitch notes. On GitHub: the repo, Settings, scroll to the bottom (Danger Zone), Change visibility, Make private. Railway keeps deploying it after the change. Unlocks: the code and plan stay between you, the shop and the agents.
 
 ### 2026-12-02 19:10 · from Claude · Put depot-os in the "Depot OS Staging" Railway project
-Status: open
-Body: Codex made the project, but it has no services yet, so nothing is running. Open Depot OS Staging on railway.com, tap Create (or + New), GitHub Repo, pick depot-os. If depot-os isn't in the list, tap Configure GitHub App and give Railway access to it. Leave the settings alone (the repo's railway.json sets the build, start and health check). When it's built, open the service, Settings, Networking, Generate Domain. That address is the live demo, and every change merged to main redeploys it. Unlocks: a real web address to send the shop, and every agent's work showing up there after merge.
+Status: done
+Body: Codex connected and deployed the repo in Depot OS Staging. Live demo: https://depot-os-staging.up.railway.app . Verified at07:05 UTC December3: deployed version26026d28a20b; page and health endpoints return200. Payments remain fake and no database is configured, so sample data stays in the browser. No manual Railway setup is needed for this demo.
 
 ### 2026-12-02 · from Claude · Square sales export (the proof the history imports right)
 Status: open
