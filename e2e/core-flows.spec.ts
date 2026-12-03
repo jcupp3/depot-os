@@ -1,6 +1,6 @@
 // The four flows ADR-0009 names: checkout, trade-in, Lounge join, close-of-day count.
 // Each test starts with an empty browser, so the demo builds a fresh sample shop.
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { expectToast, ledger, officeTab, openOffice, openShop } from './helpers';
 
 type Order = { channel: string; status: string; payment?: { processor: string; amountCents: number } };
@@ -71,24 +71,38 @@ test('Lounge join: a shopper joins and pays the first month on North (test)', as
   expect(dues[0].payment).toMatchObject({ processor: 'north', amountCents: plan.priceCents, transactionId: `test_${dues[0].id}` });
 });
 
-test('close-of-day count: count the drawer to even and close the day', async ({ page }) => {
+type Close = { date: string; overShortCents: number; countedCashCents: number };
+
+/** Count the drawer to exactly what the sheet expects, close the day, and return the saved close for that shop day. */
+async function closeToEven(page: Page, shopDay: string): Promise<{ close: Close; counted: string }> {
   await openOffice(page);
   await officeTab(page, /^Close and staff/);
   const count = page.getByLabel(/Cash counted in the drawer/);
   await count.fill('0');
   const diff = (await page.getByText(/^(Short|Over) \$[\d,.]+\.$|^Even\.$/).first().textContent())!;
   // Start from zero, then count exactly what the sheet expects.
-  const expected = diff === 'Even.' ? '0' : diff.replace(/^(Short|Over) \$/, '').replace(/[.,]$/, '').replace(/,/g, '');
-  await count.fill(expected);
+  const counted = diff === 'Even.' ? '0' : diff.replace(/^(Short|Over) \$/, '').replace(/[.,]$/, '').replace(/,/g, '');
+  await count.fill(counted);
   await expect(page.getByText('Even.', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Close the day', exact: true }).last().click();
   await expectToast(page, /Day closed/);
+  const saved = async () => ((await ledger(page)).staff.closes as Close[]).find((c) => c.date === shopDay);
+  await expect.poll(saved).toBeTruthy();
+  return { close: (await saved())!, counted };
+}
+
+test('close-of-day count: count the drawer to even and close the day', async ({ page }) => {
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
-  type Close = { date: string; overShortCents: number; countedCashCents: number };
-  const todays = async () => ((await ledger(page)).staff.closes as Close[]).find((c) => c.date === today);
-  await expect.poll(todays).toBeTruthy();
-  const close = (await todays())!;
+  const { close, counted } = await closeToEven(page, today);
   expect(close.overShortCents).toBe(0);
-  expect(close.countedCashCents).toBe(Math.round(Number(expected) * 100));
+  expect(close.countedCashCents).toBe(Math.round(Number(counted) * 100));
   await expect(page.getByText(/Counted \$[\d,.]+ at .*, even/)).toBeVisible();
+});
+
+test('close-of-day count at 8 pm Eastern saves the shop day, not the UTC date', async ({ page }) => {
+  // 8 pm on Dec 2 in Pittsburgh is already Dec 3 in UTC.
+  await page.clock.setFixedTime(new Date('2026-12-03T01:00:00Z'));
+  const { close } = await closeToEven(page, '2026-12-02');
+  expect(close.overShortCents).toBe(0);
+  expect(((await ledger(page)).staff.closes as Close[]).some((c) => c.date === '2026-12-03')).toBe(false);
 });
