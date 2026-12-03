@@ -131,6 +131,17 @@ describe.skipIf(!url)('Postgres', () => {
       expect(sales.rows.find((r) => r.id === o.id)!.total_cents).toBe(orderTotal(o));
     });
 
+    it('saves shared-ledger changes, refusing one made on an older copy', async () => {
+      const { version } = await store.read();
+      const calls = [{ fn: 'setShelfPrice', args: [productId, 15999, at(20)] }];
+      await expect(store.execute({ name: 'ledger.apply', input: { baseVersion: version - 1, calls, perms: [] } }, { at: at(20), by: ownerId }, 'k-stale')).rejects.toThrow(/saved a change first/);
+      const ok = await store.execute({ name: 'ledger.apply', input: { baseVersion: version, calls, perms: ['reprice'] } }, { at: at(20), by: ownerId }, 'k-apply');
+      expect(ok.version).toBe(version + 1);
+      expect((await store.read()).state.products[productId].shelfPriceCents).toBe(15999);
+      const items = await db.query<{ shelf_price_cents: number }>('SELECT shelf_price_cents FROM items WHERE id = $1', [productId]);
+      expect(items.rows[0].shelf_price_cents).toBe(15999);
+    });
+
     it('replaying the journal from genesis gives the stored snapshot', async () => {
       const replayed = await replayJournal(db);
       const stored = await store.read();

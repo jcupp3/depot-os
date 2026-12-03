@@ -23,6 +23,19 @@ export class ConflictError extends Error {
   }
 }
 
+/** A shared-ledger change made on an older copy: another device saved first. */
+export class StaleError extends Error {
+  constructor(public version: number) {
+    super('Another device saved a change first. Yours was not saved. Check the screen and try again.');
+    this.name = 'StaleError';
+  }
+}
+
+/** Shared-ledger changes are recorded against a copy; refuse one made on an older copy than the head. */
+function checkBase(cmd: Command, version: number) {
+  if (cmd.name === 'ledger.apply' && cmd.input.baseVersion !== version) throw new StaleError(version);
+}
+
 export interface LedgerStore {
   read(): Promise<Snapshot>;
   execute(cmd: Command, ctx: CommandContext, idempotencyKey: string): Promise<Executed>;
@@ -125,6 +138,7 @@ export class PgLedgerStore implements LedgerStore {
         return { version: seen.rows[0].version_after, result: seen.rows[0].result, replayed: true };
       }
       const { version, state } = head.rows[0];
+      checkBase(cmd, version);
       const out = applyCommand(state, cmd, ctx);
       const next = version + 1;
       await q.query(`UPDATE ledger_head SET version = $1, shape = $2, state = $3::jsonb, updated_at = now() WHERE shop = 'main'`, [next, out.state.version, JSON.stringify(out.state)]);
@@ -192,6 +206,7 @@ export class MemoryLedgerStore implements LedgerStore {
         sameRequest(seen, cmd, ctx.by);
         return { ...seen.executed, replayed: true };
       }
+      checkBase(cmd, this.version);
       const out = applyCommand(this.state, cmd, ctx);
       this.state = out.state;
       this.version += 1;

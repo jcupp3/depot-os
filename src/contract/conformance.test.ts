@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import type * as L from '../ledger';
-import type { ClientCommandInput } from './commands';
+import type { ClientCommandInput, PERMS } from './commands';
 import type * as S from './entities';
 
 type Same<A, B> = (<T>() => T extends A ? 1 : 2) extends <T>() => T extends B ? 1 : 2 ? true : false;
@@ -66,6 +66,8 @@ lock<Fits<ClientCommandInput<'show.release'>, L.CommandInputs['show.release']>>(
 lock<Fits<ClientCommandInput<'lounge.join'>, L.CommandInputs['lounge.startJoin']>>(true);
 lock<Fits<ClientCommandInput<'day.close'>, L.CommandInputs['day.close']>>(true);
 lock<Fits<ClientCommandInput<'day.setFloat'>, L.CommandInputs['day.setFloat']>>(true);
+lock<Fits<ClientCommandInput<'ledger.apply'>, L.CommandInputs['ledger.apply']>>(true);
+lock<Same<(typeof PERMS)[number], L.Perm>>(true);
 
 describe('contract conformance', () => {
   it('is checked by the compiler', () => {
