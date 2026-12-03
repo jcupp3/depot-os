@@ -2,6 +2,10 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (Home event date badges)
+
+- Home event badges grow to fit the month label, day and weekday as visitors enlarge text. Built-browser checks at 390px and 1280px verified all three labels at 100%, 150% and 200% text size. At 390px with 200% text the page as a whole still measured 397px wide.
+
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
