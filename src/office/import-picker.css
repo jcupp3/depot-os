@@ -1,0 +1,16 @@
+.import-picker {
+  position: relative;
+}
+
+.import-picker:focus-within {
+  outline: 2px solid var(--gold-ink);
+  outline-offset: 2px;
+}
+
+.import-file-status {
+  overflow-wrap: anywhere;
+}
+
+.import-file-status[role="alert"] {
+  color: var(--bad);
+}
