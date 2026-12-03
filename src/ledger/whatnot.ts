@@ -84,7 +84,6 @@ export function whatnotDate(text: string): string | null {
   }
   if (!parts) return null;
   const [y, mo, d, h, mi, se] = parts;
-  if (mo < 1 || mo > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 59) return null;
   return shopTimeToIso(y, mo, d, h, mi, se);
 }
 
@@ -104,8 +103,13 @@ export function previewWhatnot(state: LedgerState, showId: string, text: string,
   const out: WhatnotPreview = { ...empty, sales: [], skipped: [], problems: [], warnings: [], repeats: [] };
   const sales = new Map<string, WhatnotSale>();
   const cell = (r: string[], f: Field) => (cols[f] === undefined ? '' : (r[cols[f]!] ?? ''));
-  const money = (r: string[], f: Field, row: number, what: string): number | null => {
-    const raw = cell(r, f);
+  // A blank optional fee is zero. A blank sold price is a problem: a $0 sale would take the card off the shelf for nothing.
+  const money = (r: string[], f: Field, row: number, what: string, required = false): number | null => {
+    const raw = cell(r, f).trim();
+    if (required && raw === '') {
+      out.problems.push({ row, reason: `${what} is blank` });
+      return null;
+    }
     if (cols[f] === undefined || raw === '') return 0;
     const c = parseCents(raw);
     if (c === null) out.problems.push({ row, reason: `${what} "${raw}" is not an amount` });
@@ -132,7 +136,7 @@ export function previewWhatnot(state: LedgerState, showId: string, text: string,
     // A SKU that doesn't match is a problem, never a guess by name. Names are used only when the row has no SKU.
     const productId = sku ? bySku.get(sku) : title ? byName.get(title) : undefined;
     if (!productId) return void out.problems.push({ row, reason: sku ? `No Depot item with SKU "${cell(r, 'sku')}"` : `No Depot item named "${cell(r, 'title')}" (the row has no SKU)` });
-    const price = money(r, 'price', row, 'Sold price');
+    const price = money(r, 'price', row, 'Sold price', true);
     const ship = money(r, 'shippingPaid', row, 'Shipping paid');
     const commission = money(r, 'commission', row, 'Commission');
     const processing = money(r, 'processing', row, 'Processing fee');

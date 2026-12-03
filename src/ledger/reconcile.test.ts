@@ -8,7 +8,7 @@ import NORTH from './fixtures/north-settlement.SAMPLE.csv?raw';
 import type { LedgerState } from './types';
 
 const DAY = '2026-11-28';
-const t = (h: number, m: number) => shopTimeToIso(2026, 11, 28, h, m);
+const t = (h: number, m: number) => shopTimeToIso(2026, 11, 28, h, m)!;
 
 /** A made-up day: three card sales (one at 8:30 pm), a gift card sold on a card, a cash sale and a card refund. */
 function day(): LedgerState {
@@ -108,5 +108,18 @@ describe('North settlement reconcile (BACKLOG 54)', () => {
     expect(parseNorthSettlement(bad).problems).toEqual([{ row: 2, reason: 'Amount "lots" is not an amount' }]);
     expect(() => readNorthSettlement(bad)).toThrow(/1 bad row: row 2/);
     expect(parseNorthSettlement('Name,Price\nx,1\n').problems[0].reason).toMatch(/Missing columns/);
+  });
+
+  it('refuses an impossible business date', () => {
+    const bad = NORTH.replace('B-20261128-01,2026-11-28,', 'B-20261128-01,2026-02-30,');
+    expect(parseNorthSettlement(bad).problems).toContainEqual({ row: 2, reason: 'Business date "2026-02-30" is not a date' });
+  });
+
+  it('refuses a batch that claims two business days, so it can never balance under the wrong day', () => {
+    const lines = NORTH.split('\r\n');
+    lines[2] = lines[2].replace(',2026-11-28,', ',2026-11-29,');
+    const mixed = lines.join('\r\n');
+    expect(parseNorthSettlement(mixed).problems).toEqual([{ row: 3, reason: 'Batch B-20261128-01 is on 2026-11-28 and also on 2026-11-29' }]);
+    expect(() => readNorthSettlement(mixed)).toThrow(/1 bad row: row 3/);
   });
 });

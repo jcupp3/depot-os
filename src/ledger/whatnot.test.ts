@@ -49,6 +49,17 @@ describe('CSV and money reading', () => {
     expect(whatnotDate('13/40/2026')).toBeNull();
     expect(shopTimeToIso(2026, 3, 8, 3, 30)).toBe('2026-03-08T07:30:00.000Z');
   });
+  it('refuses times that never happened, and takes the earlier of a repeated hour', () => {
+    expect(whatnotDate('2026-02-30 12:00')).toBeNull();
+    expect(whatnotDate('2/29/2026')).toBeNull();
+    expect(whatnotDate('2028-02-29 12:00')).toBe('2028-02-29T17:00:00.000Z');
+    // Clocks spring forward at 2 am on Mar 8, 2026: 2:30 am does not exist in Pittsburgh.
+    expect(whatnotDate('2026-03-08 02:30')).toBeNull();
+    expect(shopTimeToIso(2026, 3, 8, 1, 59)).toBe('2026-03-08T06:59:00.000Z');
+    // Clocks fall back at 2 am on Nov 1, 2026: 1:30 am happens twice. Daylight time (the first) is taken.
+    expect(whatnotDate('2026-11-01 01:30')).toBe('2026-11-01T05:30:00.000Z');
+    expect(whatnotDate('2026-11-01 02:30')).toBe('2026-11-01T07:30:00.000Z');
+  });
 });
 
 describe('Whatnot import', () => {
@@ -115,6 +126,17 @@ describe('Whatnot import', () => {
       { row: 5, reason: 'Sold price "sixty" is not an amount' },
     ]);
     expect(() => importWhatnot(s, p)).toThrow(/Fix the 2 problems/);
+  });
+
+  it('a blank sold price is a problem, not a $0 sale, and nothing imports', () => {
+    const { s, showId, box } = shop();
+    const blank = SAMPLE.replace('$142.00', '');
+    const p = previewWhatnot(s, showId, blank, 'blank.csv');
+    expect(p.problems).toEqual([{ row: 2, reason: 'Sold price is blank' }]);
+    expect(() => importWhatnot(s, p)).toThrow();
+    expect(stockOf(s, box).reserved).toBe(2);
+    // An explicit zero is a real price (a giveaway) and is read as one.
+    expect(previewWhatnot(s, showId, SAMPLE.replace('$142.00', '$0.00'), 'zero.csv').problems).toEqual([]);
   });
 
   it('matches by name only when a row has no SKU', () => {

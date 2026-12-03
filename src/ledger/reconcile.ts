@@ -6,7 +6,7 @@
 // The settlement shape matches `Settlement` in src/contract/payments.ts.
 import { findColumns, parseCents, readCsv } from './csv';
 import { fmt, setPaymentFee } from './ledger';
-import { shopDay } from './shopTime';
+import { isDayString, shopDay } from './shopTime';
 import { LedgerError, type LedgerState } from './types';
 import { whatnotDate } from './whatnot';
 
@@ -203,7 +203,8 @@ export function parseNorthSettlement(text: string): { batches: SettlementBatch[]
   rows.slice(1).forEach((r, i) => {
     const row = i + 2;
     const date = cell(r, 'businessDate');
-    const businessDate = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : whatnotDate(date) ? shopDay(whatnotDate(date)!) : null;
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? null : whatnotDate(date);
+    const businessDate = isDayString(date) ? date : parsed ? shopDay(parsed) : null;
     if (!businessDate) return void problems.push({ row, reason: `Business date "${date}" is not a date` });
     const transactionId = cell(r, 'transactionId');
     if (!transactionId) return void problems.push({ row, reason: 'No transaction id' });
@@ -217,6 +218,8 @@ export function parseNorthSettlement(text: string): { batches: SettlementBatch[]
     const at = (time && whatnotDate(time.includes('-') || time.includes('/') ? time : `${businessDate} ${time}`)) || `${businessDate}T12:00:00.000Z`;
     const batchId = cell(r, 'batchId') || `north-${businessDate}`;
     let b = batches.get(batchId);
+    // One batch is one business day. A batch id seen again on another day would be reported under the wrong day.
+    if (b && b.businessDate !== businessDate) return void problems.push({ row, reason: `Batch ${batchId} is on ${b.businessDate} and also on ${businessDate}` });
     if (!b) {
       b = { batchId, businessDate, depositDate: cell(r, 'depositDate') || undefined, count: 0, grossCents: 0, feeCents: 0, netCents: 0, transactions: [] };
       batches.set(batchId, b);

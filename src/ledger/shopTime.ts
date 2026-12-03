@@ -14,14 +14,30 @@ export function shopDay(iso: string): string {
 
 const wallFmt = new Intl.DateTimeFormat('en-US', { timeZone: SHOP_TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
-/** Wall-clock time in the shop to a UTC timestamp, daylight saving included. */
-export function shopTimeToIso(y: number, mo: number, d: number, h: number, mi: number, se = 0): string {
+/** A real calendar day: no Feb 30, no month 13. */
+export function isCalendarDay(y: number, mo: number, d: number): boolean {
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return Number.isInteger(y) && t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+}
+
+/** A YYYY-MM-DD string that is a real calendar day. */
+export const isDayString = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && isCalendarDay(+s.slice(0, 4), +s.slice(5, 7), +s.slice(8, 10));
+
+/**
+ * Wall-clock time in the shop to a UTC timestamp, daylight saving included. Null for a time that never happened:
+ * an impossible date, or the hour skipped when clocks spring forward (2:30 am on the second Sunday of March).
+ * In the hour that repeats when clocks fall back, the earlier one (daylight time) is taken, because that is the
+ * one a till printing local time without a zone shows first.
+ */
+export function shopTimeToIso(y: number, mo: number, d: number, h: number, mi: number, se = 0): string | null {
+  if (!isCalendarDay(y, mo, d) || h < 0 || h > 23 || mi < 0 || mi > 59 || se < 0 || se > 59) return null;
   const wall = Date.UTC(y, mo - 1, d, h, mi, se);
   const asShop = (ms: number) => {
     const p = Object.fromEntries(wallFmt.formatToParts(new Date(ms)).map((x) => [x.type, x.value]));
     return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second);
   };
-  let guess = wall;
-  for (let i = 0; i < 2; i++) guess = wall - (asShop(guess) - guess);
-  return new Date(guess).toISOString();
+  // The zone's offset half a day either side covers both offsets around any change.
+  const offsets = new Set([-12, 12].map((hrs) => asShop(wall + hrs * 3600_000) - (wall + hrs * 3600_000)));
+  const hits = [...offsets].map((off) => wall - off).filter((ms) => asShop(ms) === wall);
+  return hits.length ? new Date(Math.min(...hits)).toISOString() : null;
 }
