@@ -3,3 +3,16 @@
   margin: 0;
   border: 0;
 }
+
+.counter-notice-outlet:empty {
+  display: none;
+}
+
+.counter-notice-outlet .toast {
+  position: static;
+  max-width: none;
+  margin-block-end: 8px;
+  transform: none;
+  box-shadow: none;
+  overflow-wrap: anywhere;
+}

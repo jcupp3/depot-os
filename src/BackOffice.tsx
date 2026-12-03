@@ -1,6 +1,7 @@
 // The owner's side: every screen reads and writes the same ledger as The Shelf.
 import { WhatnotImportBox } from './office/WhatnotImport';
 import { useSharedLedger } from './shared';
+import { CounterNoticeOutlet } from './office/CounterNotice';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './office/counter-terminal.css';
 import { can, guarded } from './ledger';
@@ -593,6 +594,7 @@ export function Counter({ s, run }: Props) {
         </div>
 
         <aside className="cart">
+          {busy && order && <CounterNoticeOutlet />}
           {busy && order ? (
             <fieldset className="terminal counter-terminal" disabled={pending !== null} aria-label="Payment actions">
               <span className="muted small">North terminal, test mode · order {order.number}</span>

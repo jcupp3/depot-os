@@ -11,6 +11,7 @@ import { TAB_TITLES, type ShopTab } from './shop/storeInfo';
 import { useLedger } from './store';
 import { SharedContext, useShared } from './shared';
 import { Connecting, StaffSignIn } from './office/SignIn';
+import { CounterNoticeProvider } from './office/CounterNotice';
 import { SiteFooter } from './shop/Polish';
 
 type Mode = 'shelf' | 'office';
@@ -34,7 +35,7 @@ export function App() {
     if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
   };
   return (
-    <>
+    <CounterNoticeProvider toast={toast}>
       <header className="topbar">
         <div className="wrap">
           <span className="brand">
@@ -118,11 +119,6 @@ export function App() {
           <BackOffice s={shared.state} run={shared.run} reset={() => setToast({ kind: 'error', text: "The shop's ledger can't be reset from the screen." })} />
         </SharedContext.Provider>
       )}
-      {toast && (
-        <div className={`toast ${toast.kind}`} role="status">
-          {toast.text}
-        </div>
-      )}
-    </>
+    </CounterNoticeProvider>
   );
 }

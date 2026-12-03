@@ -2,6 +2,12 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (Counter terminal notices)
+
+- Payment details appear above the terminal actions. Closing the terminal returns the current notice to its usual position, with its original dismissal timer.
+- A long refusal fit in full at 390px and 1280px. Retry and Decline stayed reachable at both sizes. Eleven focused tests passed. Screen-reader speech has not been checked manually.
+- The initial full suite had 459 passes, 17 skips and one 5-second timeout in the server PIN restart test. That test passed alone on main and on this branch. A second full run with Above Normal priority scoped to test processes passed 460 tests with 17 skips. Both runs used the same timeout, isolation and worker limit. Type checks, build and lint passed.
+
 ## 2026-12-03 (Counter payment recovery)
 
 - The counter accepts one order for a repeated checkout activation and locks cart edits while the order awaits payment. Shared payment, store credit and decline actions wait for confirmation before clearing the terminal.
