@@ -81,6 +81,7 @@ Nothing here goes live or needs a real key. Build it so the demo keeps working w
 
 47. [ ] **(Claude)** **Clock as an argument.** Rules in `showDesk`, `askDepot`, `dealFinder`, `customers`, `siteCheck` and `reports` read `Date.now()` or `new Date()`. Pass the time in instead (ADR-0002). Done when `grep -rnE "Date\.now\(\)|new Date\(\)" src/ledger` finds only sample builders and tests.
 48. [ ] **(Claude)** **Catalog into the ledger.** Move the sample catalog data from `src/catalog.ts` under `src/ledger/` and leave card-art helpers in the UI. Done when nothing in `src/ledger/` imports from outside it.
+54. [x] **(Claude)** **Customer CRM.** Stages worked out from what people do (new, regular, VIP, slipping, lapsed), a daily follow-up list, notes, tags, a timeline per customer, saved lists, automations that wait for staff approval, email look, results and duplicate merge. Nothing sends. Done when every piece renders on the sample shop and an empty one, with ledger tests for the rules.
 
 ## G. Ideas waiting on the shop
 

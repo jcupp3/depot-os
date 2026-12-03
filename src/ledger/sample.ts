@@ -20,6 +20,7 @@ import {
 } from './ledger';
 import { CompSale, LedgerState, Order } from './types';
 import { addCustomer, checkIn } from './customers';
+import { addCrmSample } from './crmSample';
 import { enroll, setRenewal } from './membership';
 import { createLot, receiveLot, updateLot } from './bulk';
 import { addStaff, closeDay, daySheet } from './staff';
@@ -444,6 +445,8 @@ export function sampleLedger(): LedgerState {
       by: 'Duet',
       at: day(0, 14),
     }).state;
+
+  s = addCrmSample(s);
 
   s.log.unshift({ at: new Date().toISOString(), text: 'Loaded sample data. Nothing here is a real order or payment.' });
   return s;
