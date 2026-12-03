@@ -1,6 +1,6 @@
 // The Shelf's lounge and account page: what members get, and a member's own card, points, credit and pickups.
 import { useState } from 'react';
-import { checkIn } from '../ledger';
+import { checkIn, shopDay } from '../ledger';
 import { cancelJoin, finishJoin, startJoin } from '../ledger';
 import { orderTotal } from '../ledger';
 import { defaultPlan, memberStatus, planOf, planPerks, pointsOf } from '../ledger';
@@ -56,7 +56,8 @@ export function Lounge({ s, run, shopperId, setShopper }: ViewProps & { shopperI
     );
   }
 
-  const here = me.visits.some((v) => v.slice(0, 10) === now().slice(0, 10));
+  const today = shopDay(now());
+  const here = me.visits.some((visit) => shopDay(visit) === today);
   const orders = Object.values(s.orders)
     .filter((o) => o.memberId === me.id && o.status !== 'cancelled')
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
