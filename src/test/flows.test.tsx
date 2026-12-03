@@ -174,6 +174,25 @@ describe('counter flows', () => {
     tap(/^Approve/);
     ok(/Approved\. Order \S+ done/);
     expect(Object.values(ledger().orders).filter((o) => o.channel === 'counter').length).toBe(before + 1);
+    // The receipt is offered right away, ready to print or email, until the next sale starts.
+    const number = /Order (\S+) done/.exec(toast()!.text)![1];
+    expect(text()).toContain(`Receipt, order ${number}`);
+    expect(text()).toContain('Test sale. No card was charged.');
+    expect(text()).toMatch(/Mega Evolution Mini Tin.*Total/);
+    expect(buttons().some((b) => text(b) === 'Print receipt')).toBe(true);
+    tap('Done');
+    expect(text()).not.toContain('Receipt, order');
+    clean();
+  });
+
+  it('shows the history and offers a copy of the ledger', () => {
+    office();
+    side(/^Close/);
+    tap('History');
+    expect(text()).toContain('History');
+    expect(text()).toMatch(/Download a copy/);
+    expect(ledger().log.length).toBeGreaterThan(0);
+    expect(text()).toContain(ledger().log[0].text);
     clean();
   });
 

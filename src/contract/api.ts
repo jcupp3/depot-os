@@ -52,6 +52,33 @@ export const StateResponse = z.object({
 
 export const HeadResponse = z.object({ version: NonNegInt });
 
+/** One saved change: when, who, and what it did, in the ledger's own words. */
+export const AuditEntry = z.object({
+  version: NonNegInt,
+  at: z.string(),
+  command: z.string(),
+  steps: z.array(z.string()),
+  staffId: z.string().nullable(),
+  staffName: z.string().nullable(),
+  lines: z.array(z.string()),
+});
+export const AuditResponse = z.object({
+  entries: z.array(AuditEntry),
+  /** Pass as ?before= to get the next older page. Null when there is nothing older. */
+  next: NonNegInt.nullable(),
+});
+
+export const BackupInfo = z.object({ id: z.string(), takenAt: z.string(), version: NonNegInt, reason: z.enum(['nightly', 'manual']) });
+export const BackupsResponse = z.object({ backups: z.array(BackupInfo), keep: NonNegInt });
+/** What the owner downloads: a backup or the ledger now, as one JSON file. */
+export const LedgerFile = z.object({
+  app: z.literal('depot-os'),
+  kind: z.literal('ledger'),
+  takenAt: z.string(),
+  version: NonNegInt,
+  state: LedgerShape,
+});
+
 export const SignInRequest = z.object({ pin: z.string().regex(/^\d{4,8}$/) });
 export const SessionResponse = z.object({ staff: z.object({ id: z.string(), name: z.string(), role: z.enum(['owner', 'manager', 'clerk']) }).nullable() });
 
@@ -59,5 +86,9 @@ export type ApiErrorT = z.infer<typeof ApiError>;
 export type HealthResponseT = z.infer<typeof HealthResponse>;
 export type CommandResponseT = z.infer<typeof CommandResponse>;
 export type HeadResponseT = z.infer<typeof HeadResponse>;
+export type AuditEntryT = z.infer<typeof AuditEntry>;
+export type AuditResponseT = z.infer<typeof AuditResponse>;
+export type BackupInfoT = z.infer<typeof BackupInfo>;
+export type BackupsResponseT = z.infer<typeof BackupsResponse>;
 export type StateResponseT = z.infer<typeof StateResponse>;
 export type SessionResponseT = z.infer<typeof SessionResponse>;

@@ -44,7 +44,25 @@ export interface LedgerStore {
    * (a card charge) happens. Undefined for a new key; a conflict for a key used for a different request.
    */
   lookup(cmd: Pick<Command, 'name'> & { input?: unknown }, ctx: Pick<CommandContext, 'by'>, idempotencyKey: string): Promise<Replay | undefined>;
+  /** Who changed what, newest first: every saved change, with the log lines it wrote. */
+  history(opts: { limit: number; before?: number }): Promise<HistoryEntry[]>;
 }
+
+/** One saved change, as the journal holds it. Never trimmed, unlike the snapshot's log. */
+export interface HistoryEntry {
+  version: number;
+  at: string;
+  command: string;
+  /** For a shared-ledger change, the steps the screen ran (sell, addCustomer, ...). */
+  steps: string[];
+  staffId: string | null;
+  lines: string[];
+}
+
+const stepsOf = (name: string, input: unknown): string[] =>
+  name === 'ledger.apply' && input && typeof input === 'object' && Array.isArray((input as { calls?: unknown }).calls)
+    ? (input as { calls: { fn?: unknown }[] }).calls.map((c) => String(c.fn ?? ''))
+    : [];
 
 /** A stored answer, with the input the ledger ran, so a caller can check what it was for. */
 export type Replay = Executed & { input: unknown };
@@ -119,6 +137,19 @@ export class PgLedgerStore implements LedgerStore {
     return { version: row.version_after, result: row.result, replayed: true, input: row.input };
   }
 
+  async history(opts: { limit: number; before?: number }): Promise<HistoryEntry[]> {
+    const r = await this.db.query<{ version_after: number; at: Date; name: string; input: unknown; actor_staff_id: string | null; lines: string[] | null }>(
+      `SELECT j.version_after, j.at, j.name, j.input, j.actor_staff_id,
+              (SELECT array_agg(l.text ORDER BY l.id) FROM ledger_log l WHERE l.version = j.version_after) AS lines
+         FROM command_journal j
+        WHERE ($2::bigint IS NULL OR j.version_after < $2)
+        ORDER BY j.version_after DESC
+        LIMIT $1`,
+      [opts.limit, opts.before ?? null],
+    );
+    return r.rows.map((x) => ({ version: x.version_after, at: x.at.toISOString(), command: x.name, steps: stepsOf(x.name, x.input), staffId: x.actor_staff_id, lines: x.lines ?? [] }));
+  }
+
   async read(): Promise<Snapshot> {
     const r = await this.db.query<{ version: number; state: LedgerState }>(`SELECT version, state FROM ledger_head WHERE shop = 'main'`);
     if (!r.rows[0]) throw new ConflictError('The ledger has not been set up yet');
@@ -181,6 +212,7 @@ export async function replayJournal(db: Db): Promise<Snapshot> {
 export class MemoryLedgerStore implements LedgerStore {
   private version = 0;
   private journal = new Map<string, { name: string; input: unknown; by: string | null; executed: Executed }>();
+  private entries: HistoryEntry[] = [];
   readonly fullLog: LogEntry[] = [];
   private queue: Promise<unknown> = Promise.resolve();
 
@@ -188,6 +220,11 @@ export class MemoryLedgerStore implements LedgerStore {
 
   async read(): Promise<Snapshot> {
     return { version: this.version, state: structuredClone(this.state) };
+  }
+
+  async history(opts: { limit: number; before?: number }): Promise<HistoryEntry[]> {
+    await this.queue;
+    return this.entries.filter((e) => opts.before === undefined || e.version < opts.before).slice(0, opts.limit).map((e) => structuredClone(e));
   }
 
   async lookup(cmd: Pick<Command, 'name'> & { input?: unknown }, ctx: Pick<CommandContext, 'by'>, key: string): Promise<Replay | undefined> {
@@ -213,6 +250,7 @@ export class MemoryLedgerStore implements LedgerStore {
       this.fullLog.unshift(...out.newLog);
       const executed = { version: this.version, result: out.result, replayed: false };
       this.journal.set(key, { name: cmd.name, input: structuredClone(cmd.input), by: ctx.by ?? null, executed });
+      this.entries.unshift({ version: this.version, at: ctx.at, command: cmd.name, steps: stepsOf(cmd.name, cmd.input), staffId: ctx.by ?? null, lines: [...out.newLog].reverse().map((l) => l.text) });
       return executed;
     });
     this.queue = run.catch(() => {});

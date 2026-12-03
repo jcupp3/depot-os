@@ -2,6 +2,10 @@
 
 Things only Jeff can do or decide. Newest at the top. Each one says what his answer unlocks.
 
+### 2026-12-03 · from Claude · Turn on the real database and staff PINs
+Status: open
+Body: Depot is ready to run on a real database: shared data across the counter, back office and phone, staff PIN sign-in, a full history of who changed what, and daily backups. On railway.com, open Depot OS Staging, press Create (or + New), Database, Add PostgreSQL. Then open the depot-os service, Variables, and add `DATABASE_URL` with the value `${{Postgres.DATABASE_URL}}`, and `SEED` set to `sample` for the demo (use `empty` only when the shop goes live). Railway redeploys on its own. For real PINs instead of the demo ones, open the depot-os service's shell and run `STAFF_PIN=1234 node dist-server/cli.js add-staff "Your name" owner` with your own 4 to 8 digits. If adding a database would cost money on your Railway plan, stop and tell me first. Unlocks: everything above working on the staging site, and the timed workflow runs on real shared data.
+
 ### 2026-12-02 · from Claude · CI didn't start on PRs 2 and 3
 Status: won't do (not needed: CI ran about 10 minutes late and all three PRs are green, including the database and browser tests)
 Body: GitHub didn't run the checks on https://github.com/jcupp3/depot-os/pull/2 and https://github.com/jcupp3/depot-os/pull/3, likely because they change the CI file itself. On GitHub, check repo Settings, Actions, General: allow all actions, and under "Workflow permissions" allow read and write. If a PR shows "Approve and run workflows", click it. Unlocks: the real green check on the server and browser-test PRs before they merge.
