@@ -19,6 +19,8 @@ export * from './membership';
 export * from './membershipDefaults';
 export * from './reports';
 export * from './sample';
+export * from './sealedDeals';
+export * from './sealedSample';
 export * from './showDesk';
 export * from './showDeskSample';
 export * from './singles';

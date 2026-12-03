@@ -2,6 +2,9 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03
+- Sealed sports deal finder (Singles, Deal finder, Sealed sports). Hobby box and case listings priced per box with shipping, against the lower of the shelf price and the last 30 days of sales, with profit per box, the most to pay, and the shop's own distributor cost (received batches first, then open orders; nothing guessed). Flags resealed risk (wording, price far under sales, new or low-feedback sellers, no wrap photo) and overstock from the shop's own sell speed. Restock tab ranks sports boxes by sell speed and suggests preorders for upcoming releases from the closest line sold. Walk-in tab works out cash and credit offers (sample rates, capped at distributor cost, lower when overstocked). Assistant action `find_sealed_deals` (read only). Listings, sold prices and release news are sample data until an eBay feed is connected.
+
 ## 2026-12-02 (later)
 - Two-agent setup: COLLAB.md (Codex owns screens, Claude Code owns ledger, server, data and tests), mailbox in `docs/mailbox/`, claims in `docs/CLAIMS.md`, start prompts in `docs/prompts/`.
 - ADRs in `docs/adr/` (stack and layout, ledger boundary, CI gates) and a domain glossary in `docs/domain.md`.
