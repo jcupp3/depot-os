@@ -31,6 +31,9 @@ The shop is on Square today. This assumes the usual Square retail stack plus Qui
 | Storefront with live stock | Done | The Shelf, one count with the counter and shows |
 | Pay online, pick up in store | Partly | Checkout runs on North test mode |
 | Singles and slabs case | Done | |
+| High-end showcase, $250 and up filter, cert check | Done | PSA certs link to PSA's lookup once the slabs are real |
+| Photos of the exact slab, front and back | Not done | Needs photo storage; the site draws a card picture today |
+| Offers on high-end cards | Not done | |
 | Events, Lounge sign-up, Sell to us | Done | |
 | Shipping labels | Not done | Needs a label service |
 | Real catalog from the server | Not done | The shop site still reads sample data in the browser (BACKLOG 63) |
@@ -60,6 +63,7 @@ The shop is on Square today. This assumes the usual Square retail stack plus Qui
 | Customer profile, timeline, notes | Done | |
 | Stages worked out from what people do | Done | New, regular, VIP, slipping |
 | Slab buyer wants, first look when one comes in | Done | |
+| Hot list: movers, grading picks, what customers ask for | Done | Built from comps on file; market-wide movers need a price feed |
 | Follow-up reminders on a schedule | Partly | Shown on Today; nothing sends on its own |
 
 ### QuickBooks Online Essentials ($85 a month)
@@ -104,6 +108,7 @@ Ranked by what would hurt most on day one.
 8. **Restore from a backup in one press.** Today it's a database job.
 9. **Accountant review** of one closed month.
 10. **The shop's address, phone and hours.** Placeholders until the shop confirms them.
+11. **Photos of each slab and high-end single.** High-end buyers want the exact card, front and back.
 
 ## 4. Card shop software, and what each would build if starting over
 
@@ -131,7 +136,7 @@ What Depot does that none of these showed: one count across the counter, the sit
 | Card Ladder, Market Movers | Sales history and trends | $9.99 to $49.99, no API |
 | TCGplayer API, eBay Insights | | Closed to new users |
 
-The hot list on Singles uses sample data until one of these is chosen.
+The hot list on Singles reads the comps Depot holds. In the demo those are sample prices; with one of these sources it covers every card the shop prices, and with Card Ladder-style history it could flag cards the shop has never stocked.
 
 ## 6. What we need from the shop
 
