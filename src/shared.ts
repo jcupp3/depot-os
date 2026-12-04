@@ -4,7 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { ApiClientError, createApiClient, type ApiClient } from './api/client';
 import type { ClientCommandInput, ClientCommandName, SessionResponseT } from './contract';
-import { LedgerError, record, type LedgerState } from './ledger';
+import { LedgerError, record, type CommandResult, type LedgerState } from './ledger';
 import type { Toast } from './store';
 
 export type SharedStaff = NonNullable<SessionResponseT['staff']>;
@@ -20,9 +20,18 @@ export interface Shared {
   saving: boolean;
   signIn(pin: string): Promise<boolean>;
   signOut(): Promise<void>;
+  /** Apply a change now and save it in the background. True means accepted here; the server may still refuse it, and then the screen goes back. */
   run(fn: (s: LedgerState) => LedgerState, ok?: string): boolean;
+  /**
+   * The same change, but the promise settles only when the server has answered: true once saved, false when refused
+   * here or by the server (the toast says why and the screen reloads). Ids the change made are the server's ids
+   * once it resolves true. Use it where the next step needs the change saved, like opening a sale on the terminal.
+   */
+  runConfirmed(fn: (s: LedgerState) => LedgerState, ok?: string): Promise<boolean>;
   /** A named server command, for steps that touch money outside the ledger (a card charge on North). */
   command<K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, ok?: string): Promise<boolean>;
+  /** The same, returning what the server made (an order id, a lot id), or null when it was refused. */
+  commandResult<K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, ok?: string): Promise<CommandResult | null>;
   /** The server, for reads that aren't the ledger itself (history, backups). */
   api: ApiClient;
 }
@@ -160,57 +169,75 @@ export function useShared(setToast: (t: Toast) => void, api: ApiClient = default
     [fail],
   );
 
-  const run = useCallback(
-    (fn: (s: LedgerState) => LedgerState, ok?: string): boolean => {
+  /**
+   * Record a screen's change, show it at once, and send it to the server. `accepted` is false when the change was
+   * refused here (not signed in, a rule said no, nothing replayable); `saved` settles once the server has answered.
+   */
+  const apply = useCallback(
+    (fn: (s: LedgerState) => LedgerState, ok?: string): { accepted: boolean; saved: Promise<boolean> } => {
+      const refused = { accepted: false, saved: Promise.resolve(false) };
       const cur = ref.current;
       if (!cur.state || !cur.me) {
         setToast({ kind: 'error', text: 'Sign in with your PIN first.' });
-        return false;
+        return refused;
       }
       let rec: ReturnType<typeof record>;
       try {
         rec = record(cur.state, fn);
       } catch (e) {
         setToast({ kind: 'error', text: message(e) });
-        return false;
+        return refused;
       }
       if (rec.unsaved) {
         setToast({ kind: 'error', text: `Not saved: ${rec.unsaved}.` });
-        return false;
+        return refused;
       }
       if (rec.calls.length === 0) {
         if (ok) setToast({ kind: 'ok', text: ok });
-        return true;
+        return { accepted: true, saved: Promise.resolve(true) };
       }
       // Show the change now; the server confirms it a moment later or the screen goes back.
       ref.current = { ...cur, state: rec.state };
       setState(rec.state);
       if (ok) setToast({ kind: 'ok', text: ok });
-      void enqueue(async () => {
+      let done = false;
+      const saved = enqueue(async () => {
         const r = await api.command('ledger.apply', { baseVersion: ref.current.version, calls: rec.calls, perms: rec.perms });
         ref.current = { ...ref.current, version: r.version };
         setVersion(r.version);
-      });
-      return true;
+        done = true;
+      }).then(() => done);
+      return { accepted: true, saved };
     },
     [api, enqueue, setToast],
   );
 
-  const command = useCallback(
-    async <K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, ok?: string): Promise<boolean> => {
-      let done = false;
+  const run = useCallback((fn: (s: LedgerState) => LedgerState, ok?: string): boolean => apply(fn, ok).accepted, [apply]);
+
+  // Ids made by a change are the server's ids once it is saved: the server only applies a change made on the
+  // version it holds, so it runs the same steps on the same ledger and numbers things the same way.
+  const runConfirmed = useCallback((fn: (s: LedgerState) => LedgerState, ok?: string): Promise<boolean> => apply(fn, ok).saved, [apply]);
+
+  const commandResult = useCallback(
+    async <K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, ok?: string): Promise<CommandResult | null> => {
+      let result: CommandResult | null = null;
       await enqueue(async () => {
-        await api.command(name, input);
+        const r = await api.command(name, input);
         await reload();
-        done = true;
+        result = r.result;
         if (ok) setToast({ kind: 'ok', text: ok });
       });
-      return done;
+      return result;
     },
     [api, enqueue, reload, setToast],
   );
 
-  return { mode, me, state, version, saving, signIn, signOut, run, command, api };
+  const command = useCallback(
+    async <K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, ok?: string): Promise<boolean> => (await commandResult(name, input, ok)) !== null,
+    [commandResult],
+  );
+
+  return { mode, me, state, version, saving, signIn, signOut, run, runConfirmed, command, commandResult, api };
 }
 
 let api: ApiClient | undefined;

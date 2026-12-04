@@ -144,6 +144,7 @@ export {
   removeSlabWant,
   removeWatch,
   renew,
+  renewWithDues,
   reopenMonth,
   requestTrade,
   reserveForShow,
@@ -190,3 +191,4 @@ export {
   voidGiftCard,
 } from './recorded';
 export * from './games';
+export * from './orderPreview';

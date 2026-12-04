@@ -30,7 +30,7 @@ function counterPage() {
   function render() {
     const live: Shared = {
       mode: 'shared', state: ledger, me: { id: 'staff', name: 'Sam', role: 'manager' },
-      version: 1, saving: false, command, api, run, signIn: unused, signOut: unused,
+      version: 1, saving: false, command, api, run, signIn: unused, signOut: unused, runConfirmed: unused, commandResult: unused,
     };
     root.render(<SharedContext.Provider value={live}><Counter s={ledger} run={run} nav={{ section: 'sell' }} go={() => {}} /></SharedContext.Provider>);
   }

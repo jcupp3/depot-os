@@ -4,7 +4,7 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ApiClientError, type ApiClient } from '../api/client';
-import { runCommand, sampleLedger, setShelfPrice, stockOf, type LedgerState, type Role } from '../ledger';
+import { createOrder, runCommand, sampleLedger, setShelfPrice, stockOf, type LedgerState, type Role } from '../ledger';
 import { useShared, type Shared } from '../shared';
 import type { Toast } from '../store';
 
@@ -138,6 +138,78 @@ describe('shared ledger in the browser', () => {
     expect(ok).toBe(false);
     expect(srv.applied).toBe(0);
     expect(h.toasts.at(-1)?.text).toMatch(/Not saved/);
+  });
+});
+
+describe('confirmed changes (Codex: counter keeps the cart until the sale is really saved)', () => {
+  it('runConfirmed resolves true once the server saved it, and the order id is the server\'s', async () => {
+    const { srv, api } = fakeServer();
+    const h = await mountShared(api);
+    await act(() => h.get().signIn('3333'));
+    const p = sealed(h.get().state!);
+    let oid = '';
+    let saved: boolean | undefined;
+    await act(async () => {
+      saved = await h.get().runConfirmed((x) => {
+        const r = createOrder(x, { channel: 'counter', at: new Date().toISOString(), lines: [{ productId: p.id, qty: 1 }] });
+        oid = r.orderId;
+        return r.state;
+      });
+    });
+    expect(saved).toBe(true);
+    expect(srv.state.orders[oid]).toBeDefined();
+    expect(srv.state.orders[oid].status).toBe('awaiting_payment');
+    expect(h.get().state!.orders[oid]).toBeDefined();
+  });
+
+  it('runConfirmed resolves false when another device saved first, and no order exists', async () => {
+    const { srv, api } = fakeServer();
+    const h = await mountShared(api);
+    await act(() => h.get().signIn('3333'));
+    const p = sealed(h.get().state!);
+    srv.version = 9;
+    let oid = '';
+    let saved: boolean | undefined;
+    await act(async () => {
+      saved = await h.get().runConfirmed((x) => {
+        const r = createOrder(x, { channel: 'counter', at: new Date().toISOString(), lines: [{ productId: p.id, qty: 1 }] });
+        oid = r.orderId;
+        return r.state;
+      });
+    });
+    await flush();
+    expect(saved).toBe(false);
+    expect(srv.state.orders[oid]).toBeUndefined();
+    expect(h.get().state!.orders[oid]).toBeUndefined();
+    expect(h.toasts.at(-1)).toMatchObject({ kind: 'error', text: expect.stringMatching(/saved a change first/) });
+  });
+
+  it('runConfirmed resolves false at once when a rule refuses the change here', async () => {
+    const { srv, api } = fakeServer();
+    const h = await mountShared(api);
+    await act(() => h.get().signIn('3333'));
+    const p = sealed(h.get().state!);
+    let saved: boolean | undefined;
+    await act(async () => {
+      saved = await h.get().runConfirmed((x) => createOrder(x, { channel: 'counter', at: new Date().toISOString(), lines: [{ productId: p.id, qty: 99999 }] }).state);
+    });
+    expect(saved).toBe(false);
+    expect(srv.applied).toBe(0);
+  });
+
+  it('commandResult returns what the server made, or null when refused', async () => {
+    const { api } = fakeServer();
+    const h = await mountShared(api);
+    await act(() => h.get().signIn('1111'));
+    const p = sealed(h.get().state!);
+    let ok: unknown;
+    let refused: unknown = 'not run';
+    await act(async () => {
+      ok = await h.get().commandResult('ledger.apply', { baseVersion: h.get().version, calls: [{ fn: 'setShelfPrice', args: [p.id, 4321, new Date().toISOString()] }], perms: ['reprice'] });
+      refused = await h.get().commandResult('day.setFloat', { cents: 100 });
+    });
+    expect(ok).toEqual({});
+    expect(refused).toBeNull();
   });
 });
 

@@ -73,8 +73,8 @@ export function sampleLedger(opts: { copies?: boolean } = {}): LedgerState {
 function buildSampleLedger(): LedgerState {
   let s = emptyLedger();
   // Sales tax on at PA 6% plus Allegheny 1%, still to be confirmed by the shop's accountant.
-  // Website orders stay off until the Sealed page checkout charges the order's own total.
-  s.policies.tax = { ...defaultTax(), setUp: true, webOrders: false };
+  // Website orders are taxed too: every web checkout charges the saved order's own total (Sealed, Singles, Drops, Events).
+  s.policies.tax = { ...defaultTax(), setUp: true, webOrders: true };
   const ids: Record<string, string> = {};
   for (const c of CATALOG) {
     const r = addProduct(s, {

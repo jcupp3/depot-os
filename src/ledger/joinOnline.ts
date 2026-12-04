@@ -2,7 +2,8 @@
 // and the plan turned on once the payment goes through. Dues are a hidden line, never stock on the shelf.
 import { addCustomer } from './customers';
 import { addProduct, cancelOrder, createOrder, receiveBatch, recordPayment, setPaymentFee } from './ledger';
-import { defaultPlan, enroll } from './membership';
+import { defaultPlan, enroll, renew } from './membership';
+import { payOrder } from './storeMoney';
 import { LedgerError, LedgerState } from './types';
 import { clone } from './clone';
 
@@ -53,4 +54,44 @@ export function finishJoin(state: LedgerState, input: { orderId: string; custome
 /** North declined: the order is cancelled and the customer stays on file as a guest. */
 export function cancelJoin(state: LedgerState, orderId: string, at: string): LedgerState {
   return cancelOrder(state, orderId, at, 'card declined');
+}
+
+/**
+ * Renew a membership and ring up the dues in one step (BACKLOG 61): a paid order for the plan's dues on its hidden
+ * dues line, then the new renewal date. Paid on North, in cash, or from store credit. Either all of it happens or
+ * nothing does, so a renewal can't move the date without the money reaching sales, the day close and the books.
+ */
+export function renewWithDues(
+  state: LedgerState,
+  input: {
+    customerId: string;
+    at: string;
+    /** How the dues were paid. North and cash go through the card terminal or drawer; credit comes off the account. */
+    pay: { processor: 'north' | 'cash' | 'test'; transactionId?: string; feeCents?: number } | { credit: true };
+    channel?: 'counter' | 'web';
+  },
+): { state: LedgerState; orderId: string } {
+  const c = state.customers[input.customerId];
+  if (!c) throw new LedgerError('not_found', 'No such customer');
+  if (!c.member || !c.planId) throw new LedgerError('bad_state', `${c.name} isn't on a plan`);
+  const plan = state.membership.plans[c.planId];
+  if (!plan) throw new LedgerError('not_found', 'No such plan');
+  if (plan.priceCents == null || plan.billing == null) throw new LedgerError('bad_state', "Renewals ring up once the shop sets the plan's price and billing");
+  if (plan.billing === 'one_time') throw new LedgerError('bad_state', `${plan.name} doesn't renew`);
+  const d = duesProduct(state, plan.id, input.at);
+  const o = createOrder(d.state, {
+    channel: input.channel ?? 'counter',
+    at: input.at,
+    fulfillment: input.channel === 'web' ? 'pickup' : 'in_store',
+    memberId: c.id,
+    customerName: c.name,
+    lines: [{ productId: d.productId, qty: 1 }],
+    note: `Renews ${plan.name}`,
+  });
+  const due = plan.priceCents;
+  let s = 'credit' in input.pay
+    ? payOrder(o.state, { orderId: o.orderId, credit: { customerId: c.id, cents: due }, at: input.at })
+    : payOrder(o.state, { orderId: o.orderId, rest: input.pay, at: input.at });
+  s = renew(s, c.id, input.at);
+  return { state: s, orderId: o.orderId };
 }
