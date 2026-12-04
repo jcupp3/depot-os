@@ -21,6 +21,7 @@ import {
 import type { LedgerState } from '../ledger';
 import { Money, Pill, fmtDate, fmtTime, money, now } from '../ui';
 import { Seg } from './kit';
+import './sealed-deals.css';
 
 const TONE = { deal: 'good', fair: 'info', over: 'bad', unknown: 'warn' } as const;
 const LABEL = { deal: 'Deal', fair: 'Thin margin', over: 'Over your price', unknown: 'No price to compare' } as const;
@@ -96,14 +97,31 @@ export function SealedDeals({ s }: { s: LedgerState }) {
 function SealedLine({ r }: { r: SealedDealRow }) {
   const l = r.listing;
   return (
-    <div className="list-row deal-row">
-      <span className="grow stack" style={{ gap: 4 }}>
+    <div className="list-row sealed-result">
+      <span className="sealed-result-heading">
         <b>{l.title}</b>
         <span className="small muted">
           {`${l.kind === 'auction' ? 'Auction' : 'Buy it now'} ${money(l.priceCents)} ${l.shippingCents ? `+ ${money(l.shippingCents)} shipping` : 'with free shipping'}`}
           {l.boxes > 1 ? ` · ${l.boxes} boxes` : ''} · read {fmtTime(l.fetchedAt)}
           {l.endsAt ? ` · ends ${fmtTime(l.endsAt)}` : ''}
         </span>
+      </span>
+      <div className="sealed-result-summary">
+        <div className="sealed-badges">
+          <Pill tone={TONE[r.verdict]}>{LABEL[r.verdict]}</Pill>
+          {r.risk !== 'low' && <Pill tone={RISK_TONE[r.risk]}>{r.risk === 'high' ? 'High risk' : 'Check the wrap'}</Pill>}
+        </div>
+        <div className="sealed-unit-price">
+          <Money c={r.perBoxCents} strong />
+          <span className="small muted">a box landed</span>
+        </div>
+        <div className="sealed-metrics">
+          {r.marginPct !== undefined && <span className={`small ${r.marginPct > 0 ? 'good-text' : 'bad-text'}`}>{Math.round(r.marginPct * 100)}% margin</span>}
+          {r.totalProfitCents !== undefined && l.boxes > 1 && r.totalProfitCents > 0 && <span className="small muted">{money(r.totalProfitCents)} on all {l.boxes}</span>}
+          {r.maxPerBoxCents !== undefined && <span className="small muted">pay up to {money(r.maxPerBoxCents)}</span>}
+        </div>
+      </div>
+      <span className="sealed-result-details">
         <span className="small">{r.why}</span>
         {r.box && <span className="small muted">{costLine(r.cost)}{r.vsCostCents !== undefined && r.vsCostCents > 0 ? ` This listing is ${money(r.vsCostCents)} a box under it.` : ''}</span>}
         {r.overstock && <span className="small warn-text">{r.overstock}</span>}
@@ -121,15 +139,6 @@ function SealedLine({ r }: { r: SealedDealRow }) {
             ))}
           </span>
         )}
-      </span>
-      <span className="stack" style={{ gap: 4, alignItems: 'flex-end' }}>
-        <Pill tone={TONE[r.verdict]}>{LABEL[r.verdict]}</Pill>
-        {r.risk !== 'low' && <Pill tone={RISK_TONE[r.risk]}>{r.risk === 'high' ? 'High risk' : 'Check the wrap'}</Pill>}
-        <Money c={r.perBoxCents} strong />
-        <span className="small muted">a box landed</span>
-        {r.marginPct !== undefined && <span className={`small ${r.marginPct > 0 ? 'good-text' : 'bad-text'}`}>{Math.round(r.marginPct * 100)}% margin</span>}
-        {r.totalProfitCents !== undefined && l.boxes > 1 && r.totalProfitCents > 0 && <span className="small muted">{money(r.totalProfitCents)} on all {l.boxes}</span>}
-        {r.maxPerBoxCents !== undefined && <span className="small muted">pay up to {money(r.maxPerBoxCents)}</span>}
       </span>
     </div>
   );
@@ -150,18 +159,20 @@ export function Restock({ s, at }: { s: LedgerState; at: string }) {
       <section className="panel flush">
         <div className="list">
           {board.map((r) => (
-            <div className="list-row" key={r.box.id}>
-              <span className="grow stack" style={{ gap: 4 }}>
+            <div className="list-row sealed-result" key={r.box.id}>
+              <span className="sealed-result-heading">
                 <b>{r.box.name}</b>
                 <span className="small muted">
                   {r.speed.onHand} on hand{r.speed.incoming ? `, ${r.speed.incoming} on order` : ''} · {r.speed.sold30} sold in 30 days
                 </span>
-                <span className="small">{r.speed.note}{r.reorder ? ` Reorder ${r.reorder} to cover 30 days.` : ''}</span>
-                <span className="small muted">{costLine(r.cost)}</span>
               </span>
-              <span className="stack" style={{ gap: 4, alignItems: 'flex-end' }}>
+              <span className="sealed-result-summary">
                 <Pill tone={SPEED_TONE[r.speed.status]}>{SPEED_LABEL[r.speed.status]}</Pill>
                 <span className="small muted">{r.speed.perWeek} a week</span>
+              </span>
+              <span className="sealed-result-details">
+                <span className="small">{r.speed.note}{r.reorder ? ` Reorder ${r.reorder} to cover 30 days.` : ''}</span>
+                <span className="small muted">{costLine(r.cost)}</span>
               </span>
             </div>
           ))}
@@ -176,21 +187,23 @@ export function Restock({ s, at }: { s: LedgerState; at: string }) {
       </section>
       <section className="panel flush">
         <div className="list">
-          {pre.length === 0 && <div className="list-row muted">No sports releases on the calendar.</div>}
+          {pre.length === 0 && <div className="list-row muted sealed-empty">No sports releases on the calendar.</div>}
           {pre.map((r) => (
-            <div className="list-row" key={`${r.title}|${r.date}`}>
-              <span className="grow stack" style={{ gap: 4 }}>
+            <div className="list-row sealed-result" key={`${r.title}|${r.date}`}>
+              <span className="sealed-result-heading">
                 <b>{r.title}</b>
                 <span className="small muted">
                   {fmtDate(r.date)}
                   {r.history.length ? ` · like ${r.history.map((h) => h.name).join(', ')}` : ''}
                 </span>
-                <span className="small">{r.why}</span>
-                {r.stale && <span className="small warn-text">Read more than two days ago. Check the date with your distributor.</span>}
               </span>
-              <span className="stack" style={{ gap: 4, alignItems: 'flex-end' }}>
+              <span className="sealed-result-summary">
                 <span className="v">{r.suggest}</span>
                 <span className="small muted">to preorder</span>
+              </span>
+              <span className="sealed-result-details">
+                <span className="small">{r.why}</span>
+                {r.stale && <span className="small warn-text">Read more than two days ago. Check the date with your distributor.</span>}
               </span>
             </div>
           ))}
