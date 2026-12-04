@@ -46,6 +46,11 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 
 - History can search by text and filter by staff. The demo searches its entire local history. On the shared ledger, the filters cover loaded pages, and Show older brings more changes into the search.
 - Retrying an older page keeps the entries already loaded. A delayed response from an earlier ledger version no longer replaces the current page or its status. Phone rows give the description a full line above the time and staff name.
+## 2026-12-03 (On hand stock report)
+
+- On hand reads quantities and weighted average cost from the ledger’s stock report. Searching or changing categories reuses the report for the current ledger.
+- The screen test and built-browser checks at 390px and 1280px verified five available, two held and three reserved at an average cost of $32.40. Receiving two units at $42 brought available stock to seven and average cost to $34.00. Search, name order, category filters and the item drawer all passed. Viewing left the ledger unchanged.
+- Both typechecks, the client and server builds and lint passed. The New York test suite passed 450 tests with 17 skipped.
 
 ## 2026-12-03 (times on the shop's clock)
 - The Tax screen selects report months using Pittsburgh midnight, including daylight-saving changes, so another device timezone cannot move late-evening sales into a different month. Tax calculation and policy rules are unchanged.

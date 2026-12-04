@@ -39,7 +39,7 @@ import {
   stockOf,
   taxOn,
 } from './ledger';
-import { inventoryValue, salesSummary, showSettlement } from './ledger';
+import { inventoryValue, salesSummary, showSettlement, stockTable } from './ledger';
 import { LedgerError, type LedgerState, type Order, type Product, type ProductKind } from './ledger';
 import { runChecks } from './proof';
 import { Head, Seg, Stepper, useWedgeScan } from './office/kit';
@@ -846,25 +846,14 @@ function OnHand({ s, run, go, nav }: Props) {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const [open, setOpen] = useState<string | null>(nav.pid ?? null);
+  const rows = useMemo(() => stockTable(s, now()), [s]);
   const f = CATS.find((c) => c[0] === cat)![1];
   const t = q.trim().toLowerCase();
-  const list = Object.values(s.products)
-    .filter((p) => !p.ticketFor && f(p) && (!t || p.name.toLowerCase().includes(t) || p.sku.toLowerCase().includes(t)))
-    .map((p) => ({ p, st: stockOf(s, p.id) }))
+  const list = rows
+    .map((st) => ({ p: s.products[st.productId], st }))
+    .filter(({ p }) => f(p) && (!t || p.name.toLowerCase().includes(t) || p.sku.toLowerCase().includes(t)))
     .filter(({ p, st }) => onHandOf(st) + st.damaged > 0 || p.releaseDate || p.contains)
     .sort((a, b) => a.p.name.localeCompare(b.p.name));
-
-  const avgCost = (pid: string) => {
-    let u = 0;
-    let c = 0;
-    for (const b of batchesFor(s, pid)) {
-      const x = s.stock[b.id];
-      const n = x.available + x.inspect + Object.values(x.held).reduce((a, v) => a + v, 0) + Object.values(x.reserved).reduce((a, v) => a + v, 0);
-      u += n;
-      c += n * b.unitCostCents;
-    }
-    return u ? Math.round(c / u) : 0;
-  };
 
   return (
     <>
@@ -882,7 +871,7 @@ function OnHand({ s, run, go, nav }: Props) {
       <section className="panel flush">
         <div className="list">
           {list.map(({ p, st }) => {
-            const avg = avgCost(p.id);
+            const avg = st.avgCostCents;
             return (
               <button className="list-row tap" key={p.id} onClick={() => setOpen(p.id)}>
                 <Thumb s={s} pid={p.id} big />
