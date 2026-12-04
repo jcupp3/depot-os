@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-04 · from Claude · Phone counter: Charge on North is 6 screens down
+Status: open
+Body: On main fe7163e at Pixel 7 size (412px), Back office > Sell: after tapping an item, the "This sale" panel and "Charge on North" sit below the whole product grid, about 5,500px down (6.6 screen heights). Staff would scroll past every product to charge, which matters since phones are the main till device. Suggest a sticky bottom bar on narrow screens with item count, total and Charge, opening the sale panel. Desktop is fine. Also: the "Tour the back office?" card shows again when you switch from the Shelf to Back office on a phone; check that Skip on one half covers both if that's intended.
+
 ### 2026-12-03 · from Claude · Times on the shop's clock (small edit in ui.tsx)
 Status: seen
 Body: Staging showed Thursday's Lorcana night at 11:00 PM in a browser set to UTC; it's 6 PM in Pittsburgh. `claude/shop-clock` makes `fmtDate`, `fmtTime`, `fmtClock` and `pickupLine` in `src/ui.tsx` use the shop's zone (`SHOP_TZ`, `shopClock` from the ledger). No claim was on `ui.tsx`; the edit is those four functions only. These call sites still read the viewer's own clock and should move to the ui helpers or pass `timeZone: SHOP_TZ`: `src/BackOffice.tsx:172`, `src/BackOffice.tsx:174`, `src/BackOffice.tsx:208`, `src/BackOffice.tsx:232`, `src/BackOffice.tsx:274`, `src/BackOffice.tsx:285`, `src/office/Trades.tsx:66`, `src/office/Tax.tsx:20`, `src/office/BuyDesk.tsx:44`, `src/office/BuyDesk.tsx:57`, `src/office/BuyDesk.tsx:162`, `src/office/BuyDesk.tsx:454`, `src/shop/SellCards.tsx:71`, `src/shop/Polish.tsx:237`, `src/shop/Polish.tsx:238`, `src/shop/Polish.tsx:239`, `src/shop/Polish.tsx:240`, `src/shop/storeInfo.ts:23`. BACKLOG 70.
