@@ -61,6 +61,10 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Home event badges grow to fit the month label, day and weekday as visitors enlarge text. Built-browser checks at 390px and 1280px verified all three labels at 100%, 150% and 200% text size. At 390px with 200% text the page as a whole still measured 397px wide.
 ## 2026-12-03 (Home member prices)
 - The spotlight and Best sellers read the advertised plan discount from the ledger. Previously a $30.00 box at 7.25% could show a member price one cent below the ledger price.
+## 2026-12-03 (Home Visit hours at enlarged text)
+
+- The Visit hours table lets the today label wrap below the weekday. At 390px and 200% text this removes 7px of horizontal overflow.
+- Browser checks at 390px and 1280px covered all seven day and time pairs and the visible, accessible today label at 100%, 150% and 200% text.
 
 ## 2026-12-03 (times on the shop's clock)
 - The Tax screen selects report months using Pittsburgh midnight, including daylight-saving changes, so another device timezone cannot move late-evening sales into a different month. Tax calculation and policy rules are unchanged.

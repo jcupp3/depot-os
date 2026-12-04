@@ -402,6 +402,7 @@ button.thumb { border: 0; padding: 0; background: none; cursor: pointer; }
 .visit { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 .hours { width: 100%; border-collapse: collapse; margin-top: 6px; }
 .hours th, .hours td { text-align: left; padding: 6px 0; border-bottom: 1px solid var(--line); font-weight: 500; }
+.visit .hours th { white-space: normal; }
 .hours td { text-align: right; font-family: var(--font-mono); font-size: 0.88rem; }
 .hours tr.today th, .hours tr.today td { font-weight: 800; color: var(--fg); }
 .hours tr.today th::after { content: ' · today'; color: var(--gold-ink); font-weight: 700; font-size: 0.8rem; }
