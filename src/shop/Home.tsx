@@ -7,7 +7,7 @@ import { shopCatalog, type ShopItem } from '../ledger';
 import { gradeLabel, marketFor } from '../ledger';
 import type { LedgerState, Product } from '../ledger';
 import { Art, Money, Pill, fmtDate, fmtTime, money, orderLabel, pickupLine } from '../ui';
-import { defaultPlan, planPerks } from '../ledger';
+import { defaultPlan, planDiscountCents, planPerks } from '../ledger';
 import { onFirstLook } from '../ledger';
 import { PHONE_TEXT, STORE, WEEKLY, addressLine, hoursRows, type ShopTab } from './storeInfo';
 import { BrandLockup, Cal, EventCard, calFor, HeroHand, PromiseTicker, ShopTiles, SiteFooter, StatStrip, upcomingEvents, useReveal } from './Polish';
@@ -44,7 +44,7 @@ function availPill(i: ShopItem) {
 export function Home({ s, go, openSealed, openSingle }: Props) {
   const lp = defaultPlan(s);
   const pct = lp?.sealedPct ?? 0;
-  const memberPrice = (c: number) => c - Math.round((c * pct) / 100);
+  const memberPrice = (item: ShopItem) => item.priceCents - planDiscountCents(s, lp, item.productId, item.priceCents);
   const perkLine = lp ? planPerks(lp).map((x) => x.text) : [];
   const [q, setQ] = useState('');
   const items = useMemo(() => shopCatalog(s), [s]);
@@ -160,7 +160,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
               <h2>{spot.name}</h2>
               <div className="row" style={{ gap: 10 }}>
                 <Money c={spot.priceCents} strong />
-                {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(spot.priceCents))}</span>}
+                {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(spot))}</span>}
                 {availPill(spot)}
               </div>
               <p className="small muted">Factory sealed, from our shelf.</p>
@@ -213,7 +213,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
                   <span className="name">{i.name}</span>
                   <span className="spread">
                     <Money c={i.priceCents} strong />
-                    {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(i.priceCents))}</span>}
+                    {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(i))}</span>}
                   </span>
                 </button>
               ))}
