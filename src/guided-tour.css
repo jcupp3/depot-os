@@ -1,0 +1,83 @@
+.tour-replay {
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--bar-fg);
+  padding-inline: 10px;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.tour-invitation {
+  position: fixed;
+  z-index: 8;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(350px, calc(100% - 24px));
+  max-height: 45dvh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 22%);
+}
+
+.tour-invitation .wrap,
+.tour-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tour-invitation .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  justify-content: space-between;
+  padding: 12px;
+}
+
+.tour-invitation h2 {
+  font-size: 1rem;
+}
+
+.tour-invitation-office {
+  position: static;
+  width: auto;
+  max-height: none;
+  margin: 12px;
+}
+
+.tour-actions .btn {
+  min-height: 44px;
+}
+
+.tour-guide {
+  position: fixed;
+  z-index: 8;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  width: min(350px, calc(100% - 24px));
+  max-height: 45dvh;
+  overflow: auto;
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  background: var(--surface);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 22%);
+}
+
+.tour-guide p {
+  margin: 0;
+}
+
+[data-guided-tour-target] {
+  outline: 3px solid var(--gold-ink);
+  outline-offset: 3px;
+  scroll-margin-bottom: min(32vh, 200px);
+}

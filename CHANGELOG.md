@@ -1,6 +1,29 @@
 # Changelog
 
+## 2026-12-03 (Counter recovery and on-demand Drop Desk integration)
+
+- The integrated app shell shows payment details above the terminal actions. On phone and desktop, staff could retry a refusal with the first-visit tour invitation open. A later paid refresh restored the receipt and cleared the cart.
+- The first combined build missed the 30% Home JavaScript reduction by 367 bytes. Loading Drop Desk on navigation brought the initial raw JavaScript from 1,049,553 to 718,900 bytes (31.50% smaller), or 296,349 to 221,473 bytes gzipped (25.27% smaller). Home hover and focus did not fetch Drop Desk. Direct links, failed load recovery, browser history and a test-paid pickup worked at 390px and 1280px. The single-file demo also completed the pickup with no external script.
+- Twelve focused tests, 506 full tests (17 skipped), type checks, build and lint passed. A fresh Lighthouse 13.7.0 run scored 66 performance on mobile and 70 on desktop. Accessibility and Best Practices scored 100, and SEO scored 63 at both sizes. The performance target of 90 remains open.
+
+## 2026-12-03 (startup stability follow-up; not deployed)
+- Stop the first-visit tour invitation from pushing storefront content down. Keep its heading beside the 44px controls so phone prices remain clear; place the invitation in normal flow in the back office so it cannot cover approval actions. Use optional web-font display to avoid late font swaps.
+- Built-browser proof passed all six phases at 390px and 1280px: invitation geometry/focus, full tour, shared session gates, featured cards, approval rows, and failed lazy-screen reloads. Preserved two failed intermediate runs: the first card covered prices, and the compact card then covered office actions; both were corrected without relaxing assertions.
+- Six fresh layout probes recorded zero shifts. Lighthouse 13.7.0 now reports performance 67 mobile/77 desktop, accessibility 100 and best practices 100, with zero CLS at both widths. The 90 performance goal remains unmet; sample initialization remains a separately profiled backend issue. Staging noindex is unchanged.
+- Final source passed the complete pre-commit gate: 494 tests/17 skipped, both typechecks/builds and lint with existing warnings. Rebuilt browser assets match the six-phase proof byte-for-byte. Integration checkpoint only; no deployment of this follow-up yet.
+
+## 2026-12-03 (integrated demo verification; not deployed)
+- Combine routed lazy screens, the dismissible tour, measured sticky header and featured-card accessibility in AppShell. Share typed loading/error UI and shorten tour descriptions without changing the stops or actions. Phone assistant requests now use the full row above the two actions.
+- Corrected integration passed 494 tests with 17 skipped, both typechecks/builds and lint (existing warnings). Built Edge checks at 390px and 1280px passed delayed loading, shared PIN/session states, all tour targets, keyboard navigation, readable approvals, and both screen-download failure/reload paths. Initial scripts fell from 1,049,553 to 734,632 bytes (30.005% raw; 23.969% gzip).
+- Lighthouse 13.7.0 measured performance 54 mobile/77 desktop, accessibility 100 and best practices 100 at both widths. Performance is below the required 90; mobile layout shift was 0.297, with web-font changes identified in the report. SEO remains 63 with intentional staging noindex. These results do not approve production launch. No ledger/server/payment changes.
+
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
+
+## 2026-12-03 (storefront loading)
+- The storefront loads the back office and the trade-in spreadsheet screen when someone opens them. The first shop page downloads 30.38% less JavaScript than the same navigation build before this change. Below-fold Home sections defer layout and remain reachable by keyboard. The portable demo keeps its screens in one HTML file.
+
+## 2026-12-03 (screen links)
+- Shop and back-office screens have shareable links. Refresh reopens the same screen, and Back and Forward restore the selected tab. Staff can link directly to Trades, a customer, a single card or any of the seven Close and staff tabs.
 
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
@@ -108,3 +131,8 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - First push to GitHub. Demo v29 as shown to Card Depot 412.
 - Added `server.mjs` (serves `dist/` with no dependencies, `/healthz`, keeps the demo out of search engines unless `ALLOW_INDEXING=1`), `railway.json`, `npm start`, and a CI workflow (typecheck, tests, build).
 - Added PLAN.md and BACKLOG.md. Pitch brief moved to `docs/`.
+
+## 2026-12-03 (staging release evening sample correction)
+
+- Use Pittsburgh calendar days for sample release news and incoming deliveries, matching the catalog and preventing duplicate Drop Desk calendar entries after 7 PM in winter. Added winter, summer and daylight-saving boundary regression cases. Refresh the demo storage key so previously saved sample dates do not mask the correction. No money rules or real data changed.
+- Release validation: 14 focused tests and 510 full tests passed (17 database-dependent tests skipped locally); type checks, production build and lint passed. No test deadlines or assertions were relaxed.

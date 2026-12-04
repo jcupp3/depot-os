@@ -1,9 +1,14 @@
 // Made-up release news for the demo's Show Desk. Nothing here was read from a real site.
 // A real feed (Dot's drop radar) would pass the same shape in.
 import type { Release } from './showDesk';
+import { shopDay } from './shopTime';
 
 const ago = (hours: number, from = Date.now()) => new Date(from - hours * 3_600_000).toISOString();
-const inDays = (days: number, from = Date.now()) => new Date(from + days * 86_400_000).toISOString().slice(0, 10);
+const inDays = (days: number, from = Date.now()) => {
+  const date = new Date(`${shopDay(new Date(from).toISOString())}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
 
 export function sampleReleases(from = Date.now()): Release[] {
   return [
