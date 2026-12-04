@@ -1,7 +1,7 @@
 // Shows and events: the next Whatnot streams from the ledger, plus the weekly nights in the shop.
 import { useState } from 'react';
 import { Cal, calFor } from './Polish';
-import { cancelEntry, entryStatus, feeFor, registerEntry, seatsLeft, upcomingEvents } from '../ledger';
+import { cancelEntry, entryStatus, feeFor, registerEntry, seatsLeft, shopDay, upcomingEvents } from '../ledger';
 import { orderTotal, recordPayment, setPaymentFee } from '../ledger';
 import type { LedgerState, StoreEvent } from '../ledger';
 import { Art, Pill, Run, fmtDate, fmtClock, money, now, testFee } from '../ui';
@@ -9,9 +9,11 @@ import { STORE, WEEKLY } from './storeInfo';
 
 export function Events({ s, run, shopperId }: { s: LedgerState; run?: Run; shopperId?: string | null }) {
   const [saved, setSaved] = useState<Record<string, boolean>>({});
-  const inShop = upcomingEvents(s, now());
+  const at = now();
+  const inShop = upcomingEvents(s, at);
+  const today = shopDay(at);
   const planned = Object.values(s.shows)
-    .filter((x) => x.status === 'planned' && x.date >= new Date().toISOString().slice(0, 10))
+    .filter((x) => x.status === 'planned' && x.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
   const past = Object.values(s.shows)
     .filter((x) => x.status === 'ended')
