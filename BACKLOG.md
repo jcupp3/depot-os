@@ -58,6 +58,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 30. [x] **(Claude)** **Shows (Whatnot).** Hold boxes, record sales, settle, release leftovers. Add a CSV import for a Whatnot sales export (make up a sample file with the columns Whatnot's export documents; mark it sample). Done when importing the sample settles a show in a test.
     - [x] **(Codex)** North and Whatnot report pickers support keyboard selection and cancellation; late or replaced files cannot expose stale actions, and changing shows clears the old export.
 31. [ ] **(Codex)** **Customers.** Search by name or phone, see visits, spend, credit, points, Lounge status, want list and slab wishes on one screen. Done when it renders for every sample customer without errors (crawl test).
+    - [x] Everyone rows place membership and stage below the customer details on phones. All 11 sample profiles opened at phone and desktop widths.
 32. [ ] **(Claude)** **Staff and roles.** Owner, manager and counter see only what their role allows; the PIN screen is clear about who is signed in. Done when a counter PIN can't open money reports in a flow test.
 33. [ ] **(Claude)** **Ask Depot answers.** Add 10 more plain questions to `askDepot.ts` ("what sold most this week", "what's been sitting over 90 days", "how much credit is out") with tests. Done when each returns figures and a one-line answer.
 34. [ ] **(Codex)** **History screen.** Filter by type and by staff member, and search. Done when filters work on the sample history.

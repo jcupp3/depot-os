@@ -35,6 +35,8 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 
 ## 2026-12-03 (screen links)
 - Shop and back-office screens have shareable links. Refresh reopens the same screen, and Back and Forward restore the selected tab. Staff can link directly to Trades, a customer, a single card or any of the seven Close and staff tabs.
+## 2026-12-03 (customer rows)
+- On phones, Everyone gives each customer name and purchase details a full text column, with Lounge membership and stage badges underneath. Tap a row to open the customer profile.
 
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
