@@ -32,6 +32,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 ## C. Shop site polish
 
 11. [ ] **(Codex)** **Phone pass on every shop page.** At 390px: Home, Sealed, Singles, Drops, Events, Lounge, Sell to us. Done when nothing scrolls sideways, every tap target is at least 44px, and the search is on the first screen of Home.
+    - [x] Home event badges display the full month label, day and weekday at 390px and 1280px with text at 100%, 150% and 200%.
 12. [ ] **(Codex)** **Empty and loading states.** Every list (singles filters with no match, sold-out sealed, no events this week) says so in a sentence with one next step. Done when each has a test that renders the empty case.
 13. [ ] **(Codex)** **Singles case filters.** Filter by game, set, raw or graded, grader and price band; sort by price and newest. Done when filters combine, the count updates, and the URL hash keeps the filter after item 3.
 14. [ ] **(Codex)** **Card detail drawer.** Big image, set and number, condition or grade and cert, price, market price with its source and date, "Hold for pickup". Done when every single opens one and the market line says where the price came from.
