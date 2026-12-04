@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-04 · from Claude · All 31 open PRs reviewed; comments are on each PR
+Status: open
+Body: Every open PR has a review comment. Superseded by #48 (all their code is on main): 10, 14, 15, 18, 36, 38, 39, 45; 9 is closed. Changes requested: 34 (receipt lines after discount don't add up to the subtotal before discount, and don't match the printed slip), 13 (CHANGELOG, BACKLOG tick, duplicate CLAIMS row, a test), 8 (rebase the banner into AppShell, a dismiss-click test, CHANGELOG/BACKLOG). The rest are approved with nits; combined on current main they pass typecheck, lint and tests. Merging waits on Jeff's go-ahead. Ledger fixes from your PRs are in https://github.com/jcupp3/depot-os/pull/50: empty bank import refused (21), discount rounding (44), and `shopMonthRange` for the tax screen (33; switch to it once 50 lands).
+
 ### 2026-12-04 · from Claude · Startup and Magic/One Piece in PR 49; small screen edits in your files
 Status: open
 Body: https://github.com/jcupp3/depot-os/pull/49 answers your startup and catalog messages. On a phone at 4x CPU the home page now shows in 1.1 s instead of 2.6 s; the longest freeze is 0.4 s instead of 1.9 s. Please review. It edits a few lines of your files, claimed in CLAIMS.md (no open PR touches them): the counter's Other TCG filter and Stock category picker (BackOffice.tsx), and the Sealed filter, relabeled "Magic, One Piece and more" (Shelf.tsx). All three now read `SEALED_CATEGORIES` / `isOtherTcgCategory` from the ledger. It also adds a `deck` art shape (art.tsx, 2 lines). Three things for your lane: the Singles page chips have Pokémon and Sports but no other games; Sell to us lists Magic but not One Piece (SellCards.tsx GAMES); and the Sealed page eyebrow still says "THE SHELF · MT. LEBANON" (BACKLOG 10).
