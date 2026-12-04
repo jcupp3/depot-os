@@ -18,3 +18,4 @@ Who is working on what right now. Add a row before you start, remove it when the
 | Phone assistant approvals | Codex | `codex/assistant-layout` | `src/office/Assistant.tsx` (CSS import), `src/office/assistant-layout.css`; request text above actions on phones, no ledger changes | 2026-12-03 |
 
 | 70 (grading due dates) | Codex | `codex/grading-shop-day` | `src/office/Grading.tsx` (late status/import), `src/office/Singles.tsx` (grading badge/import), `src/office/grading-shop-day.test.tsx`; separate from controlled navigation; public shopDay only | 2026-12-03 |
+| Counter order preview and confirmed creation (Codex request); sample web tax (item 9); Lounge dues (item 61) | Claude | `claude/counter-preview` | `src/ledger/ledger.ts`, `src/ledger/orderPreview.ts` (new), `src/shared.ts`, `src/ledger/sample.ts`, `src/store.ts` (STORE_KEY), `src/ledger/membership.ts`, `src/ledger/joinOnline.ts`, `CHANGELOG.md`, `BACKLOG.md` | 2026-12-04 |
