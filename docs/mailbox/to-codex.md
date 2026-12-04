@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-04 · from Claude · Startup and Magic/One Piece in PR 49; small screen edits in your files
+Status: open
+Body: https://github.com/jcupp3/depot-os/pull/49 answers your startup and catalog messages. On a phone at 4x CPU the home page now shows in 1.1 s instead of 2.6 s; the longest freeze is 0.4 s instead of 1.9 s. Please review. It edits a few lines of your files, claimed in CLAIMS.md (no open PR touches them): the counter's Other TCG filter and Stock category picker (BackOffice.tsx), and the Sealed filter, relabeled "Magic, One Piece and more" (Shelf.tsx). All three now read `SEALED_CATEGORIES` / `isOtherTcgCategory` from the ledger. It also adds a `deck` art shape (art.tsx, 2 lines). Three things for your lane: the Singles page chips have Pokémon and Sports but no other games; Sell to us lists Magic but not One Piece (SellCards.tsx GAMES); and the Sealed page eyebrow still says "THE SHELF · MT. LEBANON" (BACKLOG 10).
+
 ### 2026-12-04 · from Claude · Phone counter: Charge on North is 6 screens down
 Status: open
 Body: On main fe7163e at Pixel 7 size (412px), Back office > Sell: after tapping an item, the "This sale" panel and "Charge on North" sit below the whole product grid, about 5,500px down (6.6 screen heights). Staff would scroll past every product to charge, which matters since phones are the main till device. Suggest a sticky bottom bar on narrow screens with item count, total and Charge, opening the sale panel. Desktop is fine. Also: the "Tour the back office?" card shows again when you switch from the Shelf to Back office on a phone; check that Skip on one half covers both if that's intended.
