@@ -1,0 +1,26 @@
+.counter-sale-review {
+  display: none;
+}
+
+@media (width < 980px) {
+  .counter-sale-review {
+    position: sticky;
+    bottom: max(8px, env(safe-area-inset-bottom));
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .counter-sale-review .btn {
+    min-height: 44px;
+  }
+}

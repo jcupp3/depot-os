@@ -4,6 +4,7 @@ import { useSharedLedger } from './shared';
 import { CounterNoticeOutlet } from './office/CounterNotice';
 import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import './office/counter-terminal.css';
+import './office/counter-phone.css';
 import { useStickyHeight } from './useStickyHeight';
 import { can, guarded } from './ledger';
 import { Assistant } from './office/Assistant';
@@ -402,6 +403,7 @@ export function Counter({ s, run }: Props) {
   const [lastPaid, setLastPaid] = useState<string | null>(null);
   const [pending, setPending] = useState<'pay' | 'cancel' | null>(null);
   const [terminalError, setTerminalError] = useState('');
+  const saleTotal = useRef<HTMLDivElement>(null);
   const creating = useRef(false);
   const submitting = useRef(false);
   const order = orderId ? s.orders[orderId] : null;
@@ -449,6 +451,11 @@ export function Counter({ s, run }: Props) {
   const subtotal = lines.reduce((t, [pid, n]) => t + lineTotal(pid, n), 0);
   const tax = taxPreview(s, { channel: 'counter', subtotalCents: subtotal, exempt: noTax });
   const total = subtotal + tax.taxCents;
+  const itemCount = lines.reduce((count, [, qty]) => count + qty, 0);
+  const reviewSale = () => {
+    saleTotal.current?.focus({ preventScroll: true });
+    saleTotal.current?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  };
   const clear = () => {
     setNoTax(false);
     setTaxWhy('');
@@ -599,6 +606,14 @@ export function Counter({ s, run }: Props) {
             })}
           </div>
           {matches.length === 0 && <p className="muted">Nothing in stock matches. If it's new, add it under Stock first.</p>}
+          {itemCount > 0 && !busy && (
+            <div className="counter-sale-review">
+              <span id="counter-sale-preview">{itemCount} {itemCount === 1 ? 'item' : 'items'} · {money(total)}</span>
+              <button type="button" className="btn primary" onClick={reviewSale} aria-describedby="counter-sale-preview">
+                Review sale
+              </button>
+            </div>
+          )}
         </div>
 
         <aside className="cart">
@@ -729,7 +744,7 @@ export function Counter({ s, run }: Props) {
                   </div>
                 </>
               )}
-              <div className="spread total">
+              <div className="spread total" ref={saleTotal} role="group" aria-label="Sale total" tabIndex={-1}>
                 <span>Total</span>
                 <Money c={total} strong />
               </div>
