@@ -4,7 +4,7 @@ import { addProduct, findBySkuOrUpc, log, nextId, receiveBatch } from './ledger'
 import { bulkTierOffer } from './trades';
 import { BulkTier, BuyLot, BuyRates, Condition, CostMethod, LedgerError, LedgerState, LotBulk, LotHit } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export const COST_METHOD_LABEL: Record<CostMethod, string> = {
   market_value: 'Split by market value (hits and bulk share the price by what they sell for)',

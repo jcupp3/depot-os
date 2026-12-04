@@ -11,6 +11,7 @@ import { DropDesk } from './office/DropDesk';
 import { reviewQueue } from './ledger';
 import { PhotoGuide } from './office/PhotoGuide';
 import { dailyList, waitingProposals, type DailyKey } from './ledger';
+import { SEALED_CATEGORIES, isOtherTcgCategory, isSportsCategory } from './ledger';
 import {
   addProduct,
   batchesFor,
@@ -94,8 +95,8 @@ const onHandOf = (st: ReturnType<typeof stockOf>) => st.available + st.held + st
 const CATS: [string, (p: Product) => boolean][] = [
   ['All', () => true],
   ['Pokémon', (p) => p.category === 'Pokémon' && p.kind === 'sealed'],
-  ['Sports', (p) => ['Football', 'Baseball', 'Hockey', 'Basketball'].includes(p.category ?? '') && p.kind === 'sealed'],
-  ['Other TCG', (p) => ['Disney Lorcana', 'Dragon Ball Super', 'Marvel'].includes(p.category ?? '')],
+  ['Sports', (p) => isSportsCategory(p.category) && p.kind === 'sealed'],
+  ['Other TCG', (p) => isOtherTcgCategory(p.category)],
   ['Singles & slabs', (p) => p.kind !== 'sealed'],
   ['Supplies', (p) => p.category === 'Supplies'],
 ];
@@ -1188,7 +1189,7 @@ function Receive({ s, run, go, nav }: Props) {
                 <label className="field">
                   Category
                   <select id="np-cat" value={np.category} onChange={(e) => setNp({ ...np, category: e.target.value })}>
-                    {['Pokémon', 'Football', 'Baseball', 'Basketball', 'Hockey', 'Dragon Ball Super', 'Disney Lorcana', 'Marvel', 'Supplies'].map((c) => (
+                    {SEALED_CATEGORIES.map((c) => (
                       <option key={c}>{c}</option>
                     ))}
                   </select>

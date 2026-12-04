@@ -9,7 +9,7 @@ import { adjustCredit } from './customers';
 import { memberStatus } from './membership';
 import { EventEntry, EventRound, LedgerError, LedgerState, Pairing, StoreEvent } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 const ev = (s: LedgerState, id: string): StoreEvent => {
   const e = s.events?.[id];

@@ -9,6 +9,7 @@ import { findColumns, parseCents, readCsv } from './csv';
 import { createOrder, orderTotal, recordPayment, stockOf } from './ledger';
 import { shopTimeToIso } from './shopTime';
 import { LedgerError, type LedgerState } from './types';
+import { forTrial } from './clone';
 
 export const WHATNOT_COLUMNS = {
   orderId: ['order id', 'order number', 'order #', 'order_id', 'order'],
@@ -158,7 +159,7 @@ export function previewWhatnot(state: LedgerState, showId: string, text: string,
   out.sales = [...sales.values()].sort((a, b) => a.at.localeCompare(b.at) || a.orderId.localeCompare(b.orderId));
   // Dry run on a copy: every rule the real import will hit, reported per order.
   if (out.problems.length === 0) {
-    let s = state;
+    let s = forTrial(state);
     for (const sale of out.sales) {
       try {
         s = applySale(s, showId, sale);

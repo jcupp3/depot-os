@@ -3,7 +3,7 @@ import { emptyLedger } from './ledger';
 import { sampleLedger } from './ledger';
 import { LedgerError, LedgerState, runCommand, type Command, type CommandResult } from './ledger';
 
-export const STORE_KEY = 'depot-os-demo-v27';
+export const STORE_KEY = 'depot-os-demo-v28';
 const KEY = STORE_KEY;
 
 function load(): LedgerState {

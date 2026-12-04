@@ -19,7 +19,7 @@ import {
   type Segment,
 } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 export const SHOP = 'Card Depot 412';
 export const CH_NAME: Record<MsgChannel, string> = { text: 'Text', email: 'Email' };
 export const SOURCE_NAME: Record<CustomerSource, string> = {

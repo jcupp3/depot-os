@@ -6,7 +6,7 @@ import { addProduct, batchesFor, log, nextId, receiveBatch } from './ledger';
 import { gradeLabel, marketFor } from './singles';
 import { CardInfo, Grader, LedgerError, LedgerState, Submission, SubmissionCard } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export interface GradingTier {
   grader: Grader;

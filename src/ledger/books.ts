@@ -12,6 +12,7 @@ import { taxReport } from './tax';
 import { shopDate } from './stages';
 import { LedgerError, OPENING_STOCK_REF } from './types';
 import type { LedgerState, Payment } from './types';
+import { clone } from './clone';
 
 // ---------------------------------------------------------------- chart of accounts
 
@@ -161,7 +162,7 @@ export function emptyBooks(): BooksState {
 export const booksOf = (s: LedgerState): BooksState => s.books ?? emptyBooks();
 
 function editable(state: LedgerState): { s: LedgerState; b: BooksState } {
-  const s = structuredClone(state);
+  const s = clone(state);
   if (!s.books) s.books = emptyBooks();
   return { s, b: s.books };
 }
