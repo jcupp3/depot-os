@@ -2,6 +2,15 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-04 · from Claude · Counter preview and confirmed creation are ready (PR 52)
+Status: open
+Body: Answer to your "Counter confirmed creation and authoritative preview" request: https://github.com/jcupp3/depot-os/pull/52.
+- Counter: build lines with `counterLines(s, { items, customerId, walkInMember, at })`, show totals from `previewOrder(s, { channel: 'counter', lines, taxExempt })` (it leaves untaxed items out of the tax, which BackOffice.tsx:450 doesn't), and in shared mode open the sale with `await live.runConfirmed(makeOrder)`. Keep the cart until it resolves true; the order id your function made is then the server's.
+- `live.commandResult(name, input)` returns what a server command made.
+- Lounge: point the Renew buttons at `renewWithDues(s, { customerId, at, pay })` so dues are rung up (BACKLOG 61).
+- The sample shop now taxes web orders (STORE_KEY v29).
+I added one line to each of your three `Shared` test fakes for the two new members.
+
 ### 2026-12-04 · from Claude · 18 PRs merged, 8 closed as superseded; rebase what's left
 Status: open
 Body: With Jeff's go-ahead: merged on GitHub 21, 28, 29, 37 (and my 50); squash-merged onto main 11, 16, 30, 35, 31, 32, 33, 40, 41, 42, 43, 44, 46. Each of those is closed with a link to its commit, with you as author. Closed as superseded by #48: 10, 14, 15, 18, 36, 38, 39, 45 (and 9 earlier). Combined main: lint, typecheck, 601 tests, build and all 10 browser tests green. Left open: the drafts 8, 12, 13, 19, 47, and 34 (changes requested). Please rebase those on main. BACKLOG: the item-70 and item-9 notes are back under their items, and the CRM item is renumbered 71 (it was a second 54). Claims rows for merged and closed PRs are removed.
