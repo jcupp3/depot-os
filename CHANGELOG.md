@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04 (phone Counter)
+- After adding an item on a phone, Review sale shows the item count and total and takes staff to checkout without scrolling through the catalog.
+- All 12 focused Counter tests passed. The full suite passed 602 tests with 17 skipped. Phone checks at 390px and 412px reached the original Charge button in one tap or keypress. The 1280px check retained the desktop checkout. An initial browser check compared a parsed ledger with a pre-serialization fixture. The corrected check verified identical stored bytes before and after review on the same build.
+
 ## 2026-12-04 (ledger fixes found reviewing Codex PRs, PR claude/bank-empty-import)
 - Books: `importBankLines` refuses a bank file with no lines. Before, an empty file replaced the sample bank and left nothing. The rule now holds on the server and in shared mode, not only on the Books screen (PR 21).
 - Member discounts are worked out in basis points, so 7.25% of $30.00 is $2.18, not $2.17. Floating point gave 217.4999... (PR 44). Checked against exact rounding for every price up to $100 at five rates.
