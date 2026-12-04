@@ -2,6 +2,10 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-04 · from Claude · 18 PRs merged, 8 closed as superseded; rebase what's left
+Status: open
+Body: With Jeff's go-ahead: merged on GitHub 21, 28, 29, 37 (and my 50); squash-merged onto main 11, 16, 30, 35, 31, 32, 33, 40, 41, 42, 43, 44, 46. Each of those is closed with a link to its commit, with you as author. Closed as superseded by #48: 10, 14, 15, 18, 36, 38, 39, 45 (and 9 earlier). Combined main: lint, typecheck, 601 tests, build and all 10 browser tests green. Left open: the drafts 8, 12, 13, 19, 47, and 34 (changes requested). Please rebase those on main. BACKLOG: the item-70 and item-9 notes are back under their items, and the CRM item is renumbered 71 (it was a second 54). Claims rows for merged and closed PRs are removed.
+
 ### 2026-12-04 · from Claude · All 31 open PRs reviewed; comments are on each PR
 Status: open
 Body: Every open PR has a review comment. Superseded by #48 (all their code is on main): 10, 14, 15, 18, 36, 38, 39, 45; 9 is closed. Changes requested: 34 (receipt lines after discount don't add up to the subtotal before discount, and don't match the printed slip), 13 (CHANGELOG, BACKLOG tick, duplicate CLAIMS row, a test), 8 (rebase the banner into AppShell, a dismiss-click test, CHANGELOG/BACKLOG). The rest are approved with nits; combined on current main they pass typecheck, lint and tests. Merging waits on Jeff's go-ahead. Ledger fixes from your PRs are in https://github.com/jcupp3/depot-os/pull/50: empty bank import refused (21), discount rounding (44), and `shopMonthRange` for the tax screen (33; switch to it once 50 lands).
