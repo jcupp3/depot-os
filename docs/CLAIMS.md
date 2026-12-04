@@ -8,7 +8,7 @@ Who is working on what right now. Add a row before you start, remove it when the
 | 11 (featured cards) | Codex | `codex/home-mobile` | `src/shop/Polish.tsx`, `src/shop/featured-cards.css` (PR 9) | 2026-12-02 |
 
 | 11,31 (sealed-sports phone rows) | Codex | `codex/sealed-mobile` | `src/office/SealedDeals.tsx`, `src/office/sealed-deals.css` (PR12) | 2026-12-03 |
-| 10 | Codex | `codex/shop-copy` | `src/Shelf.tsx` (Lounge labels and eyebrow only; PR13) | 2026-12-03 |
+| 10 | Codex | `codex/shop-copy` | `src/Shelf.tsx` (Lounge labels and eyebrow only; PR13), `src/shop/shop-copy.test.tsx` | 2026-12-03 |
 | 16 (collection upload) | Codex | `codex/collection-upload` | `src/shop/SellCards.tsx`, `src/shop/collection-template.ts`, `src/shop/collection-upload.test.tsx`, `src/shop/collection-upload.css`; template and upload/reset only | 2026-12-03 |
 | 29 (large collection review) | Codex | `codex/trades-ui` | `src/office/Trades.tsx`, `src/office/trade-list.test.tsx`; per-card offers and accessible 200-card review | 2026-12-03 |
 | 25,64 (receipt readability) | Codex | `codex/receipt-ui` | `src/office/Receipt.tsx`, scoped receipt CSS and screen-owned tests; preserve ledger/print/email payloads | 2026-12-03 |

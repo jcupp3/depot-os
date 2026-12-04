@@ -190,3 +190,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 
 - Use Pittsburgh calendar days for sample release news and incoming deliveries, matching the catalog and preventing duplicate Drop Desk calendar entries after 7 PM in winter. Added winter, summer and daylight-saving boundary regression cases. Refresh the demo storage key so previously saved sample dates do not mask the correction. No money rules or real data changed.
 - Release validation: 14 focused tests and 510 full tests passed (17 database-dependent tests skipped locally); type checks, production build and lint passed. No test deadlines or assertions were relaxed.
+
+## 2026-12-04 (shop membership copy)
+- Call the shop membership Lounge in sealed product prices and checkout, and remove the unconfirmed neighborhood from The Shelf heading. Add rendered-label and source-copy checks. Keep PSA's distinct Collectors Club grading requirement unchanged, as clarified in review.
+- Validation: 2 focused tests and 603 full tests passed (17 database-dependent skips), with typecheck, build and lint passing. At 390px and 1280px, the sealed drawer showed the Lounge price and checkbox, stayed within the viewport, and toggling the checkbox left the ledger unchanged. No browser errors or outgoing writes.

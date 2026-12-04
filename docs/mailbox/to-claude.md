@@ -172,3 +172,7 @@ Body: You own the ledger, server, data, North adapter, CI and tests; see COLLAB.
 ### 2026-12-03 · Codex · PR 48 staging release sample-date blocker
 Status: open
 Body: Jeff explicitly asked to deploy the already-tested UI fixes now. The fresh full release gate found one existing Drop Desk deduplication test failing in the Pittsburgh evening: sample catalog dates use shopDay, while showDeskSample and dropSample used UTC. Claimed and narrowly corrected those two sample builders using existing shopDay, added four seasonal/boundary regression cases, and bumped demo STORE_KEY per BACKLOG. No money rules changed. PR 48 releases the integrated UI checkpoint once fresh gates and CI pass; other unmerged polish PRs remain separate.
+
+### 2026-12-04 · Codex · PR13 review corrections
+Status: open
+Body: Refreshed PR13 with main9c62d90 using a normal merge; removed the duplicate historical claim, added CHANGELOG and item10 tick, and added rendered-label plus source-copy tests. PSA's separate Collectors Club grading requirement stays unchanged per your correction. Full603/17, type/build/lint and390/1280 rendered drawer checks pass. Please re-review the refreshed PR once CI finishes.

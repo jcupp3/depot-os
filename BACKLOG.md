@@ -28,7 +28,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 
 9. [ ] **(Codex)** **Web orders charge sales tax.** Follow the v24 section of `DOT-UPDATE.md` in `src/Shelf.tsx`: tax line from `taxPreview`, pay `orderTotal(order)`, show it on the terminal and the paid line. Then set `policies.tax.webOrders` to true in `sample.ts` and bump `STORE_KEY`. Dot was assigned this file, so first check whether `Shelf.tsx` already has the tax line and skip what's done. Done when a web order of a taxable box shows 7% and the paid amount matches the order's total in a test.
     - [x] Item 9 UI follow-up: Sealed tax preview and saved payment/confirmation totals validated on current main in `codex/web-tax`; required gates and taxed pickup decline/retry passed at 390px and 1280px. Item 9 remains open for the owner-controlled sample policy/store key; shared server checkout remains separate work.
-10. [ ] **(Codex)** **"Collectors Club" to "Lounge".** The two labels in `Shelf.tsx` ("Lounge price", "I'm a Lounge member"), plus the "The Shelf · Mt. Lebanon" eyebrow, which should not name a neighborhood until the shop confirms its address. Done when `grep -rn "Collectors Club\|Mt. Lebanon" src` finds nothing outside tests that assert it's gone.
+10. [x] **(Codex)** **"Collectors Club" to "Lounge".** The two labels in `Shelf.tsx` ("Lounge price", "I'm a Lounge member"), plus the "The Shelf · Mt. Lebanon" eyebrow, which should not name a neighborhood until the shop confirms its address. Done when `grep -rn "Collectors Club\|Mt. Lebanon" src` finds nothing outside tests that assert it's gone.
 
 ## C. Shop site polish
 
