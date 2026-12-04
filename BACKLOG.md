@@ -45,6 +45,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 20. [ ] **(Codex)** **Accessibility sweep.** Labels on every input, focus rings visible, headings in order, images have alt text, color contrast per DESIGN-BAR item 3. Done when an automated check (add `axe-core` as a dev dependency and run it in the render tests) reports no serious issues on each shop page.
     - [x] The Drops pickup dialog keeps keyboard focus, releases unpaid stock on dismissal and offers a retry if cancellation fails. Verified at 390px and 1280px.
 21. [ ] **(Codex)** **Reduced motion and no-script.** Foil, ticker and the hand of cards stop with `prefers-reduced-motion`. Done when a test renders with reduced motion and finds no running animation class.
+   - [x] Turning on reduced motion stops an active box preview at its current angle. Turning the preference back off keeps that angle until someone rotates the box with the arrows or by dragging it. Verified at 390px and 1280px.
 
 ## D. Back office polish
 

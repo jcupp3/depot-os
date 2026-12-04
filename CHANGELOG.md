@@ -51,6 +51,11 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - On hand reads quantities and weighted average cost from the ledger’s stock report. Searching or changing categories reuses the report for the current ledger.
 - The screen test and built-browser checks at 390px and 1280px verified five available, two held and three reserved at an average cost of $32.40. Receiving two units at $42 brought available stock to seven and average cost to $34.00. Search, name order, category filters and the item drawer all passed. Viewing left the ledger unchanged.
 - Both typechecks, the client and server builds and lint passed. The New York test suite passed 450 tests with 17 skipped.
+## 2026-12-03 (box preview and reduced motion)
+
+- Turning on reduced motion stops the box preview at its current angle. It stays still if the preference is turned off again. Arrow keys, touch dragging and mouse dragging still rotate the box.
+- Five screen tests cover preference changes, manual controls, timer and listener cleanup, and browsers without a media query API. In the built app the preview stopped on frame 15 at 390px and frame 5 at 1280px. Both stayed still through a preference reversal, and fresh reduced-motion visits stayed on frame 1 until manual input.
+- Both typechecks, client and server builds and lint passed. The New York suite passed 454 tests with 17 skipped.
 
 ## 2026-12-03 (times on the shop's clock)
 - The Tax screen selects report months using Pittsburgh midnight, including daylight-saving changes, so another device timezone cannot move late-evening sales into a different month. Tax calculation and policy rules are unchanged.
