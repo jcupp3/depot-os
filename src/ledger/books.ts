@@ -10,8 +10,9 @@ import { cardCost } from './grading';
 import { inventoryValue } from './reports';
 import { taxReport } from './tax';
 import { shopDate } from './stages';
-import { LedgerError } from './types';
+import { LedgerError, OPENING_STOCK_REF } from './types';
 import type { LedgerState, Payment } from './types';
+import { clone } from './clone';
 
 // ---------------------------------------------------------------- chart of accounts
 
@@ -161,7 +162,7 @@ export function emptyBooks(): BooksState {
 export const booksOf = (s: LedgerState): BooksState => s.books ?? emptyBooks();
 
 function editable(state: LedgerState): { s: LedgerState; b: BooksState } {
-  const s = structuredClone(state);
+  const s = clone(state);
   if (!s.books) s.books = emptyBooks();
   return { s, b: s.books };
 }
@@ -345,10 +346,11 @@ export function supplierBills(s: LedgerState): SupplierBill[] {
   return [...by.values()].filter((x) => x.cents > 0).sort((a, b) => a.date.localeCompare(b.date));
 }
 
-type BatchKind = 'supplier' | 'buy_lot' | 'buy_card' | 'consigned' | 'ticket' | 'graded' | 'split';
+type BatchKind = 'opening' | 'supplier' | 'buy_lot' | 'buy_card' | 'consigned' | 'ticket' | 'graded' | 'split';
 function batchKind(s: LedgerState, b: LedgerState['batches'][string]): BatchKind {
   const p = s.products[b.productId];
   if (b.sourceBatchId) return 'split';
+  if (b.reference?.startsWith(OPENING_STOCK_REF)) return 'opening';
   if (p?.consignment || b.reference === 'consignment') return 'consigned';
   if (p?.ticketFor) return 'ticket';
   if (b.supplier?.startsWith('Graded by ')) return 'graded';
@@ -461,6 +463,7 @@ export function buildBooks(s: LedgerState): Books {
     const v = bt.unitCostCents * bt.qtyReceived;
     if (k === 'consigned' || k === 'ticket' || !v) continue;
     if (k === 'split') e(`bat-${bt.id}`, bt.receivedAt, 'adjust', 'Case split into boxes').dr('1200', v).cr('1250', v);
+    else if (k === 'opening') e(`bat-${bt.id}`, bt.receivedAt, 'opening', `Opening stock (${bt.reference!.slice(OPENING_STOCK_REF.length)})`).dr('1200', v).cr('3900', v);
     else if (k === 'supplier') e(`bat-${bt.id}`, bt.receivedAt, 'receive', `Received from ${bt.supplier ?? 'supplier'}${bt.reference ? ` (${bt.reference})` : ''}`).dr('1200', v).cr('2000', v);
     else if (k === 'buy_card') e(`bat-${bt.id}`, bt.receivedAt, 'buy', `Card bought, ${bt.reference}`).dr('1200', v).cr(bt.reference === 'cash' ? '1000' : '2200', v);
     else if (k === 'buy_lot') lotPaid.set(bt.reference ?? '', (lotPaid.get(bt.reference ?? '') ?? 0) + v);
@@ -499,7 +502,7 @@ export function buildBooks(s: LedgerState): Books {
 
   // Gift cards: money held for whoever has the card.
   for (const g of Object.values(s.giftCards)) {
-    e(`gft-${g.id}`, g.issuedAt, 'gift', `Gift card ${g.code} sold`).dr(g.soldVia === 'north' ? '1050' : g.soldVia === 'cash' ? '1000' : '6420', g.initialCents).cr('2210', g.initialCents);
+    e(`gft-${g.id}`, g.issuedAt, 'gift', g.soldVia === 'carried' ? `Gift card ${g.code} carried over` : `Gift card ${g.code} sold`).dr(g.soldVia === 'north' ? '1050' : g.soldVia === 'cash' ? '1000' : g.soldVia === 'carried' ? '3900' : '6420', g.initialCents).cr('2210', g.initialCents);
     for (const h of g.history) if (h.ref.startsWith('voided')) e(`gfv-${g.id}`, h.at, 'gift', `Gift card ${g.code} voided`).dr('2210', -h.cents).cr('4090', -h.cents);
   }
 
@@ -795,6 +798,9 @@ export const SAMPLE_OPENING_CHECKING_CENTS = 2_000_000;
  * with the same date, amount and description as this file has. Two real $5 deposits on one day both stay.
  */
 export function importBankLines(state: LedgerState, input: { lines: Omit<BankLine, 'id' | 'importedAt' | 'file'>[]; file?: string; at: string; sample?: boolean }): { state: LedgerState; added: number; duplicates: number } {
+  // A file with no lines would still replace the sample bank, leaving nothing. Refuse it here, not only on the screen,
+  // so the server and shared mode get the same rule.
+  if (!input.sample && input.lines.length === 0) throw new LedgerError('invalid', 'That bank file has no lines in it. Nothing was changed.');
   const { s, b } = editable(state);
   // The shop's real bank file replaces the sample lines.
   if (!input.sample && b.sample) {
@@ -998,6 +1004,19 @@ export function pnlCsv(p: Pnl): string {
   for (const r of p.expenses) lines.push(`Expenses,${csvCell(`${r.code} ${r.name}`)},${money2(r.cents)}`);
   lines.push(`Expenses,Total expenses,${money2(p.expenseCents)}`);
   lines.push(`Net,Net profit,${money2(p.netCents)}`);
+  return lines.join('\n') + '\n';
+}
+
+/** The balance sheet as the accountant's file: what the shop owns, owes and is worth on one date. */
+export function balanceSheetCsv(b: BalanceSheet): string {
+  const lines = [`Section,Account,Amount as of ${b.asOf}`];
+  for (const r of b.assets) lines.push(`Assets,${csvCell(`${r.code} ${r.name}`)},${money2(r.cents)}`);
+  lines.push(`Assets,Total assets,${money2(b.assetCents)}`);
+  for (const r of b.liabilities) lines.push(`Liabilities,${csvCell(`${r.code} ${r.name}`)},${money2(r.cents)}`);
+  lines.push(`Liabilities,Total liabilities,${money2(b.liabilityCents)}`);
+  for (const r of b.equity) lines.push(`Equity,${csvCell(`${r.code} ${r.name}`)},${money2(r.cents)}`);
+  lines.push(`Equity,Total equity,${money2(b.equityCents)}`);
+  lines.push(`Check,Liabilities and equity,${money2(b.liabilityCents + b.equityCents)}`);
   return lines.join('\n') + '\n';
 }
 

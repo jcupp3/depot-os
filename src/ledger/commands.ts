@@ -8,6 +8,7 @@ import { buyCard, type BuyCardInput } from './singles';
 import { addStaff, can, closeDay, setFloat } from './staff';
 import { payOrder, type PayInput } from './storeMoney';
 import { requestTrade, type TradeInput } from './trades';
+import { applyCalls, type ApplyInput } from './shared';
 import { LedgerError, type LedgerState } from './types';
 
 type NoAt<T> = Omit<T, 'at'>;
@@ -37,6 +38,8 @@ export interface CommandInputs {
   'day.setFloat': { cents: number };
   /** Server and setup scripts only: never a client command. The real PIN is kept by the server, not here. */
   'staff.add': { name: string; role: 'owner' | 'manager' | 'clerk'; pin: string };
+  /** The shared ledger (ADR-0010): steps a screen recorded, replayed here with the server's own checks. */
+  'ledger.apply': ApplyInput;
 }
 
 export type CommandName = keyof CommandInputs;
@@ -63,7 +66,7 @@ export const COMMAND_NAMES = [
   'trade.request', 'lot.create', 'lot.fromTrade', 'lot.update', 'lot.receive', 'card.buy',
   'show.create', 'show.reserve', 'show.release',
   'lounge.startJoin', 'lounge.finishJoin', 'lounge.cancelJoin',
-  'day.close', 'day.setFloat', 'staff.add',
+  'day.close', 'day.setFloat', 'staff.add', 'ledger.apply',
 ] as const satisfies readonly CommandName[];
 
 /** What is left for card or cash on an order after the gift card and store credit in a payment. */
@@ -143,6 +146,8 @@ function exec(s: LedgerState, cmd: Command, at: string): CommandOutcome {
       const r = addStaff(s, { ...cmd.input, at });
       return { state: r.state, result: { staffId: r.staffId } };
     }
+    case 'ledger.apply':
+      return { state: applyCalls(s, cmd.input), result: { steps: String(cmd.input.calls.length) } };
   }
 }
 

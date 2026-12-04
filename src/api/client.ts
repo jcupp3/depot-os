@@ -3,10 +3,15 @@
 import { z } from 'zod';
 import {
   ApiError,
+  AuditResponse,
+  BackupsResponse,
   CommandResponse,
+  HeadResponse,
   HealthResponse,
   SessionResponse,
   StateResponse,
+  type AuditResponseT,
+  type BackupsResponseT,
   type ClientCommandInput,
   type ClientCommandName,
   type CommandResponseT,
@@ -41,6 +46,12 @@ export interface ApiClient {
   signIn(pin: string): Promise<SessionResponseT>;
   signOut(): Promise<SessionResponseT>;
   state(): Promise<{ version: number; state: LedgerState }>;
+  /** The ledger's version now, to tell whether another device saved something. */
+  head(): Promise<number>;
+  /** Who changed what, newest first. Pass the last page's `next` to read older changes. */
+  audit(before?: number | null): Promise<AuditResponseT>;
+  backups(): Promise<BackupsResponseT>;
+  takeBackup(): Promise<BackupsResponseT>;
   /** Run a command. Pass the same key to retry safely after a dropped connection. */
   command<K extends ClientCommandName>(name: K, input: ClientCommandInput<K>, idempotencyKey?: string): Promise<CommandResponseT>;
 }
@@ -84,6 +95,10 @@ export function createApiClient(opts: ApiClientOptions = {}): ApiClient {
       const r = await call(StateResponse, '/api/state');
       return { version: r.version, state: r.state as unknown as LedgerState };
     },
+    head: async () => (await call(HeadResponse, '/api/head')).version,
+    audit: (before) => call(AuditResponse, before == null ? '/api/audit' : `/api/audit?before=${before}`),
+    backups: () => call(BackupsResponse, '/api/backups'),
+    takeBackup: () => call(BackupsResponse, '/api/backups', { method: 'POST' }),
     command: (name, input, idempotencyKey) => call(CommandResponse, `/api/commands/${encodeURIComponent(name)}`, { method: 'POST', body: { idempotencyKey: idempotencyKey ?? newKey(), input } }),
   };
 }

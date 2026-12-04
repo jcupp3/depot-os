@@ -1,14 +1,18 @@
 // The books: what the month made, the bank lines to sort, bills paid outside the bank, and files for the accountant.
+import { NorthReportPanel } from './NorthReport';
 import { useState } from 'react';
 import {
-  BANK_KIND_NAME, EXPENSE_CATEGORIES, accountName, addExpense, bankRows, booksChecks, booksOf, buildBooks, changedSinceClose, chartCsv, closeMonth,
+  BANK_KIND_NAME, EXPENSE_CATEGORIES, accountName, addExpense, balanceSheet, balanceSheetCsv, bankRows, booksChecks, booksOf, buildBooks, can, changedSinceClose, chartCsv, closeMonth,
   guarded, importBankLines, journalCsv, lastClosedMonth, monthLabel, parseBankCsv, pnlCsv, profitAndLoss, removeExpense, reopenMonth, sampleBankLines,
   setOpeningChecking, shopDate, tagBankLine, trialBalance, trialBalanceCsv, untagBankLine,
 } from '../ledger';
 import type { BankKind, BankRow, LedgerState } from '../ledger';
+import { useSharedLedger } from '../shared';
 import { Pill, ViewProps, money, now } from '../ui';
+import './books.css';
 
 const KINDS = Object.keys(BANK_KIND_NAME) as BankKind[];
+const BANK_PAGE_SIZE = 60;
 
 function download(name: string, text: string) {
   const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
@@ -25,7 +29,17 @@ const shiftMonth = (month: string, by: number) => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
-export function BooksDesk({ s, run }: ViewProps) {
+export function BooksDesk(props: ViewProps) {
+  if (can(props.s, 'keep_books')) return <BooksMonth {...props} />;
+  return (
+    <section className="panel stack">
+      <h2>Books</h2>
+      <p>Sign in as the owner to view the books and accountant files.</p>
+    </section>
+  );
+}
+
+function BooksMonth({ s, run }: ViewProps) {
   const today = shopDate(now());
   const [month, setMonth] = useState(today.slice(0, 7));
   const books = buildBooks(s);
@@ -84,7 +98,7 @@ export function BooksDesk({ s, run }: ViewProps) {
           <h2>Checks</h2>
           {bad.length ? <Pill tone="bad">{bad.length} to fix</Pill> : <Pill tone="good">Books tie out</Pill>}
         </div>
-        <p className="small muted">Each check compares the books with the shop's own records. The accountant can rely on the books when every check is green.</p>
+        <p className="small muted">Each check compares the books with the shop's own records. Review any differences before exporting.</p>
         <ul className="stack" style={{ gap: 4, margin: 0, paddingLeft: 18 }}>
           {checks.map((c) => (
             <li key={c.id} className="small">
@@ -103,10 +117,12 @@ export function BooksDesk({ s, run }: ViewProps) {
 
       <BankPanel s={s} rows={rows} open={open} g={g} />
 
+      <NorthReportPanel s={s} run={run} />
+
       <section className="panel stack" style={{ gap: 8 }}>
         <h2>Profit and loss, {monthLabel(month)}</h2>
         <div className="table-wrap">
-          <table>
+          <table className="books-pnl">
             <tbody>
               {p.income.map((r) => (
                 <tr key={r.code}>
@@ -173,6 +189,9 @@ export function BooksDesk({ s, run }: ViewProps) {
           <button className="btn" onClick={() => download(`depot-trial-balance-${file}.csv`, trialBalanceCsv(trialBalance(books, to)))}>
             Trial balance
           </button>
+          <button className="btn" onClick={() => download(`depot-balance-sheet-${to}.csv`, balanceSheetCsv(balanceSheet(books, to)))}>
+            Balance sheet
+          </button>
           <button className="btn" onClick={() => download('depot-chart-of-accounts.csv', chartCsv())}>
             Chart of accounts
           </button>
@@ -203,15 +222,31 @@ export function BooksDesk({ s, run }: ViewProps) {
 }
 
 function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open: BankRow[]; g: (f: (x: LedgerState) => LedgerState, msg: string) => boolean }) {
+  const shared = useSharedLedger();
   const b = booksOf(s);
   const [showAll, setShowAll] = useState(false);
+  const [limit, setLimit] = useState(BANK_PAGE_SIZE);
   const [opening, setOpening] = useState('');
   const [err, setErr] = useState('');
+  const [importSummary, setImportSummary] = useState('');
   const load = async (f: File) => {
+    setErr('');
+    setImportSummary('');
     try {
       const parsed = parseBankCsv(await f.text());
-      setErr('');
-      g((x) => importBankLines(x, { lines: parsed.lines, file: f.name, at: now() }).state, `Loaded ${parsed.lines.length} bank lines`);
+      if (!parsed.lines.length) {
+        setErr(`No bank lines to import. Rows skipped: ${parsed.skipped}.`);
+        return;
+      }
+      let summary = '';
+      const accepted = g((x) => {
+        const result = importBankLines(x, { lines: parsed.lines, file: f.name, at: now() });
+        summary = shared
+          ? `${f.name} · File preview · Valid rows ${parsed.lines.length} · Skipped ${parsed.skipped}`
+          : `${f.name} · Added ${result.added} · Already imported ${result.duplicates} · Skipped ${parsed.skipped}`;
+        return result.state;
+      }, '');
+      if (accepted) setImportSummary(summary);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
     }
@@ -226,12 +261,11 @@ function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open
       {b.sample && <p className="small muted">Sample bank lines. Load the shop's real bank file to replace them.</p>}
       <p className="small muted">Download the checking account's activity as CSV from the bank's website and load it here. North deposits and supplier payments that match to the cent sort themselves.</p>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        <label className="btn">
+        <label className="btn books-file-picker">
           Load bank file
           <input
             type="file"
             accept=".csv,text/csv"
-            hidden
             onChange={(e) => {
               const f = e.target.files?.[0];
               if (f) void load(f);
@@ -239,7 +273,7 @@ function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open
             }}
           />
         </label>
-        {!rows.length && (
+        {!shared && !rows.length && (
           <button className="btn" onClick={() => g((x) => importBankLines(x, { lines: sampleBankLines(x, now()), file: 'sample', at: now(), sample: true }).state, 'Sample bank lines loaded')}>
             Load sample bank file
           </button>
@@ -256,10 +290,11 @@ function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open
           Save
         </button>
       </div>
-      {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
+      {err && <p className="small" role="alert" style={{ color: 'var(--bad)' }}>{err}</p>}
+      {importSummary && <p className="small books-import-summary" role="status">{importSummary}</p>}
       {shown.length > 0 && (
         <div className="table-wrap">
-          <table>
+          <table className="books-bank-table" aria-label="Bank lines">
             <thead>
               <tr>
                 <th>Date</th>
@@ -269,15 +304,20 @@ function BankPanel({ s, rows, open, g }: { s: LedgerState; rows: BankRow[]; open
               </tr>
             </thead>
             <tbody>
-              {shown.slice(0, 60).map((r) => (
+              {shown.slice(0, limit).map((r) => (
                 <BankLineRow key={r.line.id} r={r} g={g} />
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {shown.length > limit && (
+        <button className="btn small" onClick={() => setLimit(limit + BANK_PAGE_SIZE)}>
+          Show more bank lines ({limit} of {shown.length} shown)
+        </button>
+      )}
       {rows.length > open.length && (
-        <button className="btn small" onClick={() => setShowAll(!showAll)}>
+        <button className="btn small" onClick={() => { setShowAll(!showAll); setLimit(BANK_PAGE_SIZE); }}>
           {showAll ? 'Show only lines to sort' : `Show sorted lines too (${rows.length - open.length})`}
         </button>
       )}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  balanceSheet, bankRows, buildBooks, booksChecks, closeMonth, importBankLines, journalCsv, parseBankCsv, profitAndLoss, reopenMonth,
+  balanceSheet, balanceSheetCsv, bankRows, buildBooks, booksChecks, closeMonth, importBankLines, journalCsv, parseBankCsv, profitAndLoss, reopenMonth,
   addExpense, sampleBankLines, setOpeningChecking, tagBankLine, trialBalance, northBatches, changedSinceClose, SAMPLE_OPENING_CHECKING_CENTS,
 } from './books';
 import { addCustomer, adjustCredit, payWithCredit } from './customers';
@@ -208,5 +208,19 @@ describe('replacing the sample bank file', () => {
     s = importBankLines(s, { lines: [{ date: '2026-12-01', description: 'NORTH DEP', amountCents: 100 }], at: NOW, file: 'pnc.csv' }).state;
     expect(s.books!.bank.map((l) => l.file)).toEqual(['pnc.csv']);
     expect(s.books!).toMatchObject({ sample: false, openingCheckingCents: 0 });
+  });
+});
+
+describe('balance sheet file for the accountant', () => {
+  it('lists what the sample shop owns and owes, and assets equal liabilities plus equity', () => {
+    const s = sampleLedger();
+    const today = new Date().toISOString().slice(0, 10);
+    const b = balanceSheet(buildBooks(s), today);
+    expect(b.assetCents).toBe(b.liabilityCents + b.equityCents);
+    const csv = balanceSheetCsv(b).trim().split('\n');
+    expect(csv[0]).toBe(`Section,Account,Amount as of ${today}`);
+    const amount = (label: string) => csv.find((l) => l.includes(label))!.split(',').pop();
+    expect(amount('Total assets')).toBe(amount('Liabilities and equity'));
+    expect(csv.some((l) => l.startsWith('Assets,1200 '))).toBe(true);
   });
 });

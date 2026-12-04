@@ -1,7 +1,7 @@
 // The Shelf's Drops page: staff drop notes, the release calendar, collector restock reports on a drawn
 // map, and what's arriving at Card Depot 412. Reports are unverified and anyone can flag one. Where the
 // shop has an item in stock, a plain line offers to reserve one for pickup; checkout is North test mode.
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   AGE_LABEL, KIND_LABEL, SHELF_LABEL, addReport, addWatch, ageText, alertsFor, confirmReport, depotLine, depotLineText, dropCalendar, dropFeed,
   flagReport, incomingBoard, mapPins, removeWatch, truckReports, type DepotLine, type MapPin,
@@ -11,6 +11,9 @@ import { sampleReleases } from '../ledger';
 import type { LedgerState, ReportKind, ShelfCount } from '../ledger';
 import { Art, Pill, Run, fmtDate, money, now, pickupLine, testFee } from '../ui';
 import { Cal, calFor } from './Polish';
+import './drop-reservation.css';
+
+type OpenReservation = (item: DepotLine, triggerId: string) => void;
 
 const RADII: [string, number | undefined][] = [
   ['5 mi', 5],
@@ -24,6 +27,18 @@ export function Drops({ s, run, shopperId }: { s: LedgerState; run?: Run; shoppe
   const shopper = shopperId ? s.customers[shopperId] : undefined;
   const [handle, setHandle] = useState(shopper?.name ?? '');
   const [reserve, setReserve] = useState<DepotLine | null>(null);
+  const triggerToRestore = useRef('');
+  const heading = useRef<HTMLHeadingElement>(null);
+  const openReservation: OpenReservation = (item, triggerId) => {
+    triggerToRestore.current = triggerId;
+    setReserve(item);
+  };
+  useLayoutEffect(() => {
+    if (reserve || !triggerToRestore.current) return;
+    // Holding the last unit removes its Reserve button. Cancellation may have just restored it.
+    (document.getElementById(triggerToRestore.current) ?? heading.current)?.focus();
+    triggerToRestore.current = '';
+  }, [reserve]);
   const notes = dropFeed(s).slice(0, 4);
   const cal = dropCalendar(s, sampleReleases(), at).slice(0, 8);
 
@@ -31,7 +46,7 @@ export function Drops({ s, run, shopperId }: { s: LedgerState; run?: Run; shoppe
     <main className="wrap stack shop-page drops">
       <header className="shop-hero-lite">
         <span className="eyebrow">Drop Desk</span>
-        <h1>Drops and restocks</h1>
+        <h1 ref={heading} tabIndex={-1}>Drops and restocks</h1>
         <p className="muted">Release dates, what's coming in, and restocks spotted around town.</p>
       </header>
 
@@ -48,7 +63,7 @@ export function Drops({ s, run, shopperId }: { s: LedgerState; run?: Run; shoppe
                     <span className="small muted">{ageText(n.at, at)}</span>
                   </div>
                   <p>{n.text}</p>
-                  {d && <InStock d={d} onReserve={run ? () => setReserve(d) : undefined} />}
+                  {d && <InStock d={d} id={`reserve-note-${n.id}`} onReserve={run ? openReservation : undefined} />}
                 </article>
               );
             })}
@@ -77,7 +92,7 @@ export function Drops({ s, run, shopperId }: { s: LedgerState; run?: Run; shoppe
                   {(e.kind === 'incoming' || e.kind === 'restock_elsewhere' || e.kind === 'announcement') && (
                     <span className="small muted">{e.kind === 'restock_elsewhere' ? 'Spotted at another store.' : e.kind === 'announcement' ? 'No date yet.' : e.detail}</span>
                   )}
-                  {e.depot && <InStock d={e.depot} onReserve={run ? () => setReserve(e.depot!) : undefined} />}
+                  {e.depot && <InStock d={e.depot} id={`reserve-release-${e.date}-${encodeURIComponent(e.title)}`} onReserve={run ? openReservation : undefined} />}
                 </div>
               </article>
             ))}
@@ -86,7 +101,7 @@ export function Drops({ s, run, shopperId }: { s: LedgerState; run?: Run; shoppe
         <p className="small muted">Sample dates for the demo.</p>
       </section>
 
-      <RestockMap s={s} run={run} at={at} handle={handle} setHandle={setHandle} onReserve={run ? setReserve : undefined} />
+      <RestockMap s={s} run={run} at={at} handle={handle} setHandle={setHandle} onReserve={run ? openReservation : undefined} />
 
       <Arriving s={s} run={run} at={at} handle={handle} />
 
@@ -98,14 +113,14 @@ export function Drops({ s, run, shopperId }: { s: LedgerState; run?: Run; shoppe
 }
 
 /** The one line shown when Card Depot 412 has the item. */
-export function InStock({ d, onReserve }: { d: DepotLine; onReserve?: () => void }) {
+export function InStock({ d, id, onReserve }: { d: DepotLine; id?: string; onReserve?: OpenReservation }) {
   return (
     <div className="in-stock">
       <span>
         <b>We have it</b> · {money(d.priceCents)}
       </span>
       {onReserve && (
-        <button className="btn small" onClick={onReserve}>
+        <button id={id} className="btn small" onClick={e => onReserve(d, e.currentTarget.id)}>
           Reserve
         </button>
       )}
@@ -115,7 +130,7 @@ export function InStock({ d, onReserve }: { d: DepotLine; onReserve?: () => void
 
 function RestockMap({
   s, run, at, handle, setHandle, onReserve,
-}: { s: LedgerState; run?: Run; at: string; handle: string; setHandle: (h: string) => void; onReserve?: (d: DepotLine) => void }) {
+}: { s: LedgerState; run?: Run; at: string; handle: string; setHandle: (h: string) => void; onReserve?: OpenReservation }) {
   const [q, setQ] = useState('');
   const [radius, setRadius] = useState<number | undefined>(10);
   const [pick, setPick] = useState<string | null>(null);
@@ -223,7 +238,7 @@ function RestockMap({
 
 function ReportCard({
   p, at, picked, run, handle, need, onReserve,
-}: { p: MapPin; at: string; picked: boolean; run?: Run; handle: string; need: () => boolean; onReserve?: (d: DepotLine) => void }) {
+}: { p: MapPin; at: string; picked: boolean; run?: Run; handle: string; need: () => boolean; onReserve?: OpenReservation }) {
   const r = p.report;
   const me = handle.trim().replace(/^@/, '').toLowerCase();
   return (
@@ -251,7 +266,7 @@ function ReportCard({
           </button>
         </div>
       )}
-      {p.depot && <InStock d={p.depot} onReserve={onReserve ? () => onReserve(p.depot!) : undefined} />}
+      {p.depot && <InStock d={p.depot} id={`reserve-report-${r.id}`} onReserve={onReserve} />}
     </article>
   );
 }
@@ -442,14 +457,39 @@ function ReserveSheet({ s, run, d, shopperId, onClose }: { s: LedgerState; run: 
   const shopper = shopperId ? s.customers[shopperId] : undefined;
   const [orderId, setOrderId] = useState<string | null>(null);
   const order = orderId ? s.orders[orderId] : null;
+  const [error, setError] = useState('');
+  const reservationStarted = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const el = dialog.current;
+    if (el && !el.open) el.showModal?.();
+    closeButton.current?.focus();
+    return () => { if (el?.open) el.close(); };
+  }, []);
+  useLayoutEffect(() => {
+    if (!dialog.current?.contains(document.activeElement)) closeButton.current?.focus();
+  }, [order?.status]);
+  const runHoldChange: Run = (change, message) => {
+    try { return run(change, message); }
+    catch { return false; }
+  };
   const start = () => {
+    if (reservationStarted.current) return;
+    reservationStarted.current = true;
     let id = '';
-    const ok = run((x) => {
+    const ok = runHoldChange((x) => {
       const r = createOrder(x, { channel: 'web', at: now(), fulfillment: 'pickup', customerName: shopper?.name ?? 'Demo customer', memberId: shopper?.id, lines: [{ productId: p.id, qty: 1 }] });
       id = r.orderId;
       return r.state;
     });
-    if (ok) setOrderId(id);
+    if (ok) {
+      setError('');
+      setOrderId(id);
+    } else {
+      reservationStarted.current = false;
+      setError('The reservation did not start. Try Reserve one again.');
+    }
   };
   const pay = () => {
     if (!order) return;
@@ -458,15 +498,36 @@ function ReserveSheet({ s, run, d, shopperId, onClose }: { s: LedgerState; run: 
     run((x) => setPaymentFee(recordPayment(x, order.id, { processor: 'north', transactionId: `test_${order.id}`, amountCents: amt, tipCents: 0, at }), order.id, testFee(amt), at), `Paid. Order ${order.number} is held for pickup.`);
   };
   const cancel = () => {
-    if (order && order.status === 'awaiting_payment') run((x) => cancelOrder(x, order.id, now(), 'shopper cancelled'), 'Reservation cancelled.');
+    if (order?.status === 'awaiting_payment') {
+      const released = runHoldChange((x) => cancelOrder(x, order.id, now(), 'shopper cancelled'), 'Reservation cancelled.');
+      if (!released) {
+        setError('This reservation is still open. Try Cancel again.');
+        return;
+      }
+    }
     onClose();
   };
   return (
-    <div className="sheet" role="dialog" aria-modal="true" aria-label={`Reserve ${p.name}`} onClick={cancel}>
-      <div className="sheet-body stack" onClick={(e) => e.stopPropagation()}>
+    <dialog
+      ref={dialog}
+      className="sheet drop-reservation"
+      aria-modal="true"
+      aria-label={`Reserve ${p.name}`}
+      onClick={e => { if (e.target === e.currentTarget) cancel(); }}
+      onCancel={e => { e.preventDefault(); cancel(); }}
+      onKeyDown={e => {
+        if (e.key !== 'Tab') return;
+        const buttons = e.currentTarget.querySelectorAll('button');
+        const first = buttons[0];
+        const last = buttons[buttons.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }}
+    >
+      <div className="sheet-body stack">
         <div className="spread">
           <h2>Reserve for pickup</h2>
-          <button className="btn small" onClick={cancel}>
+          <button ref={closeButton} className="btn small" onClick={cancel}>
             Close
           </button>
         </div>
@@ -480,6 +541,7 @@ function ReserveSheet({ s, run, d, shopperId, onClose }: { s: LedgerState; run: 
             <span className="small muted">{d.available} in stock · {pickupLine()}</span>
           </div>
         </div>
+        {error && order?.status !== 'paid' && <p role="alert">{error}</p>}
         {!order && (
           <button className="btn primary" onClick={start}>
             Reserve one
@@ -490,6 +552,7 @@ function ReserveSheet({ s, run, d, shopperId, onClose }: { s: LedgerState; run: 
             <span>
               Order <b className="num">{order.number}</b> · {money(orderTotal(order))}
             </span>
+            <p className="small muted">Closing cancels this reservation.</p>
             <div className="row" style={{ gap: 8 }}>
               <button className="btn primary" onClick={pay}>
                 Pay with North (test)
@@ -512,6 +575,6 @@ function ReserveSheet({ s, run, d, shopperId, onClose }: { s: LedgerState; run: 
           </div>
         )}
       </div>
-    </div>
+    </dialog>
   );
 }

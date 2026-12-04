@@ -9,7 +9,7 @@ export const bulkTierOffer = (t: BulkTier, count: number, payout: 'cash' | 'cred
   return t.unit === 'per_1000' ? Math.round((count * rate) / 1000) : count * rate;
 };
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 const norm = (x?: string) => (x ?? '').trim().toLowerCase();
 
 /** Market price for a card from any matching card already priced in the system. Undefined when there's nothing on file. */

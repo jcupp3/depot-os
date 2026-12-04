@@ -2,10 +2,11 @@
 // Nothing here reads another store's inventory. Reports are what collectors say they saw, marked
 // unverified, and anyone can flag a bad one. Incoming stock is Depot's own orders from its distributor.
 import { batchesFor, fmt, log, nextId, receiveBatch, stockOf } from './ledger';
+import { shopDay } from './shopTime';
 import { dropRadar, type Release } from './showDesk';
 import { LedgerError, type DropNote, type IncomingShipment, type LedgerState, type Product, type ReportKind, type RestockReport, type ShelfCount, type StoreSpot } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 const HOUR = 3_600_000;
 
 /** Reports older than this drop off the map. */
@@ -296,7 +297,7 @@ export interface IncomingRow {
 
 /** Depot's open orders, soonest first. */
 export function incomingBoard(s: LedgerState, at: string): IncomingRow[] {
-  const today = at.slice(0, 10);
+  const today = shopDay(at);
   return Object.values(s.drops.incoming)
     .filter((i) => i.status !== 'received')
     .map((i) => ({
@@ -355,7 +356,7 @@ export interface CalendarEntry {
  * Releases come from the passed-in news (the drop radar), catalog release dates and Depot's open orders.
  */
 export function dropCalendar(s: LedgerState, releases: Release[], at: string): CalendarEntry[] {
-  const today = at.slice(0, 10);
+  const today = shopDay(at);
   const out: CalendarEntry[] = [];
   const seen = new Set<string>();
   for (const i of incomingBoard(s, at)) {

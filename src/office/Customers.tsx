@@ -1,5 +1,6 @@
 // Customers, the membership lounge and store credit.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import './customer-list.css';
 import { MarketingDesk, ReachPanel } from './Marketing';
 import { guarded } from '../ledger';
 import { orderTotal } from '../ledger';
@@ -46,22 +47,22 @@ export function CustomerPicker({ s, value, onChange }: { s: LedgerState; value: 
 type Tab = 'today' | 'lounge' | 'all' | 'members' | 'renew' | 'messages' | 'auto' | 'program';
 type MsgTab = 'drafts' | 'lists' | 'look' | 'results';
 
-export function Customers({ s, run, nav }: Props) {
-  const [tab, setTabRaw] = useState<Tab>((nav.sub as Tab) ?? 'today');
+export function Customers({ s, run, nav, go }: Props) {
+  const tab = (nav.sub as Tab) ?? 'today';
+  const lastEveryone = useRef<'all' | 'members'>('all');
+  useEffect(() => {
+    if (tab === 'all' || tab === 'members') lastEveryone.current = tab;
+  }, [tab]);
   const [msg, setMsg] = useState<MsgTab>('drafts');
-  const [open, setOpen] = useState<string | null>(nav.pid ?? null);
+  const open = nav.pid;
+  const setOpen = (pid: string | null) => go('people', nav.sub, pid ?? undefined);
   const [q, setQ] = useState('');
   const [stages, setStages] = useState<Stage[]>([]);
   const [tags, setTags] = useState<string[]>([]);
-  const [membersOnly, setMembersOnly] = useState(nav.sub === 'members');
+  const membersOnly = tab === 'members';
   const [adding, setAdding] = useState(false);
   const [nc, setNc] = useState({ name: '', contact: '', member: true });
-  const setTab = (v: Tab) => {
-    if (v === 'members') {
-      setMembersOnly(true);
-      setTabRaw('all');
-    } else setTabRaw(v);
-  };
+  const setTab = (v: Tab) => go('people', v === 'all' ? lastEveryone.current : v);
   const view: Tab = tab === 'members' ? 'all' : tab;
   const at = now();
   const all = Object.values(s.customers).sort((a, b) => a.name.localeCompare(b.name));
@@ -82,7 +83,7 @@ export function Customers({ s, run, nav }: Props) {
   const due = renewalsDue(s, shopDate(at));
   const ready = flowQueue(s, at).filter((d) => d.step >= 0).length;
   const drafts = Object.values(s.marketing.campaigns).filter((c) => c.status === 'draft').length;
-  if (open && s.customers[open]) return <CustomerCard s={s} run={run} id={open} onClose={() => setOpen(null)} />;
+  if (open && Object.hasOwn(s.customers, open)) return <CustomerCard key={open} s={s} run={run} id={open} onClose={() => setOpen(null)} />;
 
   return (
     <>
@@ -170,7 +171,7 @@ export function Customers({ s, run, nav }: Props) {
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, phone, email, handle or tag" autoComplete="off" />
           </label>
           <div className="chips" role="group" aria-label="Filter by stage">
-            <button className="chip" aria-pressed={membersOnly} onClick={() => setMembersOnly(!membersOnly)}>
+            <button className="chip" aria-pressed={membersOnly} onClick={() => go('people', membersOnly ? 'all' : 'members')}>
               Members only
             </button>
             {STAGES.map((st) => (
@@ -198,7 +199,7 @@ export function Customers({ s, run, nav }: Props) {
               {everyone.map((c) => {
                 const f = facts.get(c.id)!;
                 return (
-                  <button className="list-row tap" key={c.id} onClick={() => setOpen(c.id)}>
+                  <button className="list-row tap customer-list-row" key={c.id} onClick={() => setOpen(c.id)}>
                     <span className="avatar" aria-hidden="true">
                       {c.name.slice(0, 1)}
                     </span>
@@ -210,8 +211,10 @@ export function Customers({ s, run, nav }: Props) {
                         {c.creditCents ? ` · ${money(c.creditCents)} credit` : ''}
                       </span>
                     </span>
-                    {c.member && <Pill tone="gold">{planOf(s, c)?.name ?? 'Member'}</Pill>}
-                    <StagePill s={s} c={c} />
+                    <span className="customer-list-badges">
+                      {c.member && <Pill tone="gold">{planOf(s, c)?.name ?? 'Member'}</Pill>}
+                      <StagePill s={s} c={c} />
+                    </span>
                   </button>
                 );
               })}

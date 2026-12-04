@@ -6,7 +6,7 @@ import { draftCampaign, messageFor } from './marketing';
 import { gradeLabel } from './singles';
 import { LedgerError, type Grader, type LedgerState, type Product, type Recipient, type SlabWant } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export function addSlabWant(
   state: LedgerState,

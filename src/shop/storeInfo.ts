@@ -1,5 +1,6 @@
 // Card Depot 412's public facts, in one place so the site, SEO tags and footer agree.
 import { HOURS, h12 } from '../ui';
+import { shopClock } from '../ledger';
 
 export const STORE = {
   name: 'Card Depot 412',
@@ -19,8 +20,8 @@ export const addressLine = () => (STORE.address ? `${STORE.address.street}, ${ST
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** Hours as rows, Monday first, for the Visit us panel. */
-export function hoursRows(): { day: string; hours: string; today: boolean }[] {
-  const today = new Date().getDay();
+export function hoursRows(at = new Date()): { day: string; hours: string; today: boolean }[] {
+  const today = shopClock(at).weekday;
   return [1, 2, 3, 4, 5, 6, 0].map((d) => {
     const h = HOURS[d];
     return { day: DAYS[d], hours: h ? `${h12(h[0])} to ${h12(h[1])}` : 'Closed', today: d === today };

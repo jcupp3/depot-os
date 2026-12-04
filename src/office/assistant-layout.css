@@ -1,0 +1,16 @@
+.ask-row > .btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+@media (max-width: 600px) {
+  .ask-row > .grow {
+    flex-basis: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .ask-row > .btn {
+    flex: 1 1 0;
+  }
+}

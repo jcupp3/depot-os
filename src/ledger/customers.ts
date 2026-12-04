@@ -1,8 +1,9 @@
 // Customers, the membership lounge and store credit.
 import { log, nextId, orderSubtotal, orderTotal, recordPayment } from './ledger';
+import { shopDay } from './shopTime';
 import { CreditKind, Customer, LedgerError, LedgerState } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 function customer(s: LedgerState, id: string): Customer {
   const c = s.customers[id];
@@ -42,8 +43,8 @@ export function checkIn(state: LedgerState, id: string, at: string): LedgerState
   const s = clone(state);
   const c = customer(s, id);
   if (!c.member) throw new LedgerError('bad_state', `${c.name} isn't a lounge member yet`);
-  const day = at.slice(0, 10);
-  if (c.visits.some((v) => v.slice(0, 10) === day)) throw new LedgerError('bad_state', `${c.name} already checked in today`);
+  const day = shopDay(at);
+  if (c.visits.some((v) => shopDay(v) === day)) throw new LedgerError('bad_state', `${c.name} already checked in today`);
   c.visits.unshift(at);
   log(s, at, `${c.name} checked in to the lounge`);
   return s;
@@ -86,6 +87,6 @@ export function customerStats(s: LedgerState, id: string): CustomerStats {
 }
 
 export function checkedInToday(s: LedgerState, at = new Date().toISOString()): Customer[] {
-  const day = at.slice(0, 10);
-  return Object.values(s.customers).filter((c) => c.visits.some((v) => v.slice(0, 10) === day));
+  const day = shopDay(at);
+  return Object.values(s.customers).filter((c) => c.visits.some((v) => shopDay(v) === day));
 }

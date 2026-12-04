@@ -157,7 +157,7 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
           <span className="small muted">or tap to choose one</span>
         </label>
         {upload?.status === 'reading' && <p className="small collection-file-label" role="status">Reading {upload.file}…</p>}
-        {upload?.status === 'error' && <p className="small collection-file-label" role="status">{upload.message}</p>}
+        {upload?.status === 'error' && <p className="small collection-file-label" role="status">{upload.message} No uploaded cards are included. Choose a file again or enter cards below.</p>}
         {sheet && (
           <div className="stack" style={{ gap: 6 }}>
             <div className="spread">

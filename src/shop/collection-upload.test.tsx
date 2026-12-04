@@ -23,6 +23,17 @@ function drop(name: string, arrayBuffer: () => Promise<ArrayBuffer>) {
 const submit = () => byText('button', 'Send my list to the counter');
 
 describe('collection upload', () => {
+  it('keeps the drop highlight across children and clears it when leaving the zone', () => {
+    openSell();
+    const zone = find(e => e.classList?.contains('sheet-drop'));
+    act(() => zone.dispatchEvent(new MiniEvent('dragover')));
+    expect(zone.classList.contains('over')).toBe(true);
+    act(() => zone.dispatchEvent(Object.assign(new MiniEvent('dragleave'), { relatedTarget: zone.querySelector('b') })));
+    expect(zone.classList.contains('over')).toBe(true);
+    act(() => zone.dispatchEvent(Object.assign(new MiniEvent('dragleave'), { relatedTarget: document.body })));
+    expect(zone.classList.contains('over')).toBe(false);
+  });
+
   it('downloads a CSV that the public reader imports with quantities and grade intact', async () => {
     openSell();
     const link = byText('a', 'Download a template');
@@ -51,6 +62,9 @@ describe('collection upload', () => {
     await act(async () => finishFirst(bytes('Card Name\r\nOld Card')));
     expect(text()).toContain('replacement.csv · 3 cards in 1 row');
     expect(text()).not.toContain('Old Card');
+    const zone = find(e => e.classList?.contains('sheet-drop'));
+    act(() => zone.dispatchEvent(new MiniEvent('dragover')));
+    expect(zone.classList.contains('over')).toBe(true);
     click(submit());
     const state: LedgerState = JSON.parse(localStorage.getItem(STORE_KEY)!);
     const requests = Object.values(state.trades).filter(t => t.name === 'Sample Collector');
@@ -59,6 +73,7 @@ describe('collection upload', () => {
     click(byText('button', 'Start another list'));
     expect(byText('button', 'Remove file')).toBeFalsy();
     expect(text()).not.toContain('replacement.csv');
+    expect(find(e => e.classList?.contains('sheet-drop')).classList.contains('over')).toBe(false);
     expect(submit().disabled).toBe(true);
   });
 
@@ -76,6 +91,8 @@ describe('collection upload', () => {
     expect(localStorage.getItem(STORE_KEY)).toBe(saved);
     await act(async () => fail(new Error('File unavailable')));
     expect(text()).toContain('File unavailable');
+    expect(text()).toContain('No uploaded cards are included. Choose a file again or enter cards below.');
+    expect(find(e => e.getAttribute('placeholder') === 'Charizard ex').value).toBe('Manually added card');
     expect(text()).not.toContain('Previous Card');
     await act(async () => drop('new.csv', async () => bytes('Card Name\r\nRetried Card')));
     expect(text()).toContain('Retried Card');
