@@ -42,6 +42,10 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Sample web-tax policy and shared server checkout remain separate owner work; no payment configuration, keys or real charges changed.
 ## 2026-12-03 (single-card checkout)
 - Closing an unpaid single-card checkout returns its card to the case. If cancellation fails, the shopper can retry. Paid pickup orders stay reserved. The drawer keeps keyboard focus inside, returns it to the card or case heading on close, and gives each control a target of at least 44 px.
+## 2026-12-03 (History search and paging)
+
+- History can search by text and filter by staff. The demo searches its entire local history. On the shared ledger, the filters cover loaded pages, and Show older brings more changes into the search.
+- Retrying an older page keeps the entries already loaded. A delayed response from an earlier ledger version no longer replaces the current page or its status. Phone rows give the description a full line above the time and staff name.
 
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
