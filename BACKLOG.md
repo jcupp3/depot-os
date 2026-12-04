@@ -131,3 +131,4 @@ Leave these until the shop gives what they need; list questions in CHANGELOG as 
 - [x] Item 9 UI follow-up: Sealed tax preview and saved payment/confirmation totals validated on current main in `codex/web-tax`; required gates and taxed pickup decline/retry passed at 390px and 1280px. Item 9 remains open for the owner-controlled sample policy/store key; shared server checkout remains separate work.
     - [x] **Public Lounge and Events.** Lounge members can check in once each Pittsburgh day, and the Events page lists planned Whatnot shows through their shop date.
     - [x] **Tax report month.** Current and earlier report windows use Pittsburgh midnight, including both daylight-saving transitions and year rollover.
+    - [x] Verify the Home show list, event date badges and Visit us hours on a UTC device before and after Pittsburgh midnight in winter and summer.

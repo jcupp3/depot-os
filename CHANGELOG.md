@@ -55,6 +55,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Lounge check-ins reset at Pittsburgh midnight. Planned Whatnot shows stay on the Events page through the end of their shop day.
 - Lounge check-ins reset at Pittsburgh midnight. Planned Whatnot shows stay on the Events page through the end of their shop day.
 - In-store event cards show the full Pittsburgh date, time and format. Add to calendar downloads the scheduled start so guests can save it in their own calendars.
+- Home keeps a scheduled Whatnot show visible through its Pittsburgh date. Event badges and the highlighted day in Visit us use Pittsburgh time on any device. Dates printed on release calendars stay as entered. On a UTC device, phone and desktop checks covered the last second of the shop day and midnight in winter and summer.
 
 ## 2026-12-03 (shop days everywhere)
 - Every rule that asks "which day is it" now uses the shop's day in Pittsburgh, not the UTC date. Before, from 7 pm (8 pm in summer) to midnight Depot thought it was already tomorrow: a Lounge member who checked in at 6 pm could check in again at 8, Ask Depot's "today" ran 7 pm to 7 pm, and renewals, tonight's events, drop dates and the assistant's day all flipped early.

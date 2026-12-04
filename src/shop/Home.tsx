@@ -1,6 +1,6 @@
 // The site's front door: what's hot on the shelf, the case, the next shows, the lounge, and how to find the shop.
 import { useMemo, useState } from 'react';
-import { batchesFor, stockOf } from '../ledger';
+import { batchesFor, shopDay, stockOf } from '../ledger';
 import { BoxSpin } from './BoxSpin';
 import { foil } from './fx';
 import { shopCatalog, type ShopItem } from '../ledger';
@@ -58,8 +58,9 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
     .filter((p) => p.kind !== 'sealed' && p.active && stockOf(s, p.id).available > 0 && !onFirstLook(s, p.id, new Date().toISOString()))
     .sort((a, b) => b.shelfPriceCents - a.shelfPriceCents)
     .slice(0, 4);
+  const showDay = shopDay(new Date().toISOString());
   const shows = Object.values(s.shows)
-    .filter((x) => x.status === 'planned' && x.date >= new Date().toISOString().slice(0, 10))
+    .filter((x) => x.status === 'planned' && x.date >= showDay)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 2);
   const paused = s.channelHealth.web.status === 'paused';
