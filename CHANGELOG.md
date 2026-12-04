@@ -73,6 +73,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
   - Items: SKU, name and price, plus optional barcode, category, cost, quantity, vendor and card fields for singles and slabs. A new SKU becomes an item with an opening lot at its cost; a known SKU gets a new lot and keeps its price. Stock without a cost is refused, so profit stays right.
   - Customers: name or first and last, phone, email, carried-over store credit (a balance, not a sale), member flag, and consent only where the file says yes, recorded with the file it came from. Duplicate phones and emails are listed, whether earlier in the file or already in Depot.
   - A made-up 500-row file imports in a test in well under a second, in one pass.
+- In Bring records over, choosing another CSV or cancelling clears the previous preview. Staff can use a keyboard to choose a file and can import only the file they just reviewed.
 
 ## 2026-12-03 (Whatnot import and North reconcile)
 - BACKLOG 30: `src/ledger/whatnot.ts` reads a Whatnot order export into a preview (orders, totals, estimated payout, skipped cancelled rows, problems by row number, warnings when more sold than was held), then imports it all or nothing: one paid Whatnot order per Whatnot order, from the show's held stock. A repeat import does nothing. A SKU that doesn't match is a problem, never a guess by name. Made-up sample file in `src/ledger/fixtures/`.
