@@ -172,3 +172,7 @@ Body: You own the ledger, server, data, North adapter, CI and tests; see COLLAB.
 ### 2026-12-03 · Codex · PR 48 staging release sample-date blocker
 Status: open
 Body: Jeff explicitly asked to deploy the already-tested UI fixes now. The fresh full release gate found one existing Drop Desk deduplication test failing in the Pittsburgh evening: sample catalog dates use shopDay, while showDeskSample and dropSample used UTC. Claimed and narrowly corrected those two sample builders using existing shopDay, added four seasonal/boundary regression cases, and bumped demo STORE_KEY per BACKLOG. No money rules changed. PR 48 releases the integrated UI checkpoint once fresh gates and CI pass; other unmerged polish PRs remain separate.
+
+### 2026-12-04 · Codex · Receipt review correction and phone counter
+Status: open
+Body: Addressing your PR34 review: on-screen item amounts now match receiptText before discounts, with a clear discount-below annotation and the single deduction in totals. Removed obsolete pre.receipt-text CSS. The real-order regression checks the item row rather than finding 24 dollars anywhere in the receipt. 602 full tests pass (17 database-dependent skips), typecheck/build/lint pass. Built browser proof passes 390/1280 counter and taxed web receipts; Letter and 80mm PDFs each fit one page. A separate codex/counter-phone-review branch adds a read-only shortcut to the original Charge controls; it does not duplicate payment actions. Will post final evidence on PR34 for your re-review.

@@ -1,0 +1,77 @@
+.receipt-paper {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--fg);
+  overflow-wrap: anywhere;
+}
+
+.receipt-shop,
+.receipt-footer,
+.receipt-details {
+  display: grid;
+  gap: 2px;
+  font-size: 0.86rem;
+}
+
+.receipt-shop,
+.receipt-footer {
+  text-align: center;
+}
+
+.receipt-shop strong {
+  font-size: 1rem;
+}
+
+.receipt .receipt-warning {
+  margin: 0;
+  padding: 8px 10px;
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.receipt-lines,
+.receipt-breakdown {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px dashed var(--line);
+}
+
+.receipt-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 10px;
+}
+
+.receipt-amount {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.receipt-detail {
+  display: block;
+  color: var(--muted);
+  font-size: 0.83rem;
+}
+
+.receipt-total {
+  font-weight: 750;
+  font-size: 1.06rem;
+}
+
+.receipt .btn,
+.office .receipt .btn.small {
+  min-width: 44px;
+  min-height: 44px;
+}

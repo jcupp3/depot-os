@@ -30,6 +30,8 @@
 
 Newest first. One entry per change that lands on main: date, what changed, and anything someone needs to do (bump `STORE_KEY`, set a Railway variable).
 
+## 2026-12-03 (receipts)
+- The counter and order history show full item names beside pre-discount line amounts, with discounts, tax, tips, returns and each tender itemized. A representative split-payment receipt prints on one page on Letter and 80 mm paper. Print and email drafts use the same 40-column receipt text.
 ## 2026-12-03 (storefront loading)
 - The storefront loads the back office and the trade-in spreadsheet screen when someone opens them. The first shop page downloads 30.38% less JavaScript than the same navigation build before this change. Below-fold Home sections defer layout and remain reachable by keyboard. The portable demo keeps its screens in one HTML file.
 
@@ -190,3 +192,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 
 - Use Pittsburgh calendar days for sample release news and incoming deliveries, matching the catalog and preventing duplicate Drop Desk calendar entries after 7 PM in winter. Added winter, summer and daylight-saving boundary regression cases. Refresh the demo storage key so previously saved sample dates do not mask the correction. No money rules or real data changed.
 - Release validation: 14 focused tests and 510 full tests passed (17 database-dependent tests skipped locally); type checks, production build and lint passed. No test deadlines or assertions were relaxed.
+
+## 2026-12-04 (receipt review correction)
+- Align screen item amounts with the printed slip and pre-discount subtotal. A two-item line at 12 dollars each now shows 24 dollars, followed by one 3-dollar discount, instead of showing 21 dollars above a 24-dollar subtotal. Keep the ledger, print text and email payload unchanged; clarify the discount annotation and use the same minus sign as reports. Remove the unused old receipt-text style.
+- Validation on current main: 602 tests passed (17 database-dependent skips), typecheck, build and lint passed. Phone/desktop receipt flows passed at 390/1280, including taxed test-paid web pickup; Letter and 80 mm PDFs each kept the canonical slip on one page. The first run exposed Windows line-ending comparison and a loaded-host timing failure; canonical source line endings and audited test-process scheduling resolved both without test changes.

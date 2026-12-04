@@ -18,3 +18,4 @@ Who is working on what right now. Add a row before you start, remove it when the
 | Phone assistant approvals | Codex | `codex/assistant-layout` | `src/office/Assistant.tsx` (CSS import), `src/office/assistant-layout.css`; request text above actions on phones, no ledger changes | 2026-12-03 |
 
 | 70 (grading due dates) | Codex | `codex/grading-shop-day` | `src/office/Grading.tsx` (late status/import), `src/office/Singles.tsx` (grading badge/import), `src/office/grading-shop-day.test.tsx`; separate from controlled navigation; public shopDay only | 2026-12-03 |
+| 25 receipt review correction | Codex | `codex/receipt-ui` | `src/office/Receipt.tsx`, `receipt-panel.test.tsx`, unused receipt-only rule in `src/styles.css`; align screen with printed amounts. | 2026-12-04 |
