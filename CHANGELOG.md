@@ -48,7 +48,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Retrying an older page keeps the entries already loaded. A delayed response from an earlier ledger version no longer replaces the current page or its status. Phone rows give the description a full line above the time and staff name.
 ## 2026-12-03 (On hand stock report)
 
-- On hand reads quantities and weighted average cost from the ledger’s stock report. Searching or changing categories reuses the report for the current ledger.
+- On hand reads quantities and weighted average cost from the ledgerâ€™s stock report. Searching or changing categories reuses the report for the current ledger.
 - The screen test and built-browser checks at 390px and 1280px verified five available, two held and three reserved at an average cost of $32.40. Receiving two units at $42 brought available stock to seven and average cost to $34.00. Search, name order, category filters and the item drawer all passed. Viewing left the ledger unchanged.
 - Both typechecks, the client and server builds and lint passed. The New York test suite passed 450 tests with 17 skipped.
 ## 2026-12-03 (box preview and reduced motion)
@@ -190,3 +190,7 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 
 - Use Pittsburgh calendar days for sample release news and incoming deliveries, matching the catalog and preventing duplicate Drop Desk calendar entries after 7 PM in winter. Added winter, summer and daylight-saving boundary regression cases. Refresh the demo storage key so previously saved sample dates do not mask the correction. No money rules or real data changed.
 - Release validation: 14 focused tests and 510 full tests passed (17 database-dependent tests skipped locally); type checks, production build and lint passed. No test deadlines or assertions were relaxed.
+
+## 2026-12-04 (collection upload review)
+- Refresh the collection template and replacement/reset behavior against current main. Explain that a failed replacement leaves no uploaded cards in the list and offer a clear next step; manually entered cards remain. Cover drag movement between children, leaving the drop zone, and clearing the highlight for a new request. Nothing sends outside the demo.
+- Verified on main `2305968` with four focused screen tests and the full suite (605 passed, 17 skipped). Type checking, production builds and lint passed. At 390px and 1280px, the built site downloaded its template, recovered from a corrupt replacement, preserved a manual entry and sent one local sample request with three cards in two rows. The counter showed the matching request, filename, grades and quantities. Both browser runs had zero horizontal overflow, uncaught page errors or network writes.

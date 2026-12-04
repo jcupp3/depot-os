@@ -1,10 +1,17 @@
 // Sell us your cards: list what you have, see a rough offer from prices on file, send the list so the counter is ready when you come in.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { bulkTierOffer, estimate, requestTrade, tradeTotals } from '../ledger';
 import { readCardFile, type SheetCard } from '../ledger';
 import { CONDITIONS } from '../ledger';
 import type { CardInfo, Condition, Grader } from '../ledger';
 import { Money, Pill, ViewProps, money, now, pickupLine } from '../ui';
+import { collectionTemplateUrl } from './collection-template';
+import './collection-upload.css';
+
+type Upload =
+  | { status: 'reading'; file: string }
+  | { status: 'ready'; file: string; cards: SheetCard[]; skipped: number }
+  | { status: 'error'; message: string };
 
 const GAMES = ['Pokémon', 'Baseball', 'Football', 'Basketball', 'Hockey', 'Magic', 'Other'];
 const blank = (): CardInfo => ({ game: 'Pokémon', set: '', number: '', name: '', condition: 'NM' });
@@ -16,24 +23,25 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
   const [contact, setContact] = useState('');
   const [sentId, setSentId] = useState<string | null>(null);
   const [counts, setCounts] = useState<Record<string, string>>({});
-  const [sheet, setSheet] = useState<{ file: string; cards: SheetCard[]; skipped: number } | null>(null);
-  const [sheetMsg, setSheetMsg] = useState('');
+  const [upload, setUpload] = useState<Upload | null>(null);
+  const readVersion = useRef(0);
+  const sheet = upload?.status === 'ready' ? upload : null;
+  const cardCount = sheet?.cards.reduce((total, row) => total + row.qty, 0) ?? 0;
   const [over, setOver] = useState(false);
   const takeFile = async (f?: File | null) => {
     if (!f) return;
-    setSheetMsg('Reading ' + f.name + '…');
+    const version = ++readVersion.current;
+    setUpload({ status: 'reading', file: f.name });
     try {
       const r = await readCardFile(f);
+      if (readVersion.current !== version) return;
       if (r.cards.length === 0) {
-        setSheet(null);
-        setSheetMsg(`No cards found in ${f.name}. Put the card name in the first column, or a column headed Card or Name.`);
+        setUpload({ status: 'error', message: `No cards found in ${f.name}. Put the card name in the first column, or a column headed Card or Name.` });
         return;
       }
-      setSheet({ file: f.name, ...r });
-      setSheetMsg('');
+      setUpload({ status: 'ready', file: f.name, ...r });
     } catch (e) {
-      setSheet(null);
-      setSheetMsg(e instanceof Error ? e.message : 'Couldn’t read that file.');
+      if (readVersion.current === version) setUpload({ status: 'error', message: e instanceof Error ? e.message : 'Couldn’t read that file.' });
     }
   };
   const tiers = Object.values(s.buyRates.tiers).filter((t) => t.active && t.unit === 'per_1000');
@@ -51,6 +59,7 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
   const who = me?.name ?? name.trim();
 
   const send = () => {
+    if (upload?.status === 'reading') return;
     let id = '';
     const ok = run((x) => {
       const r = requestTrade(x, { name: who, contact: me ? undefined : contact, customerId: me?.id, cards: filled, bulk, file: sheet?.file, at: now() });
@@ -82,6 +91,8 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
               setSentId(null);
               setRows([{ card: blank(), qty: 1 }]);
               setCounts({});
+              setUpload(null);
+              setOver(false);
             }}
           >
             Start another list
@@ -115,14 +126,17 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
 
       <section className="panel stack sheet-drop-panel" style={{ gap: 10 }}>
         <h2>Got a list? Upload it</h2>
-        <p className="muted small">Send your spreadsheet instead of typing every card. Excel (.xlsx) or CSV. Columns we read: card name, set, number, quantity, condition, grade.</p>
+        <p className="muted small">Choose an Excel (.xlsx) or CSV file. Only the card name is required. If you use the template, replace its two sample rows with your cards.</p>
+        <a className="collection-template-link" href={collectionTemplateUrl} download="card-collection-template.csv">Download a template</a>
         <label
           className={`sheet-drop${over ? ' over' : ''}`}
           onDragOver={(e) => {
             e.preventDefault();
             setOver(true);
           }}
-          onDragLeave={() => setOver(false)}
+          onDragLeave={(e) => {
+            if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setOver(false);
+          }}
           onDrop={(e) => {
             e.preventDefault();
             setOver(false);
@@ -142,15 +156,16 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
           <b>Drop your file here</b>
           <span className="small muted">or tap to choose one</span>
         </label>
-        {sheetMsg && <p className="small" role="status">{sheetMsg}</p>}
+        {upload?.status === 'reading' && <p className="small collection-file-label" role="status">Reading {upload.file}…</p>}
+        {upload?.status === 'error' && <p className="small collection-file-label" role="status">{upload.message} No uploaded cards are included. Choose a file again or enter cards below.</p>}
         {sheet && (
           <div className="stack" style={{ gap: 6 }}>
             <div className="spread">
-              <b>
-                {sheet.file}: {sheet.cards.length} card{sheet.cards.length === 1 ? '' : 's'}
+              <b className="collection-file-label" role="status">
+                {sheet.file} · {cardCount} card{cardCount === 1 ? '' : 's'} in {sheet.cards.length} row{sheet.cards.length === 1 ? '' : 's'}
                 {sheet.skipped ? ` (${sheet.skipped} row${sheet.skipped === 1 ? '' : 's'} with no card name left out)` : ''}
               </b>
-              <button className="btn small" onClick={() => setSheet(null)}>
+              <button className="btn small" onClick={() => setUpload(null)}>
                 Remove file
               </button>
             </div>
@@ -171,7 +186,7 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
                 );
               })}
             </div>
-            {sheet.cards.length > 6 && <p className="small muted">And {sheet.cards.length - 6} more. They all go with your list.</p>}
+            {sheet.cards.length > 6 && <p className="small muted">{sheet.cards.length - 6} more row{sheet.cards.length === 7 ? '' : 's'} included in your list.</p>}
           </div>
         )}
       </section>
@@ -317,7 +332,7 @@ export function SellCards({ s, run, shopperId }: ViewProps & { shopperId: string
             </span>
           </div>
         )}
-        <button className="btn primary big" disabled={!who || (filled.length === 0 && bulk.length === 0)} onClick={send}>
+        <button className="btn primary big" disabled={upload?.status === 'reading' || !who || (filled.length === 0 && bulk.length === 0)} onClick={send}>
           Send my list to the counter
         </button>
         <p className="small muted">
