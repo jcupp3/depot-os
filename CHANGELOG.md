@@ -131,3 +131,8 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - First push to GitHub. Demo v29 as shown to Card Depot 412.
 - Added `server.mjs` (serves `dist/` with no dependencies, `/healthz`, keeps the demo out of search engines unless `ALLOW_INDEXING=1`), `railway.json`, `npm start`, and a CI workflow (typecheck, tests, build).
 - Added PLAN.md and BACKLOG.md. Pitch brief moved to `docs/`.
+
+## 2026-12-03 (staging release evening sample correction)
+
+- Use Pittsburgh calendar days for sample release news and incoming deliveries, matching the catalog and preventing duplicate Drop Desk calendar entries after 7 PM in winter. Added winter, summer and daylight-saving boundary regression cases. Refresh the demo storage key so previously saved sample dates do not mask the correction. No money rules or real data changed.
+- Release validation: 14 focused tests and 510 full tests passed (17 database-dependent tests skipped locally); type checks, production build and lint passed. No test deadlines or assertions were relaxed.
