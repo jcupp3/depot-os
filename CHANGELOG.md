@@ -46,6 +46,8 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - `shopClock` in `src/ledger/shopTime.ts`. Other screens that still read the device clock are BACKLOG 70.
 - In Drops, opening a pickup reservation moves the keyboard to its controls. Closing an unpaid reservation releases the box. If the release fails, the reservation stays open for another try. Pressing Reserve one twice creates one hold.
 - Lounge check-ins reset at Pittsburgh midnight. Planned Whatnot shows stay on the Events page through the end of their shop day.
+- Lounge check-ins reset at Pittsburgh midnight. Planned Whatnot shows stay on the Events page through the end of their shop day.
+- In-store event cards show the full Pittsburgh date, time and format. Add to calendar downloads the scheduled start so guests can save it in their own calendars.
 
 ## 2026-12-03 (shop days everywhere)
 - Every rule that asks "which day is it" now uses the shop's day in Pittsburgh, not the UTC date. Before, from 7 pm (8 pm in summer) to midnight Depot thought it was already tomorrow: a Lounge member who checked in at 6 pm could check in again at 8, Ask Depot's "today" ran 7 pm to 7 pm, and renewals, tonight's events, drop dates and the assistant's day all flipped early.
