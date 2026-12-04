@@ -31,6 +31,7 @@ import { approveCampaign, draftCampaign, handleReply, setConsent, setContact } f
 import { addSlabWant, startFirstLook } from './slabBuyers';
 import { addDropSample } from './dropSample';
 import { createEvent, finishEvent, nextRound, payPrizes, recordResult, registerEntry, setCheckedIn, startEvent } from './events';
+import { buildInPlace } from './clone';
 
 /** A time `offset` shop days from today (the shop's calendar day in Pittsburgh, not UTC's), at `hour` UTC. */
 const day = (offset: number, hour = 15) => {
@@ -60,7 +61,16 @@ function sampleComps([raw, psa9, psa10]: [number | undefined, number | undefined
   return { rawCents: raw, psa9Cents: psa9, psa10Cents: psa10, sales, source: 'Sample prices (demo)', updatedAt: day(0, 12) };
 }
 
-export function sampleLedger(): LedgerState {
+/**
+ * The sample shop, with dates relative to now. Built in place (see clone.ts): the same rules run, without copying the
+ * whole ledger after each of several hundred steps. sample.test.ts checks the result equals a build with copies.
+ */
+export function sampleLedger(opts: { copies?: boolean } = {}): LedgerState {
+  // copies: true builds the slow way, with every rule copying the ledger. Only the equivalence test uses it.
+  return opts.copies ? buildSampleLedger() : buildInPlace(buildSampleLedger);
+}
+
+function buildSampleLedger(): LedgerState {
   let s = emptyLedger();
   // Sales tax on at PA 6% plus Allegheny 1%, still to be confirmed by the shop's accountant.
   // Website orders stay off until the Sealed page checkout charges the order's own total.

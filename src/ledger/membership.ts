@@ -5,7 +5,7 @@ import { shopDay } from './shopTime';
 import { log } from './ledger';
 import { Billing, Customer, LedgerError, LedgerState, MemberPlan, MembershipProgram, Product } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export const BILLING_LABEL: Record<Billing, string> = { monthly: 'Monthly', yearly: 'Yearly', one_time: 'One-time' };
 

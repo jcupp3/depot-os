@@ -5,7 +5,7 @@ import { adjustCredit } from './customers';
 import type { CreateOrderInput } from './ledger';
 import { GiftCard, Layaway, LedgerError, LedgerState, Payment, ShopPolicies, Tender } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 const int = (v: number, what: string, min = 0) => {
   if (!Number.isInteger(v) || v < min) throw new LedgerError('invalid', `${what} must be whole cents${min ? ' and more than zero' : ''}`);
 };

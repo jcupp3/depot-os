@@ -3,6 +3,7 @@
 import { addIncoming, addNote, addReport, addWatch, confirmReport, flagReport, markIncomingShipped } from './dropDesk';
 import type { LedgerState, StoreSpot } from './types';
 import { shopDay } from './shopTime';
+import { clone } from './clone';
 
 const STORES: StoreSpot[] = [
   { id: 'st-depot', name: 'Card Depot 412', area: 'Our shop', x: 0, y: 0, depot: true },
@@ -15,7 +16,7 @@ const STORES: StoreSpot[] = [
 ];
 
 export function addDropSample(state: LedgerState, ids: Record<string, string>, from = Date.now()): LedgerState {
-  let s = structuredClone(state);
+  let s = clone(state);
   for (const st of STORES) s.drops.stores[st.id] = st;
   const ago = (min: number) => new Date(from - min * 60_000).toISOString();
   const inDays = (d: number) => {

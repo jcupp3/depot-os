@@ -22,7 +22,7 @@ import { prizeLines } from './events';
 import { draftArrivals, draftEventInvite, draftShowReminder, draftWantAlerts, wantMatches } from './marketing';
 import { ActionRisk, AuditEntry, LedgerError, LedgerState, Product, Proposal } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone, forTrial } from './clone';
 
 type ParamType = 'string' | 'integer';
 interface ParamDef {
@@ -618,7 +618,8 @@ export function callAction(state: LedgerState, input: { name: string; params?: P
   if (!def) return refuse(`No action called ${name}`);
   try {
     checkParams(def, params);
-    const tried = def.run(state, params, at, input.by);
+    // Approve actions run here only to check they would work; the result is thrown away until staff approve.
+    const tried = def.run(def.risk === 'approve' ? forTrial(state) : state, params, at, input.by);
     if (def.risk === 'read') {
       const s = clone(state);
       audit(s, { at, by, action: name, outcome: 'read', text: tried.text });

@@ -6,7 +6,7 @@ import { shopDay } from './shopTime';
 import { dropRadar, type Release } from './showDesk';
 import { LedgerError, type DropNote, type IncomingShipment, type LedgerState, type Product, type ReportKind, type RestockReport, type ShelfCount, type StoreSpot } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 const HOUR = 3_600_000;
 
 /** Reports older than this drop off the map. */

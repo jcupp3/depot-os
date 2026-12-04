@@ -3,7 +3,7 @@ import { log, nextId, orderSubtotal, orderTotal, recordPayment } from './ledger'
 import { shopDay } from './shopTime';
 import { CreditKind, Customer, LedgerError, LedgerState } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 function customer(s: LedgerState, id: string): Customer {
   const c = s.customers[id];

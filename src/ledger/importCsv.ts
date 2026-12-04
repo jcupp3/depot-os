@@ -6,6 +6,7 @@
 import { findColumns, parseCents, readCsv } from './csv';
 import { findBySkuOrUpc, fmt, log, nextId } from './ledger';
 import { LedgerError, OPENING_STOCK_REF, type CardInfo, type Condition, type Customer, type Grader, type LedgerState, type ProductKind } from './types';
+import { clone } from './clone';
 
 type Problem = { row: number; reason: string };
 
@@ -133,7 +134,7 @@ export function previewItems(state: LedgerState, text: string, fileName: string)
 /** Import a previewed item file. All or nothing; refused while it lists any problem. One log line for the whole file. */
 export function importItems(state: LedgerState, preview: ItemPreview, at: string): { state: LedgerState; added: number; restocked: number } {
   if (preview.problems.length) throw new LedgerError('invalid', `Fix the ${preview.problems.length} problem${preview.problems.length === 1 ? '' : 's'} in the file first`);
-  const s = structuredClone(state);
+  const s = clone(state);
   const receive = (productId: string, it: ItemRow) => {
     if (it.qty === 0) return;
     const id = nextId(s, 'bat');
@@ -250,7 +251,7 @@ export function previewCustomers(state: LedgerState, text: string, fileName: str
  */
 export function importCustomers(state: LedgerState, preview: CustomerPreview, at: string): { state: LedgerState; added: number } {
   if (preview.problems.length) throw new LedgerError('invalid', `Fix the ${preview.problems.length} problem${preview.problems.length === 1 ? '' : 's'} in the file first`);
-  const s = structuredClone(state);
+  const s = clone(state);
   const how = `Said yes before Depot; imported from ${preview.fileName}`;
   for (const c of preview.add) {
     const id = nextId(s, 'cus');
@@ -346,7 +347,7 @@ export function previewGiftCards(state: LedgerState, text: string, fileName: str
  */
 export function importGiftCards(state: LedgerState, preview: GiftPreview, at: string): { state: LedgerState; added: number } {
   if (preview.problems.length) throw new LedgerError('invalid', `Fix the ${preview.problems.length} problem${preview.problems.length === 1 ? '' : 's'} in the file first`);
-  const s = structuredClone(state);
+  const s = clone(state);
   const taken = new Set(Object.values(s.giftCards).map((g) => normGift(g.code)));
   for (const g of preview.add) {
     if (taken.has(normGift(g.code))) throw new LedgerError('bad_state', `${g.code} was added since the preview. Preview the file again.`);

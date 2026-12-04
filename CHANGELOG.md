@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 (startup speed and Magic/One Piece stock, PR claude/sample-speed-games)
+- Faster first visit. Building the sample shop copied the whole ledger 425 times. Ledger rules now copy through one helper (`src/ledger/clone.ts`), and only the sample builder runs its rules in place, with one copy at the end. Measured on a phone with CPU slowed 4x, median of 5 fresh visits: home page shown 2.6 s down to 1.1 s; longest freeze 1.9 s down to 0.4 s; total blocking 2.1 s down to 0.5 s. Desktop sample build: 273 ms down to 15 ms. A test builds the sample both ways at two fixed clocks and requires identical results. It caught the assistant's "would this work?" check changing the shop when edited in place, fixed with `forTrial`. Rules outside the builder still never change the state they are given (tested).
+- Magic: The Gathering and One Piece in the sample shop: 3 sealed items each (made-up prices and costs) and one raw single each with market prices (Sheoldred, the Apocalypse; Monkey.D.Luffy OP05-119). A new "starter deck" box art shape.
+- One list of games and departments (`src/ledger/games.ts`). The counter's Other TCG filter, the Sealed page filter (now "Magic, One Piece and more") and the Stock category picker read it, so a new game is added in one place.
+- `STORE_KEY` bumped to v28: browsers with a saved demo start fresh with the new stock.
+
 ## 2026-12-03 (Counter recovery and on-demand Drop Desk integration)
 
 - The integrated app shell shows payment details above the terminal actions. On phone and desktop, staff could retry a refusal with the first-visit tour invitation open. A later paid refresh restored the receipt and cleared the cart.

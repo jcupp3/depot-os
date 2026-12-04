@@ -4,7 +4,7 @@
 import { addProduct, log, receiveBatch, stockOf } from './ledger';
 import { CardInfo, Comps, Condition, LedgerError, LedgerState, ProductKind } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export const CONDITIONS: [Condition, string, number][] = [
   ['NM', 'Near mint', 1],

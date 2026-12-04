@@ -11,6 +11,7 @@ const BAND: Partial<Record<Art['shape'], string>> = {
   upc: 'ULTRA-PREMIUM COLLECTION',
   hobby: 'HOBBY BOX',
   blaster: 'BLASTER BOX',
+  deck: 'STARTER DECK',
   tin: 'MINI TIN',
 };
 
@@ -48,6 +49,7 @@ const DIMS: Partial<Record<Art['shape'], BoxDims>> = {
   upc: { w: 164, h: 112, d: 30 },
   hobby: { w: 136, h: 112, d: 44 },
   blaster: { w: 100, h: 136, d: 36 },
+  deck: { w: 92, h: 120, d: 30 },
   case: { w: 168, h: 118, d: 64 },
 };
 

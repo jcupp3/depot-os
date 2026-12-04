@@ -1,13 +1,13 @@
 // The Shelf: what a collector sees on their phone. Every number comes from the ledger.
 import { useMemo, useState } from 'react';
-import { addWant, cancelOrder, createOrder, recordPayment, setPaymentFee, shopCatalog, stockOf, type LedgerState, type ShopItem } from './ledger';
+import { addWant, cancelOrder, createOrder, isOtherTcgCategory, isSportsCategory, recordPayment, setPaymentFee, shopCatalog, stockOf, type LedgerState, type ShopItem } from './ledger';
 import { Art, Money, Pill, ViewProps, fmtDate, memberPrice, MEMBER_PCT, now, orderLabel, pickupLine, testFee } from './ui';
 
 const FILTERS: { key: string; label: string; match: (cat: string, kind: string) => boolean }[] = [
   { key: 'all', label: 'All', match: () => true },
   { key: 'pokemon', label: 'Pokémon', match: (c, k) => c === 'Pokémon' && k === 'sealed' },
-  { key: 'sports', label: 'Sports wax', match: (c) => ['Football', 'Baseball', 'Hockey', 'Basketball'].includes(c) },
-  { key: 'tcg', label: 'Lorcana, DBS, Marvel', match: (c) => ['Disney Lorcana', 'Dragon Ball Super', 'Marvel'].includes(c) },
+  { key: 'sports', label: 'Sports wax', match: (c) => isSportsCategory(c) },
+  { key: 'tcg', label: 'Magic, One Piece and more', match: (c) => isOtherTcgCategory(c) },
   { key: 'singles', label: 'Singles and slabs', match: (_c, k) => k === 'raw' || k === 'graded' },
   { key: 'supplies', label: 'Supplies', match: (c) => c === 'Supplies' },
 ];
