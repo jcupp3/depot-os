@@ -40,6 +40,8 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 ## 2026-12-03 (Sealed checkout tax)
 - Replayed the existing web-tax fix onto current main. Sealed pickup shows the ledger tax preview and pays/displays the saved order total, so enabling website tax no longer sends the old pre-tax amount to payment. Typecheck, four checkout regressions, the full New York suite (453 passed, 17 skipped), client/server builds and lint passed. At 390px and 1280px, a $134.98 box plus $9.45 tax paid $144.43 after a decline and retry, and appeared in the pickup queue; no outgoing writes or page errors.
 - Sample web-tax policy and shared server checkout remain separate owner work; no payment configuration, keys or real charges changed.
+## 2026-12-03 (single-card checkout)
+- Closing an unpaid single-card checkout returns its card to the case. If cancellation fails, the shopper can retry. Paid pickup orders stay reserved. The drawer keeps keyboard focus inside, returns it to the card or case heading on close, and gives each control a target of at least 44 px.
 
 ## 2026-12-03 (times on the shop's clock)
 - Event times, order times, dates and the pickup line now show Pittsburgh time on any device. Before, a visitor or a laptop set to another zone saw Thursday's 6 PM Lorcana night as 11:00 PM, and the pickup line could say the shop was open when it wasn't.
