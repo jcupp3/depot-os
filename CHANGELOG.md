@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-04 (ledger fixes found reviewing Codex PRs, PR claude/bank-empty-import)
+- Books: `importBankLines` refuses a bank file with no lines. Before, an empty file replaced the sample bank and left nothing. The rule now holds on the server and in shared mode, not only on the Books screen (PR 21).
+- Member discounts are worked out in basis points, so 7.25% of $30.00 is $2.18, not $2.17. Floating point gave 217.4999... (PR 44). Checked against exact rounding for every price up to $100 at five rates.
+- `shopMonthRange(day, monthsAgo)` in the ledger: a shop month from midnight on the 1st in Pittsburgh. The tax report screen (PR 33) and the server can share one window.
+
 ## 2026-12-04 (startup speed and Magic/One Piece stock, PR claude/sample-speed-games)
 - Faster first visit. Building the sample shop copied the whole ledger 425 times. Ledger rules now copy through one helper (`src/ledger/clone.ts`), and only the sample builder runs its rules in place, with one copy at the end. Measured on a phone with CPU slowed 4x, median of 5 fresh visits: home page shown 2.6 s down to 1.1 s; longest freeze 1.9 s down to 0.4 s; total blocking 2.1 s down to 0.5 s. Desktop sample build: 273 ms down to 15 ms. A test builds the sample both ways at two fixed clocks and requires identical results. It caught the assistant's "would this work?" check changing the shop when edited in place, fixed with `forTrial`. Rules outside the builder still never change the state they are given (tested).
 - Magic: The Gathering and One Piece in the sample shop: 3 sealed items each (made-up prices and costs) and one raw single each with market prices (Sheoldred, the Apocalypse; Monkey.D.Luffy OP05-119). A new "starter deck" box art shape.

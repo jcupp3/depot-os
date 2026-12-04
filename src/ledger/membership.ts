@@ -190,7 +190,10 @@ export function planDiscountCents(s: LedgerState, p: MemberPlan | undefined, pro
   if (!p || !prod) return 0;
   const rate = isSealed(prod) ? p.sealedPct : prod.kind === 'raw' || prod.kind === 'graded' ? p.singlesPct : null;
   if (!rate) return 0;
-  return Math.round((unitCents ?? prod.shelfPriceCents) * (rate / 100));
+  // In basis points and whole numbers: 7.25% of 3000 is exactly 217.5 cents, which rounds to 218. Multiplying by 0.0725
+  // in floating point gives 217.4999... and rounds the wrong way.
+  const bps = Math.round(rate * 100);
+  return Math.round(((unitCents ?? prod.shelfPriceCents) * bps) / 10_000);
 }
 
 /** The first plan on offer, used for a walk-in who shows a member card but isn't picked as a customer. */
