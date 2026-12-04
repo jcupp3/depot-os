@@ -1,0 +1,45 @@
+.history-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.history-entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.history-entries li {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) minmax(6rem, 20%);
+  grid-template-areas: "date detail staff";
+  align-items: baseline;
+  gap: 6px 16px;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.history-detail { grid-area: detail; }
+.history-date { grid-area: date; font-variant-numeric: tabular-nums; }
+.history-staff { grid-area: staff; text-align: right; }
+.history-date, .history-staff { color: var(--muted); font-size: 0.85rem; }
+.history-older { align-self: start; }
+
+@media (max-width: 640px) {
+  .office .history-panel .btn.small,
+  .history-filters :is(input, select) {
+    min-height: 44px;
+  }
+
+  .history-filters {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .history-entries li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "detail detail" "date staff";
+  }
+}

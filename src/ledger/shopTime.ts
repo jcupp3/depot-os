@@ -48,3 +48,20 @@ export function shopTimeToIso(y: number, mo: number, d: number, h: number, mi: n
   const hits = [...offsets].map((off) => wall - off).filter((ms) => asShop(ms) === wall);
   return hits.length ? new Date(Math.min(...hits)).toISOString() : null;
 }
+
+/**
+ * A shop month as a timestamp range [from, to): midnight on the 1st in Pittsburgh to midnight on the next 1st, so a
+ * sale at 11 pm on the last day counts in that month whatever time zone the device or server is in.
+ * monthsAgo 0 is the month `day` falls in, 1 the month before, and so on.
+ */
+export function shopMonthRange(day: string, monthsAgo = 0): { month: string; from: string; to: string } {
+  const d = shopDay(day);
+  const y0 = Number(d.slice(0, 4));
+  const m0 = Number(d.slice(5, 7)) - 1 - monthsAgo;
+  const y = y0 + Math.floor(m0 / 12);
+  const m = ((m0 % 12) + 12) % 12;
+  const ny = m === 11 ? y + 1 : y;
+  const nm = m === 11 ? 0 : m + 1;
+  // Midnight on the 1st always exists in America/New_York (clocks change at 2 am), so these are never null.
+  return { month: `${y}-${String(m + 1).padStart(2, '0')}`, from: shopTimeToIso(y, m + 1, 1, 0, 0)!, to: shopTimeToIso(ny, nm + 1, 1, 0, 0)! };
+}

@@ -39,13 +39,15 @@ it('shows the full item and ledger amounts while print and email keep the same p
     const line = box.querySelector('li')!;
     expect(line.textContent).toContain(`2 × ${name}`);
     expect(line.textContent).toContain('$12.00 each');
-    expect(line.textContent).toContain('Includes $3.00 discount');
-    expect(line.textContent).toContain('Line total $21.00');
+    expect(line.textContent).toContain('Discount below: $3.00');
+    expect(line.textContent).toContain('Before discount $24.00');
+    expect(line.textContent).not.toContain('$21.00');
+    expect(plain.split('\n').find(row => row.startsWith('2 x '))).toMatch(/\$24\.00$/);
     const terms = Array.from(box.querySelectorAll('dt')).map(dt => [dt.textContent, dt.parentElement?.querySelector('dd')?.textContent]);
     expect(terms).toEqual([
-      ['Subtotal', '$24.00'], ['Discounts', '-$3.00'], ['Shipping', '$4.99'], [r.tax.label, money(r.tax.cents)],
+      ['Subtotal', '$24.00'], ['Discounts', '−$3.00'], ['Shipping', '$4.99'], [r.tax.label, money(r.tax.cents)],
       ['Total', money(r.totalCents)], ...r.paid.map(p => [p.label, money(p.cents)]), ['Includes tip', '$2.00'],
-      [`Returned 1 item · ${fmtTime(at)}`, '-$10.00'],
+      [`Returned 1 item · ${fmtTime(at)}`, '−$10.00'],
     ]);
     for (const value of [r.warning, r.shop.name, r.shop.address, r.shop.phone, r.shop.footer, r.number, r.customer]) {
       expect(box.textContent).toContain(value);

@@ -1,7 +1,7 @@
 // 360 box spin: drag or swipe through 24 turntable photos of a box.
 // With real photos (frames), it shows the photo for the current angle and loads them only once the viewer is on screen.
 // Until the shop has photos, it draws the box in 3D in the set's colors, at the same 24 angles.
-// Respects reduced motion: no auto-spin, and a still first frame until someone drags.
+// Reduced motion stops the automatic preview. Drag and arrow keys still select a frame.
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
 import { artFor, type Art } from '../catalog';
 import type { Product } from '../ledger';
@@ -30,13 +30,14 @@ const BAND: Partial<Record<Art['shape'], string>> = {
   case: 'SEALED CASE',
 };
 
-export const prefersReducedMotion = () => {
+function motionQuery() {
   try {
-    return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    return typeof window === 'undefined' ? undefined : window.matchMedia?.('(prefers-reduced-motion: reduce)');
   } catch {
-    return false;
+    return undefined;
   }
-};
+}
+export const prefersReducedMotion = () => !!motionQuery()?.matches;
 
 /** File names staff use for a box's turntable shots: SKU-01.jpg to SKU-24.jpg. */
 export const frameName = (sku: string, i: number) => `${sku}-${String(i + 1).padStart(2, '0')}.jpg`;
@@ -68,14 +69,28 @@ export function BoxSpin({ p, frames, size = 260, label }: { p: Product; frames?:
   }, []);
 
   useEffect(() => {
-    if (!seen || touched || prefersReducedMotion()) return;
+    if (!seen || touched) return;
+    const motion = motionQuery();
+    if (motion?.matches) return;
+
     let i = 0;
-    const t = setInterval(() => {
+    const timer = setInterval(() => {
       i += 1;
       setFrame(i % n);
-      if (i >= n) clearInterval(t);
+      if (i >= n) stop();
     }, 70);
-    return () => clearInterval(t);
+    function onPreferenceChange(event: MediaQueryListEvent) {
+      if (event.matches) stop();
+    }
+    function stop() {
+      clearInterval(timer);
+      if (motion?.removeEventListener) motion.removeEventListener('change', onPreferenceChange);
+      else motion?.removeListener?.(onPreferenceChange);
+    }
+
+    if (motion?.addEventListener) motion.addEventListener('change', onPreferenceChange);
+    else motion?.addListener?.(onPreferenceChange);
+    return stop;
   }, [seen, touched, n]);
 
   const go = (f: number) => setFrame(((f % n) + n) % n);

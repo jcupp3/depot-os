@@ -26,7 +26,7 @@ import {
   type Stage,
 } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 const DAY = 86_400_000;
 /** Turning an automation on also picks up people who qualified in the two weeks before. */
 const GRACE = 14 * DAY;

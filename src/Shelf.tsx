@@ -1,13 +1,16 @@
 // The Shelf: what a collector sees on their phone. Every number comes from the ledger.
 import { useMemo, useState } from 'react';
-import { addWant, cancelOrder, createOrder, recordPayment, setPaymentFee, shopCatalog, stockOf, type LedgerState, type ShopItem } from './ledger';
+import {
+  addWant, cancelOrder, createOrder, isOtherTcgCategory, isSportsCategory, orderTotal, pctLabel, recordPayment, setPaymentFee, shopCatalog, stockOf, taxPreview,
+  type LedgerState, type ShopItem,
+} from './ledger';
 import { Art, Money, Pill, ViewProps, fmtDate, memberPrice, MEMBER_PCT, now, orderLabel, pickupLine, testFee } from './ui';
 
 const FILTERS: { key: string; label: string; match: (cat: string, kind: string) => boolean }[] = [
   { key: 'all', label: 'All', match: () => true },
   { key: 'pokemon', label: 'Pokémon', match: (c, k) => c === 'Pokémon' && k === 'sealed' },
-  { key: 'sports', label: 'Sports wax', match: (c) => ['Football', 'Baseball', 'Hockey', 'Basketball'].includes(c) },
-  { key: 'tcg', label: 'Lorcana, DBS, Marvel', match: (c) => ['Disney Lorcana', 'Dragon Ball Super', 'Marvel'].includes(c) },
+  { key: 'sports', label: 'Sports wax', match: (c) => isSportsCategory(c) },
+  { key: 'tcg', label: 'Magic, One Piece and more', match: (c) => isOtherTcgCategory(c) },
   { key: 'singles', label: 'Singles and slabs', match: (_c, k) => k === 'raw' || k === 'graded' },
   { key: 'supplies', label: 'Supplies', match: (c) => c === 'Supplies' },
 ];
@@ -200,7 +203,8 @@ function ProductDrawer({ s, run, id, onClose }: ViewProps & { id: string; onClos
   const perk = member && p.kind === 'sealed' && p.category !== 'Supplies';
   const unit = p.shelfPriceCents;
   const discount = perk ? unit * qty - memberPrice(unit) * qty : 0;
-  const total = unit * qty - discount;
+  const subtotal = unit * qty - discount;
+  const tax = taxPreview(s, { channel: 'web', subtotalCents: subtotal, exempt: p.noTax });
   const canBuy = item.availability === 'in_stock' || item.availability === 'low';
   const st = stockOf(s, id);
 
@@ -227,8 +231,9 @@ function ProductDrawer({ s, run, id, onClose }: ViewProps & { id: string; onClos
     if (!order) return;
     const at = now();
     run((x) => {
-      const paid = recordPayment(x, order.id, { processor: 'north', transactionId: `test_${order.id}`, amountCents: total, tipCents: 0, at });
-      return setPaymentFee(paid, order.id, testFee(total), at);
+      const amount = orderTotal(x.orders[order.id]);
+      const paid = recordPayment(x, order.id, { processor: 'north', transactionId: `test_${order.id}`, amountCents: amount, tipCents: 0, at });
+      return setPaymentFee(paid, order.id, testFee(amount), at);
     }, `Paid. Order ${order.number} is in the pickup queue.`);
   };
   const decline = () => {
@@ -289,8 +294,16 @@ function ProductDrawer({ s, run, id, onClose }: ViewProps & { id: string; onClos
                 </label>
               )}
               <div className="spread">
+                <span>Subtotal</span>
+                <Money c={subtotal} />
+              </div>
+              <div className="spread">
+                <span>Sales tax{tax.bps > 0 && ` (${pctLabel(tax.bps)})`}</span>
+                <Money c={tax.taxCents} />
+              </div>
+              <div className="spread">
                 <b>Total for pickup</b>
-                <Money c={total} strong />
+                <Money c={subtotal + tax.taxCents} strong />
               </div>
               <button className="btn primary" onClick={startCheckout}>
                 Pay for pickup
@@ -319,7 +332,7 @@ function ProductDrawer({ s, run, id, onClose }: ViewProps & { id: string; onClos
           <div className="terminal">
             <span className="muted small">North checkout (test mode)</span>
             <span className="amount">
-              <Money c={total} />
+              <Money c={orderTotal(order)} />
             </span>
             <span className="small">
               Depot order <b className="num">{order.number}</b> sent with the payment. The box is held for you while you pay.
@@ -340,7 +353,7 @@ function ProductDrawer({ s, run, id, onClose }: ViewProps & { id: string; onClos
               {orderLabel(order)}
             </div>
             <p>
-              Paid <Money c={total} />. We'll text you when it's pulled and waiting at the counter. No need to call.
+              Paid <Money c={orderTotal(order)} />. We'll text you when it's pulled and waiting at the counter. No need to call.
             </p>
             {order.fulfillmentStatus === 'ready' && (
               <div className="sms">Card Depot 412: your order {order.number} is ready at the counter. Show this text at pickup.</div>

@@ -13,3 +13,31 @@
 .showcase-card .name {
   font-size: 1.05rem;
 }
+
+dialog.singles-checkout {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+dialog.singles-checkout::backdrop {
+  background: transparent;
+}
+dialog.singles-checkout:not([open]) {
+  display: none;
+}
+dialog.singles-checkout :is(button, summary, a[href]) {
+  min-width: 44px;
+  min-height: 44px;
+}
+dialog.singles-checkout summary {
+  align-content: center;
+}
+dialog.singles-checkout a[href] {
+  display: inline-flex;
+  align-items: center;
+}

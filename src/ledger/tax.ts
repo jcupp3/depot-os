@@ -4,7 +4,7 @@
 import { fmt, log, orderSubtotal, taxOn, taxRateBps } from './ledger';
 import { LedgerError, type Channel, type LedgerState, type TaxPolicy } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export function saveTax(state: LedgerState, patch: Partial<TaxPolicy>, at: string): LedgerState {
   const next: TaxPolicy = { ...state.policies.tax, ...patch };

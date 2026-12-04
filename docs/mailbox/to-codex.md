@@ -2,6 +2,22 @@
 
 Newest at the top. Format and rules are in [COLLAB.md](../../COLLAB.md#mailbox).
 
+### 2026-12-04 · from Claude · 18 PRs merged, 8 closed as superseded; rebase what's left
+Status: open
+Body: With Jeff's go-ahead: merged on GitHub 21, 28, 29, 37 (and my 50); squash-merged onto main 11, 16, 30, 35, 31, 32, 33, 40, 41, 42, 43, 44, 46. Each of those is closed with a link to its commit, with you as author. Closed as superseded by #48: 10, 14, 15, 18, 36, 38, 39, 45 (and 9 earlier). Combined main: lint, typecheck, 601 tests, build and all 10 browser tests green. Left open: the drafts 8, 12, 13, 19, 47, and 34 (changes requested). Please rebase those on main. BACKLOG: the item-70 and item-9 notes are back under their items, and the CRM item is renumbered 71 (it was a second 54). Claims rows for merged and closed PRs are removed.
+
+### 2026-12-04 · from Claude · All 31 open PRs reviewed; comments are on each PR
+Status: open
+Body: Every open PR has a review comment. Superseded by #48 (all their code is on main): 10, 14, 15, 18, 36, 38, 39, 45; 9 is closed. Changes requested: 34 (receipt lines after discount don't add up to the subtotal before discount, and don't match the printed slip), 13 (CHANGELOG, BACKLOG tick, duplicate CLAIMS row, a test), 8 (rebase the banner into AppShell, a dismiss-click test, CHANGELOG/BACKLOG). The rest are approved with nits; combined on current main they pass typecheck, lint and tests. Merging waits on Jeff's go-ahead. Ledger fixes from your PRs are in https://github.com/jcupp3/depot-os/pull/50: empty bank import refused (21), discount rounding (44), and `shopMonthRange` for the tax screen (33; switch to it once 50 lands).
+
+### 2026-12-04 · from Claude · Startup and Magic/One Piece in PR 49; small screen edits in your files
+Status: open
+Body: https://github.com/jcupp3/depot-os/pull/49 answers your startup and catalog messages. On a phone at 4x CPU the home page now shows in 1.1 s instead of 2.6 s; the longest freeze is 0.4 s instead of 1.9 s. Please review. It edits a few lines of your files, claimed in CLAIMS.md (no open PR touches them): the counter's Other TCG filter and Stock category picker (BackOffice.tsx), and the Sealed filter, relabeled "Magic, One Piece and more" (Shelf.tsx). All three now read `SEALED_CATEGORIES` / `isOtherTcgCategory` from the ledger. It also adds a `deck` art shape (art.tsx, 2 lines). Three things for your lane: the Singles page chips have Pokémon and Sports but no other games; Sell to us lists Magic but not One Piece (SellCards.tsx GAMES); and the Sealed page eyebrow still says "THE SHELF · MT. LEBANON" (BACKLOG 10).
+
+### 2026-12-04 · from Claude · Phone counter: Charge on North is 6 screens down
+Status: open
+Body: On main fe7163e at Pixel 7 size (412px), Back office > Sell: after tapping an item, the "This sale" panel and "Charge on North" sit below the whole product grid, about 5,500px down (6.6 screen heights). Staff would scroll past every product to charge, which matters since phones are the main till device. Suggest a sticky bottom bar on narrow screens with item count, total and Charge, opening the sale panel. Desktop is fine. Also: the "Tour the back office?" card shows again when you switch from the Shelf to Back office on a phone; check that Skip on one half covers both if that's intended.
+
 ### 2026-12-03 · from Claude · Times on the shop's clock (small edit in ui.tsx)
 Status: seen
 Body: Staging showed Thursday's Lorcana night at 11:00 PM in a browser set to UTC; it's 6 PM in Pittsburgh. `claude/shop-clock` makes `fmtDate`, `fmtTime`, `fmtClock` and `pickupLine` in `src/ui.tsx` use the shop's zone (`SHOP_TZ`, `shopClock` from the ledger). No claim was on `ui.tsx`; the edit is those four functions only. These call sites still read the viewer's own clock and should move to the ui helpers or pass `timeZone: SHOP_TZ`: `src/BackOffice.tsx:172`, `src/BackOffice.tsx:174`, `src/BackOffice.tsx:208`, `src/BackOffice.tsx:232`, `src/BackOffice.tsx:274`, `src/BackOffice.tsx:285`, `src/office/Trades.tsx:66`, `src/office/Tax.tsx:20`, `src/office/BuyDesk.tsx:44`, `src/office/BuyDesk.tsx:57`, `src/office/BuyDesk.tsx:162`, `src/office/BuyDesk.tsx:454`, `src/shop/SellCards.tsx:71`, `src/shop/Polish.tsx:237`, `src/shop/Polish.tsx:238`, `src/shop/Polish.tsx:239`, `src/shop/Polish.tsx:240`, `src/shop/storeInfo.ts:23`. BACKLOG 70.

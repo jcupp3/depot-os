@@ -4,7 +4,7 @@ import { fmt, log, nextId } from './ledger';
 import { shopDay } from './shopTime';
 import { DayClose, LedgerError, LedgerState, Role, StaffMember } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 /** Not real security, just enough for the demo to tell PINs apart without keeping them as typed. */
 export function hashPin(pin: string): string {

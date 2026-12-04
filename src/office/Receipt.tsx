@@ -74,15 +74,15 @@ export function ReceiptPanel({ s, orderId, onClose, bare }: { s: LedgerState; or
               <div>
                 <span>{line.qty} × {line.name}</span>
                 {(line.qty > 1 || line.discountCents > 0) && <span className="receipt-detail">{money(line.unitCents)} each</span>}
-                {line.discountCents > 0 && <span className="receipt-detail">Includes {money(line.discountCents)} discount</span>}
+                {line.discountCents > 0 && <span className="receipt-detail">Discount below: {money(line.discountCents)}</span>}
               </div>
-              <span className="receipt-amount"><span className="sr-only">Line total </span>{money(line.totalCents)}</span>
+              <span className="receipt-amount"><span className="sr-only">Before discount </span>{money(line.unitCents * line.qty)}</span>
             </li>
           ))}
         </ul>
         <dl className="receipt-breakdown">
           <ReceiptAmount label="Subtotal" amount={money(r.subtotalCents)} />
-          {r.discountCents > 0 && <ReceiptAmount label="Discounts" amount={`-${money(r.discountCents)}`} />}
+          {r.discountCents > 0 && <ReceiptAmount label="Discounts" amount={`−${money(r.discountCents)}`} />}
           {r.shippingCents > 0 && <ReceiptAmount label="Shipping" amount={money(r.shippingCents)} />}
           <ReceiptAmount label={r.tax.label} amount={money(r.tax.cents)} />
           <ReceiptAmount label="Total" amount={money(r.totalCents)} total />
@@ -92,7 +92,7 @@ export function ReceiptPanel({ s, orderId, onClose, bare }: { s: LedgerState; or
             {r.paid.map((p, i) => <ReceiptAmount key={i} label={p.label} amount={money(p.cents)} />)}
             {r.tipCents > 0 && <ReceiptAmount label="Includes tip" amount={money(r.tipCents)} />}
             {r.returns.map((x, i) => (
-              <ReceiptAmount key={i} label={`Returned ${x.items} item${x.items === 1 ? '' : 's'} · ${fmtTime(x.at)}`} amount={`-${money(x.cents)}`} />
+              <ReceiptAmount key={i} label={`Returned ${x.items} item${x.items === 1 ? '' : 's'} · ${fmtTime(x.at)}`} amount={`−${money(x.cents)}`} />
             ))}
           </dl>
         )}

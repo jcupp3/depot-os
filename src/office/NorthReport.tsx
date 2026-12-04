@@ -1,7 +1,8 @@
 // North's settlement report against Depot's card sales, one shop day at a time. Load the report North sends,
 // see each day balanced to the penny or the exact transactions that differ, and fill in card fees Depot doesn't
 // know yet. The report itself isn't saved; only the fees are.
-import { useState } from 'react';
+import { useReportFile } from './useReportFile';
+import './report-upload.css';
 import { applySettlementFees, guarded, parseNorthSettlement, reconcileDay, sampleNorthReport, shopDay, type LedgerState, type SettlementBatch } from '../ledger';
 import { useSharedLedger } from '../shared';
 import { Pill, money, now, type Run } from '../ui';
@@ -16,12 +17,8 @@ function cardDays(s: LedgerState, max = 3): string[] {
 }
 
 export function NorthReportPanel({ s, run }: { s: LedgerState; run: Run }) {
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
-  const [err, setErr] = useState('');
-  const read = (text: string, file: string, sample: boolean) => {
-    const r = parseNorthSettlement(text);
-    setLoaded({ file, sample, ...r });
-  };
+  const { selection, read, sample, clear, pickerRef, value: loaded, isCurrent } = useReportFile<Loaded>();
+  const parse = (text: string, file: string, sample = false): Loaded => ({ file, sample, ...parseNorthSettlement(text) });
   const days = loaded ? [...new Set(loaded.batches.map((b) => b.businessDate))].sort().reverse() : [];
   const results = loaded && !loaded.problems.length ? days.map((d) => reconcileDay(s, d, loaded.batches)) : [];
   const missing = results.reduce((n, r) => n + r.ledger.feesMissing, 0);
@@ -37,32 +34,31 @@ export function NorthReportPanel({ s, run }: { s: LedgerState; run: Run }) {
       </div>
       <p className="small muted">Download the settlement report from North’s portal as CSV and load it here. Every card sale and refund in Depot is matched to North’s by transaction, day by day.</p>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
-        <label className="btn">
+        <label className="btn report-file-picker">
           Load North report
           <input
             type="file"
             accept=".csv,text/csv"
-            hidden
+            className="sr-only"
+            ref={pickerRef}
             aria-label="North settlement file"
             onChange={(e) => {
               const f = e.target.files?.[0];
               e.target.value = '';
-              if (!f) return;
-              setErr('');
-              f.text().then(
-                (t) => read(t, f.name, false),
-                (x: unknown) => setErr(x instanceof Error ? x.message : String(x)),
-              );
+              if (f) void read(f, parse);
+              else clear();
             }}
           />
         </label>
         {sampleDays.length > 0 && (
-          <button className="btn" onClick={() => read(sampleNorthReport(s, sampleDays), 'sample report', true)}>
+          <button className="btn" onClick={() => sample('sample report', () => parse(sampleNorthReport(s, sampleDays), 'sample report', true))}>
             Try a sample report
           </button>
         )}
       </div>
-      {err && <p className="small" style={{ color: 'var(--bad)' }}>{err}</p>}
+      {selection?.status === 'reading' && <div className="row"><span className="small report-file-status" role="status">Reading {selection.file}…</span><button className="btn" onClick={clear}>Cancel</button></div>}
+      {selection?.status === 'error' && <p className="small report-file-status" role="alert">Couldn’t read {selection.file}. {selection.error}</p>}
+      {loaded && <p className="small report-file-status">Report: {loaded.file}</p>}
       {loaded?.sample && <p className="small muted">Sample report made from Depot’s own test sales, with sample fees. It is not from North.</p>}
       {loaded && loaded.problems.length > 0 && (
         <>
@@ -109,9 +105,10 @@ export function NorthReportPanel({ s, run }: { s: LedgerState; run: Run }) {
           className="btn primary"
           style={{ alignSelf: 'start' }}
           onClick={() => {
+            if (!isCurrent()) return;
             const at = now();
             const b = loaded.batches;
-            if (run(guarded('keep_books', (x) => applySettlementFees(x, b, at).state), `Card fees filled in from ${loaded.sample ? 'the sample report' : 'North'}`)) setLoaded({ ...loaded });
+            run(guarded('keep_books', (x) => applySettlementFees(x, b, at).state), `Card fees filled in from ${loaded.sample ? 'the sample report' : 'North'}`);
           }}
         >
           Fill in {missing} card fee{missing === 1 ? '' : 's'} from {loaded.sample ? 'the sample' : 'North'}

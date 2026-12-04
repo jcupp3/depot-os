@@ -1,0 +1,4 @@
+.report-file-picker { position: relative; }
+.report-file-picker:focus-within { outline: 2px solid var(--gold-ink); outline-offset: 2px; }
+.report-file-status { overflow-wrap: anywhere; }
+.report-file-status[role='alert'] { color: var(--bad); }

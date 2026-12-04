@@ -96,7 +96,7 @@ export function taxOn(cents: number, bps: number): number {
   return Math.floor((cents * bps + 5000) / 10000);
 }
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export function nextId(s: LedgerState, prefix: string): string {
   s.seq += 1;

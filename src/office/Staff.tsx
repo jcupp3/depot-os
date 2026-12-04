@@ -16,13 +16,15 @@ const dollars = (t: string) => {
   return Number.isFinite(v) && t.trim() ? Math.round(v * 100) : NaN;
 };
 
-export function StaffDesk({ s, run, sub }: ViewProps & { sub?: string }) {
-  const [tab, setTab] = useState<Tab>((sub as Tab) ?? 'close');
+export function StaffDesk({ s, run, sub, onTabChange }: ViewProps & { sub?: string; onTabChange?: (tab: Tab) => void }) {
+  const initialTab = (sub as Tab | undefined) ?? 'close';
+  const [localTab, setLocalTab] = useState<Tab>(initialTab);
+  const tab = onTabChange ? initialTab : localTab;
   const me = onShift(s);
   return (
     <>
       <Head title="Close and staff" sub={me ? `${me.name} is on the till (${ROLE_LABEL[me.role].toLowerCase()})` : 'Nobody signed in at the counter'} />
-      <Seg value={tab} onChange={setTab} options={[['close', 'Close the day'], ['books', 'Books'], ['tax', 'Sales tax'], ['history', 'History'], ['import', 'Bring records over'], ['till', 'Sign in'], ['staff', 'Staff and roles', Object.keys(s.staff.members).length]]} />
+      <Seg value={tab} onChange={onTabChange ?? setLocalTab} options={[['close', 'Close the day'], ['books', 'Books'], ['tax', 'Sales tax'], ['history', 'History'], ['import', 'Bring records over'], ['till', 'Sign in'], ['staff', 'Staff and roles', Object.keys(s.staff.members).length]]} />
       {tab === 'close' && <CloseDay s={s} run={run} />}
       {tab === 'books' && <BooksDesk s={s} run={run} />}
       {tab === 'tax' && <TaxDesk s={s} run={run} />}

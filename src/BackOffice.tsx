@@ -1,13 +1,17 @@
 // The owner's side: every screen reads and writes the same ledger as The Shelf.
 import { WhatnotImportBox } from './office/WhatnotImport';
 import { useSharedLedger } from './shared';
-import { Fragment, useMemo, useState } from 'react';
+import { CounterNoticeOutlet } from './office/CounterNotice';
+import { Fragment, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import './office/counter-terminal.css';
+import { useStickyHeight } from './useStickyHeight';
 import { can, guarded } from './ledger';
 import { Assistant } from './office/Assistant';
 import { DropDesk } from './office/DropDesk';
 import { reviewQueue } from './ledger';
 import { PhotoGuide } from './office/PhotoGuide';
 import { dailyList, waitingProposals, type DailyKey } from './ledger';
+import { SEALED_CATEGORIES, isOtherTcgCategory, isSportsCategory } from './ledger';
 import {
   addProduct,
   batchesFor,
@@ -35,7 +39,7 @@ import {
   stockOf,
   taxOn,
 } from './ledger';
-import { inventoryValue, salesSummary, showSettlement } from './ledger';
+import { inventoryValue, salesSummary, showSettlement, stockTable } from './ledger';
 import { LedgerError, type LedgerState, type Order, type Product, type ProductKind } from './ledger';
 import { runChecks } from './proof';
 import { Head, Seg, Stepper, useWedgeScan } from './office/kit';
@@ -57,12 +61,8 @@ import { Art, CH_LABEL, Money, MEMBER_PCT, Pill, ViewProps, bySku, fmtDate, fmtT
 
 // ---------------------------------------------------------------- navigation
 
-export type Section = 'today' | 'assist' | 'sell' | 'stock' | 'singles' | 'drops' | 'orders' | 'shows' | 'people' | 'events' | 'holds' | 'close' | 'more';
-export interface Nav {
-  section: Section;
-  sub?: string;
-  pid?: string;
-}
+import type { Nav, Section } from './navigation';
+export type { Nav, Section } from './navigation';
 export type Go = (section: Section, sub?: string, pid?: string) => void;
 type Props = ViewProps & { go: Go; nav: Nav };
 
@@ -95,8 +95,8 @@ const onHandOf = (st: ReturnType<typeof stockOf>) => st.available + st.held + st
 const CATS: [string, (p: Product) => boolean][] = [
   ['All', () => true],
   ['Pokémon', (p) => p.category === 'Pokémon' && p.kind === 'sealed'],
-  ['Sports', (p) => ['Football', 'Baseball', 'Hockey', 'Basketball'].includes(p.category ?? '') && p.kind === 'sealed'],
-  ['Other TCG', (p) => ['Disney Lorcana', 'Dragon Ball Super', 'Marvel'].includes(p.category ?? '')],
+  ['Sports', (p) => isSportsCategory(p.category) && p.kind === 'sealed'],
+  ['Other TCG', (p) => isOtherTcgCategory(p.category)],
   ['Singles & slabs', (p) => p.kind !== 'sealed'],
   ['Supplies', (p) => p.category === 'Supplies'],
 ];
@@ -109,14 +109,24 @@ export function Thumb({ s, pid, big }: { s: LedgerState; pid: string; big?: bool
   );
 }
 
-export function BackOffice({ s, run, reset }: ViewProps & { reset: (blank?: boolean) => void }) {
-  const [nav, setNav] = useState<Nav>({ section: 'today' });
+type BackOfficeProps = ViewProps & {
+  reset: (blank?: boolean) => void;
+  nav?: Nav;
+  onNavigate?: (next: Nav) => void;
+};
+
+export function BackOffice({ s, run, reset, nav: route, onNavigate }: BackOfficeProps) {
+  const side = useStickyHeight('--office-nav-height');
+  const [localNav, setLocalNav] = useState<Nav>({ section: 'today' });
+  const requested = route ?? localNav;
+  const items = requested.section === 'shows' ? s.shows : requested.section === 'people' ? s.customers : s.products;
+  const nav = requested.pid && !Object.hasOwn(items, requested.pid) ? { ...requested, pid: undefined } : requested;
   const go: Go = (section, sub, pid) => {
-    setNav({ section, sub, pid });
-    try {
-      window.scrollTo({ top: 0 });
-    } catch {
-      /* fine without scrolling */
+    const next = { section, sub, pid };
+    if (onNavigate) onNavigate(next);
+    else {
+      setLocalNav(next);
+      if (typeof window !== 'undefined') window.scrollTo?.(0, 0);
     }
   };
   const p = { s, run, go, nav };
@@ -131,7 +141,7 @@ export function BackOffice({ s, run, reset }: ViewProps & { reset: (blank?: bool
   };
   return (
     <div className="wrap office">
-      <nav className="side" aria-label="Back office">
+      <nav ref={side} className="side" aria-label="Back office">
         <OnTill s={s} onOpen={() => go('close', 'till')} />
         {SECTIONS.map(([k, label, hint]) => (
           <button key={k} aria-current={nav.section === k ? 'page' : undefined} onClick={() => go(k)}>
@@ -147,13 +157,13 @@ export function BackOffice({ s, run, reset }: ViewProps & { reset: (blank?: bool
         {nav.section === 'today' && <Today {...p} />}
         {nav.section === 'assist' && <Assistant s={s} run={run} />}
         {nav.section === 'sell' && <Counter {...p} />}
-        {nav.section === 'stock' && <Stock {...p} />}
+        {nav.section === 'stock' && <Stock key={nav.pid} {...p} />}
         {nav.section === 'drops' && <DropDesk key={nav.sub ?? 'd'} s={s} run={run} sub={nav.sub} />}
         {nav.section === 'orders' && <Orders {...p} />}
-        {nav.section === 'shows' && <Shows {...p} />}
+        {nav.section === 'shows' && <Shows key={JSON.stringify([nav.sub, nav.pid])} {...p} />}
         {nav.section === 'singles' && <Singles {...p} />}
         {nav.section === 'people' && <Customers {...p} />}
-        {nav.section === 'close' && <StaffDesk key={nav.sub ?? 'c'} s={s} run={run} sub={nav.sub} />}
+        {nav.section === 'close' && <StaffDesk s={s} run={run} sub={nav.sub} onTabChange={(sub) => go('close', sub)} />}
         {nav.section === 'events' && <EventDesk key={nav.sub ?? 'e'} s={s} run={run} sub={nav.sub} />}
         {nav.section === 'holds' && <Holds key={nav.sub ?? 'h'} s={s} run={run} sub={nav.sub} />}
         {nav.section === 'more' && <More {...p} reset={reset} />}
@@ -390,11 +400,19 @@ export function Counter({ s, run }: Props) {
   const [deposit, setDeposit] = useState('');
   const [depositBy, setDepositBy] = useState<'cash' | 'north'>('cash');
   const [lastPaid, setLastPaid] = useState<string | null>(null);
+  const [pending, setPending] = useState<'pay' | 'cancel' | null>(null);
+  const [terminalError, setTerminalError] = useState('');
+  const creating = useRef(false);
+  const submitting = useRef(false);
   const order = orderId ? s.orders[orderId] : null;
-  const busy = !!order && order.status === 'awaiting_payment';
+  const busy = pending !== null || order?.status === 'awaiting_payment';
+  const pendingText = pending === 'pay' ? 'Confirming payment…' : 'Cancelling order…';
   const who = customerId ? s.customers[customerId] : undefined;
+  // The create lock covers the event batch. The rendered order controls checkout after commit.
+  useLayoutEffect(() => { creating.current = false; });
 
   const addToCart = (code: string) => {
+    if (busy) return;
     const hit = findBySkuOrUpc(s, code);
     if (!hit) {
       run(() => {
@@ -446,10 +464,15 @@ export function Counter({ s, run }: Props) {
     clear();
     setLastPaid(id);
   };
+  // A later shared refresh can confirm payment after the command's first reload failed.
+  if (live && pending === null && order?.status === 'paid') finish(order.id);
 
   const charge = () => {
+    if (busy || creating.current) return;
+    creating.current = true;
+    setTerminalError('');
     let oid = '';
-    const ok = run((x) => {
+    const makeOrder = (x: LedgerState) => {
       if (useOverride && !can(x, 'override_hold')) throw new LedgerError('bad_state', 'Selling a box held for a show needs a manager or the owner signed in.');
       if (noTax && !can(x, 'tax_exempt')) throw new LedgerError('bad_state', 'A sale with no tax needs a manager or the owner signed in.');
       const r = createOrder(x, {
@@ -464,14 +487,40 @@ export function Counter({ s, run }: Props) {
       });
       oid = r.orderId;
       return r.state;
-    });
-    if (ok) setOrderId(oid);
+    };
+    let accepted = false;
+    try {
+      accepted = run(makeOrder);
+      if (accepted) setOrderId(oid);
+    } finally {
+      if (!accepted) creating.current = false;
+    }
+  };
+  const submitTerminal = async (action: 'pay' | 'cancel', request: () => Promise<boolean>) => {
+    if (!order || order.status !== 'awaiting_payment' || submitting.current) return;
+    submitting.current = true;
+    setPending(action);
+    setTerminalError('');
+    const unconfirmed = action === 'pay'
+      ? 'Payment unconfirmed. Check the order before trying again.'
+      : 'Cancellation unconfirmed. Check the order before trying again.';
+    try {
+      const confirmed = await request();
+      if (!confirmed) setTerminalError(unconfirmed);
+      else if (action === 'pay') finish(order.id);
+      else setOrderId(null);
+    } catch {
+      setTerminalError(unconfirmed);
+    } finally {
+      submitting.current = false;
+      setPending(null);
+    }
   };
   const approve = () => {
     if (!order) return;
     // On the shop's ledger the server charges the card through North; nothing card-related is recorded here.
     if (live) {
-      void live.command('order.pay', { orderId: order.id, rest: { processor: 'north' } }, `Approved. Order ${order.number} done.`).then((ok) => ok && finish(order.id));
+      void submitTerminal('pay', () => live.command('order.pay', { orderId: order.id, rest: { processor: 'north' } }, `Approved. Order ${order.number} done.`));
       return;
     }
     const at = now();
@@ -481,8 +530,13 @@ export function Counter({ s, run }: Props) {
   };
   const decline = () => {
     if (!order) return;
-    run((x) => cancelOrder(x, order.id, now(), 'card declined at the counter'), 'Declined. Items went back on the shelf.');
-    setOrderId(null);
+    const reason = 'card declined at the counter';
+    const message = 'Declined. Items went back on the shelf.';
+    if (live) {
+      void submitTerminal('cancel', () => live.command('order.cancel', { orderId: order.id, reason }, message));
+    } else if (run((x) => cancelOrder(x, order.id, now(), reason), message)) {
+      setOrderId(null);
+    }
   };
 
   return (
@@ -494,10 +548,11 @@ export function Counter({ s, run }: Props) {
             Scan a barcode or search
             <input
               id="counter-search"
+              disabled={busy}
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' && q.trim()) {
+                if (!busy && e.key === 'Enter' && q.trim()) {
                   e.preventDefault();
                   if (findBySkuOrUpc(s, q.trim())) addToCart(q.trim());
                   else if (matches.length === 1) addToCart(matches[0].sku);
@@ -525,6 +580,7 @@ export function Counter({ s, run }: Props) {
                   className="pick"
                   aria-pressed={inCart > 0}
                   onClick={() => {
+                    if (busy) return;
                     setCart({ ...cart, [p.id]: inCart + 1 });
                     setLastPaid(null);
                   }}
@@ -546,12 +602,15 @@ export function Counter({ s, run }: Props) {
         </div>
 
         <aside className="cart">
+          {busy && order && <CounterNoticeOutlet />}
           {busy && order ? (
-            <div className="terminal">
+            <fieldset className="terminal counter-terminal" disabled={pending !== null} aria-label="Payment actions">
               <span className="muted small">North terminal, test mode · order {order.number}</span>
               <span className="amount">{money(orderTotal(order))}</span>
               {order.taxCents ? <span className="small muted">Includes {money(order.taxCents)} sales tax ({pctLabel(order.taxBps ?? 0)})</span> : order.taxExempt ? <span className="small muted">No tax: {order.taxExempt}</span> : null}
               <span className="small">Items are held while the card runs. A decline puts them straight back.</span>
+              {pending && <span className="small" role="status">{pendingText}</span>}
+              {terminalError && <span className="small" role="alert">{terminalError}</span>}
               <button className="btn primary big" onClick={approve}>
                 {live ? 'Charge on North' : 'Approve test card'}
               </button>
@@ -559,7 +618,13 @@ export function Counter({ s, run }: Props) {
                 <button
                   className="btn big"
                   onClick={() => {
-                    if (run((x) => payWithCredit(x, order.id, who.id, now()), `Paid with ${who.name}'s store credit.`)) finish(order.id);
+                    const message = `Paid with ${who.name}'s store credit.`;
+                    if (live) {
+                      const credit = { customerId: who.id, cents: orderTotal(order) };
+                      void submitTerminal('pay', () => live.command('order.pay', { orderId: order.id, credit }, message));
+                    } else if (run((x) => payWithCredit(x, order.id, who.id, now()), message)) {
+                      finish(order.id);
+                    }
                   }}
                 >
                   Use {money(orderTotal(order))} store credit instead
@@ -572,7 +637,7 @@ export function Counter({ s, run }: Props) {
                 onPay={(x) => {
                   if (live) {
                     const rest = x.rest ? { processor: x.rest === 'cash' ? ('cash' as const) : ('north' as const) } : undefined;
-                    void live.command('order.pay', { orderId: order.id, gift: x.gift, credit: x.credit, rest }, `Paid. Order ${order.number} done.`).then((ok) => ok && finish(order.id));
+                    void submitTerminal('pay', () => live.command('order.pay', { orderId: order.id, gift: x.gift, credit: x.credit, rest }, `Paid. Order ${order.number} done.`));
                     return;
                   }
                   const at = now();
@@ -582,7 +647,9 @@ export function Counter({ s, run }: Props) {
               <button className="btn big" onClick={decline} style={{ background: 'transparent', color: 'inherit' }}>
                 Decline
               </button>
-            </div>
+            </fieldset>
+          ) : pending ? (
+            <p role="status">{pendingText}</p>
           ) : lastPaid && lines.length === 0 && s.orders[lastPaid] ? (
             <ReceiptPanel s={s} orderId={lastPaid} onClose={() => setLastPaid(null)} />
           ) : (
@@ -779,25 +846,14 @@ function OnHand({ s, run, go, nav }: Props) {
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('All');
   const [open, setOpen] = useState<string | null>(nav.pid ?? null);
+  const rows = useMemo(() => stockTable(s, now()), [s]);
   const f = CATS.find((c) => c[0] === cat)![1];
   const t = q.trim().toLowerCase();
-  const list = Object.values(s.products)
-    .filter((p) => !p.ticketFor && f(p) && (!t || p.name.toLowerCase().includes(t) || p.sku.toLowerCase().includes(t)))
-    .map((p) => ({ p, st: stockOf(s, p.id) }))
+  const list = rows
+    .map((st) => ({ p: s.products[st.productId], st }))
+    .filter(({ p }) => f(p) && (!t || p.name.toLowerCase().includes(t) || p.sku.toLowerCase().includes(t)))
     .filter(({ p, st }) => onHandOf(st) + st.damaged > 0 || p.releaseDate || p.contains)
     .sort((a, b) => a.p.name.localeCompare(b.p.name));
-
-  const avgCost = (pid: string) => {
-    let u = 0;
-    let c = 0;
-    for (const b of batchesFor(s, pid)) {
-      const x = s.stock[b.id];
-      const n = x.available + x.inspect + Object.values(x.held).reduce((a, v) => a + v, 0) + Object.values(x.reserved).reduce((a, v) => a + v, 0);
-      u += n;
-      c += n * b.unitCostCents;
-    }
-    return u ? Math.round(c / u) : 0;
-  };
 
   return (
     <>
@@ -815,7 +871,7 @@ function OnHand({ s, run, go, nav }: Props) {
       <section className="panel flush">
         <div className="list">
           {list.map(({ p, st }) => {
-            const avg = avgCost(p.id);
+            const avg = st.avgCostCents;
             return (
               <button className="list-row tap" key={p.id} onClick={() => setOpen(p.id)}>
                 <Thumb s={s} pid={p.id} big />
@@ -1122,7 +1178,7 @@ function Receive({ s, run, go, nav }: Props) {
                 <label className="field">
                   Category
                   <select id="np-cat" value={np.category} onChange={(e) => setNp({ ...np, category: e.target.value })}>
-                    {['Pokémon', 'Football', 'Baseball', 'Basketball', 'Hockey', 'Dragon Ball Super', 'Disney Lorcana', 'Marvel', 'Supplies'].map((c) => (
+                    {SEALED_CATEGORIES.map((c) => (
                       <option key={c}>{c}</option>
                     ))}
                   </select>

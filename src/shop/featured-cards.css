@@ -1,0 +1,30 @@
+/* Give every caption its own space, including the back cards in the fan. */
+.hero-grid .hand {
+  gap: 4px;
+  padding-inline: 12px;
+}
+
+.hand .hand-card {
+  position: relative;
+  min-width: 0;
+  transform-origin: center bottom;
+}
+
+.hand .hand-card:first-child:not(:only-child) {
+  transform: translateY(6px) rotate(-5deg);
+}
+
+.hand .hand-card:last-child:not(:only-child) {
+  transform: translateY(6px) rotate(5deg);
+}
+
+.hand .hand-card.lead {
+  transform: translateY(-6px);
+}
+
+.hand-card .hand-meta {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  line-height: 1.2;
+}

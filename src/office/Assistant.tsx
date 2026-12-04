@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ACTIONS, approveProposal, callAction, daySummary, declineProposal, toolManifest, waitingProposals, type CallResult } from '../ledger';
 import { Pill, ViewProps, fmtTime, now } from '../ui';
 import { Head } from './kit';
+import './assistant-layout.css';
 
 const HELPERS = ['Dot', 'Duet', 'Muse'];
 const OUTCOME: Record<string, ['good' | 'warn' | 'bad' | 'info', string]> = {

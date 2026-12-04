@@ -189,3 +189,4 @@ export {
   updateLot,
   voidGiftCard,
 } from './recorded';
+export * from './games';

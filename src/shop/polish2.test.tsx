@@ -11,6 +11,10 @@ const noop = () => {};
 describe('storefront polish', () => {
   it('home has the brand lockup, a hand of the top cards, live counts, the promise strip and icon tiles', () => {
     const html = renderToString(<Home s={s} go={noop} openSealed={noop} openSingle={noop} />);
+    expect(html).toContain('role="group" aria-label="Top of the case"');
+    const cardButtons = html.match(/<button\b[^>]*class="hand-card[^"]*"[^>]*>/g) ?? [];
+    expect(cardButtons).toHaveLength(3);
+    expect(cardButtons.every(tag => !tag.includes('role='))).toBe(true);
     for (const t of ['CARD DEPOT', 'lockup-tag', 'hand-card', 'stat-strip', 'ticker', 'tile-icon', 'data-reveal', 'foot-grid', 'Card payments run on North']) expect(html).toContain(t);
     expect(html).not.toContain('Square');
   });

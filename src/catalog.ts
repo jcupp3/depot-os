@@ -1,5 +1,5 @@
 // The demo catalog: what a South Hills card shop actually stocks.
-// Mostly Pokémon sealed, plus sports wax, other TCGs, a few raw singles and slabs.
+// Mostly Pokémon sealed, plus sports wax, Magic, One Piece and other TCGs, a few raw singles and slabs.
 // Prices and costs are sample numbers for the demo, not quotes.
 
 import type { CardInfo, ProductKind } from './ledger';
@@ -12,6 +12,7 @@ export type ArtShape =
   | 'upc'
   | 'hobby'
   | 'blaster'
+  | 'deck'
   | 'case'
   | 'single'
   | 'slab'
@@ -155,6 +156,39 @@ export const CATALOG: CatalogItem[] = [
     art: { shape: 'hobby', a: '#b3121b', b: '#f2f2f2', label: 'MARVEL ANNUAL', line: 'UPPER DECK' },
   },
 
+  // Magic: The Gathering (sample prices and costs)
+  {
+    sku: 'MTG-FDN-PBB', name: 'Magic: The Gathering Foundations Play Booster Box', category: 'Magic: The Gathering', kind: 'sealed', price: 14999,
+    batches: [[4, 10500, 15]], description: '36 Play Boosters.',
+    art: { shape: 'booster-box', a: '#7a4b1f', b: '#e6c27a', label: 'FOUNDATIONS', line: 'MAGIC: THE GATHERING' },
+  },
+  {
+    sku: 'MTG-DSK-CBB', name: 'Duskmourn: House of Horror Collector Booster Box', category: 'Magic: The Gathering', kind: 'sealed', price: 27999,
+    batches: [[2, 21000, 33]], description: '12 Collector Boosters.',
+    art: { shape: 'booster-box', a: '#2b1d3a', b: '#c0392b', label: 'DUSKMOURN', line: 'MAGIC · COLLECTOR' },
+  },
+  {
+    sku: 'MTG-BLB-BUN', name: 'Bloomburrow Bundle', category: 'Magic: The Gathering', kind: 'sealed', price: 4999,
+    batches: [[6, 3400, 24]], description: '9 Play Boosters, 30 basic lands and a spindown die.',
+    art: { shape: 'bundle', a: '#3f7d3a', b: '#f2d16b', label: 'BLOOMBURROW', line: 'MAGIC: THE GATHERING' },
+  },
+  // One Piece Card Game (sample prices and costs)
+  {
+    sku: 'OPC-OP05-BB', name: 'One Piece Card Game Awakening of the New Era (OP-05) Booster Box', category: 'One Piece', kind: 'sealed', price: 19999,
+    batches: [[2, 14500, 20]], description: '24 booster packs.',
+    art: { shape: 'booster-box', a: '#b3121b', b: '#f5c518', label: 'OP-05 NEW ERA', line: 'ONE PIECE CARD GAME' },
+  },
+  {
+    sku: 'OPC-OP01-BB', name: 'One Piece Card Game Romance Dawn (OP-01) Booster Box', category: 'One Piece', kind: 'sealed', price: 16999,
+    batches: [[2, 12000, 45]], description: '24 booster packs.',
+    art: { shape: 'booster-box', a: '#1d4e89', b: '#f5c518', label: 'OP-01 ROMANCE DAWN', line: 'ONE PIECE CARD GAME' },
+  },
+  {
+    sku: 'OPC-ST01', name: 'One Piece Card Game Starter Deck Straw Hat Crew (ST-01)', category: 'One Piece', kind: 'sealed', price: 1499,
+    batches: [[10, 900, 12]], description: 'A ready-to-play 51-card deck.',
+    art: { shape: 'deck', a: '#d62828', b: '#fcbf49', label: 'STRAW HAT CREW', line: 'ONE PIECE · ST-01' },
+  },
+
   // Singles and slabs
   {
     sku: 'RAW-151-199', name: 'Charizard ex 199/165 · 151 Special Illustration Rare (raw, NM)', category: 'Pokémon singles', kind: 'raw', price: 17999,
@@ -218,6 +252,21 @@ export const CATALOG: CatalogItem[] = [
     art: { shape: 'slab', a: '#121212', b: '#f2b705', label: 'PAUL SKENES', line: '2024 TOPPS CHROME RC', grade: 'PSA 9' },
     card: { game: 'Baseball', set: '2024 Topps Chrome', number: 'RC', name: 'Paul Skenes', grader: 'PSA', grade: '9', cert: '10000024' },
     comps: [5500, 23000, 24000],
+  },
+
+  {
+    sku: 'RAW-DMU-107', name: 'Sheoldred, the Apocalypse 107 · Dominaria United (raw, NM)', category: 'Magic singles', kind: 'raw', price: 7999,
+    batches: [[1, 5000, 14]], description: 'Near mint, non-foil. Exact card shown in the case.',
+    art: { shape: 'single', a: '#2d2d2d', b: '#c9a227', label: 'SHEOLDRED', line: 'DOMINARIA UNITED · 107' },
+    card: { game: 'Magic', set: 'Dominaria United', number: '107', name: 'Sheoldred, the Apocalypse', condition: 'NM' },
+    comps: [7500, undefined, undefined],
+  },
+  {
+    sku: 'RAW-OP05-119', name: 'Monkey.D.Luffy OP05-119 · Awakening of the New Era (raw, NM)', category: 'One Piece singles', kind: 'raw', price: 6999,
+    batches: [[1, 4200, 9]], description: 'Near mint, secret rare. Exact card shown in the case.',
+    art: { shape: 'single', a: '#b3121b', b: '#f5c518', label: 'MONKEY.D.LUFFY', line: 'OP-05 · OP05-119' },
+    card: { game: 'One Piece', set: 'Awakening of the New Era', number: 'OP05-119', name: 'Monkey.D.Luffy', condition: 'NM' },
+    comps: [6500, undefined, undefined],
   },
 
   // Supplies

@@ -12,6 +12,7 @@ import { taxReport } from './tax';
 import { shopDate } from './stages';
 import { LedgerError, OPENING_STOCK_REF } from './types';
 import type { LedgerState, Payment } from './types';
+import { clone } from './clone';
 
 // ---------------------------------------------------------------- chart of accounts
 
@@ -161,7 +162,7 @@ export function emptyBooks(): BooksState {
 export const booksOf = (s: LedgerState): BooksState => s.books ?? emptyBooks();
 
 function editable(state: LedgerState): { s: LedgerState; b: BooksState } {
-  const s = structuredClone(state);
+  const s = clone(state);
   if (!s.books) s.books = emptyBooks();
   return { s, b: s.books };
 }
@@ -797,6 +798,9 @@ export const SAMPLE_OPENING_CHECKING_CENTS = 2_000_000;
  * with the same date, amount and description as this file has. Two real $5 deposits on one day both stay.
  */
 export function importBankLines(state: LedgerState, input: { lines: Omit<BankLine, 'id' | 'importedAt' | 'file'>[]; file?: string; at: string; sample?: boolean }): { state: LedgerState; added: number; duplicates: number } {
+  // A file with no lines would still replace the sample bank, leaving nothing. Refuse it here, not only on the screen,
+  // so the server and shared mode get the same rule.
+  if (!input.sample && input.lines.length === 0) throw new LedgerError('invalid', 'That bank file has no lines in it. Nothing was changed.');
   const { s, b } = editable(state);
   // The shop's real bank file replaces the sample lines.
   if (!input.sample && b.sample) {
