@@ -85,6 +85,7 @@ Nothing here goes live or needs a real key. Build it so the demo keeps working w
 54. [x] **(Claude)** **Customer CRM.** Stages worked out from what people do (new, regular, VIP, slipping, lapsed), a daily follow-up list, notes, tags, a timeline per customer, saved lists, automations that wait for staff approval, email look, results and duplicate merge. Nothing sends. Done when every piece renders on the sample shop and an empty one, with ledger tests for the rules.
 
 60. [x] **(Claude)** **Books.** Double-entry books from the ledger, bank CSV import with to-the-cent North and bill matching, P&L, month close and accountant exports, with checks that tie every balance to the shop's records. Done when the sample shop passes every check and a one-cent-off deposit is caught in a test.
+    - [x] **(Codex)** **Books bank import screen.** Verified keyboard file selection, access to rows after the first 60, and owner access to balances and exports at 390px and 1280px. A shared shop offers real-file import and labels the file preview while the server saves.
 61. [ ] **(Claude)** **Lounge dues rung up.** `renew` and `enroll` move dates but record no payment, so dues never reach sales or the books. Ring dues up as an order on a non-stock dues item. Done when a renewal paid on North shows in the day close and the books.
 
 ## H. Proof against real records (Claude, added 2026-12-02 by ADR-0009)

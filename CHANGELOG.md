@@ -47,6 +47,11 @@ Newest first. One entry per change that lands on main: date, what changed, and a
 - Singles, In the case, opens with a **Hot list**: cards moving up or cooling (recent sold prices against the weeks before, from the comps on file), raw near-mint cards in stock where a PSA 10 clears the raw price and the fee by $75 or more, and what customers asked for, grouped by card, marked In stock when something on hand fills it. Each row opens the item. The list says where its prices came from; in the demo that's Sample prices, with a few made-up price moves so it has something to show.
 - `hotList` in `src/ledger/hotList.ts`. Read only: no new writes.
 
+## 2026-12-03 (Books bank imports)
+
+- Owners can open the bank file picker by keyboard, review every imported line, and sort transactions on a phone with each amount beside its description. Counter staff and signed-out tills do not see the Books balances or accountant exports.
+- The demo reports added, duplicate and skipped rows. A connected shop labels the file preview while the server saves the import. Sample bank files are available in the demo.
+
 ## 2026-12-03 (North settlement and Whatnot import on screen)
 - Books gets a **North settlement** panel: load the report from North's portal and each shop day shows balanced to the penny, or the exact sales and refunds that differ. One button fills in card fees Depot doesn't know yet. In the demo, Try a sample report builds one from the demo's own test sales (marked as a sample; never offered on the shop's real books).
 - A Whatnot show's Record sales step gets **Load Whatnot orders**: the order export comes in at once from the show's held stock, with cancelled orders, repeats and unreadable rows listed first.
