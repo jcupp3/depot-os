@@ -3,6 +3,7 @@
 // dropRadar and marketPulse are simple stand-ins with the agreed shape. Dot's modules can replace
 // them later. Neither one goes online: the data is passed in.
 import { batchesFor, stockOf } from './ledger';
+import { shopDay } from './shopTime';
 import { marketFor } from './singles';
 import type { LedgerState, Show } from './types';
 
@@ -124,7 +125,7 @@ export function showDesk(s: LedgerState, showId: string, releases: Release[], at
     const notes: string[] = [];
     if (here === 0) notes.push('Nothing left held for this show. It sold or went back on the shelf.');
     if (st.available === 0 && here > 0) notes.push('Shows sold out on the website while it is held.');
-    if (p.releaseDate && p.releaseDate > at.slice(0, 10)) notes.push(`Street date ${p.releaseDate}. Don't open it on stream before then.`);
+    if (p.releaseDate && p.releaseDate > shopDay(at)) notes.push(`Street date ${p.releaseDate}. Don't open it on stream before then.`);
     return {
       productId: pid,
       name: p.name,

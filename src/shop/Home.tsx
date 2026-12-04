@@ -1,16 +1,17 @@
 // The site's front door: what's hot on the shelf, the case, the next shows, the lounge, and how to find the shop.
 import { useMemo, useState } from 'react';
-import { batchesFor, stockOf } from '../ledger';
+import { batchesFor, shopDay, stockOf } from '../ledger';
 import { BoxSpin } from './BoxSpin';
 import { foil } from './fx';
 import { shopCatalog, type ShopItem } from '../ledger';
 import { gradeLabel, marketFor } from '../ledger';
 import type { LedgerState, Product } from '../ledger';
 import { Art, Money, Pill, fmtDate, fmtTime, money, orderLabel, pickupLine } from '../ui';
-import { defaultPlan, planPerks } from '../ledger';
+import { defaultPlan, planDiscountCents, planPerks } from '../ledger';
 import { onFirstLook } from '../ledger';
 import { PHONE_TEXT, STORE, WEEKLY, addressLine, hoursRows, type ShopTab } from './storeInfo';
 import { BrandLockup, Cal, EventCard, calFor, HeroHand, PromiseTicker, ShopTiles, SiteFooter, StatStrip, upcomingEvents, useReveal } from './Polish';
+import './home-sections.css';
 
 interface Props {
   s: LedgerState;
@@ -43,7 +44,7 @@ function availPill(i: ShopItem) {
 export function Home({ s, go, openSealed, openSingle }: Props) {
   const lp = defaultPlan(s);
   const pct = lp?.sealedPct ?? 0;
-  const memberPrice = (c: number) => c - Math.round((c * pct) / 100);
+  const memberPrice = (item: ShopItem) => item.priceCents - planDiscountCents(s, lp, item.productId, item.priceCents);
   const perkLine = lp ? planPerks(lp).map((x) => x.text) : [];
   const [q, setQ] = useState('');
   const items = useMemo(() => shopCatalog(s), [s]);
@@ -57,8 +58,9 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
     .filter((p) => p.kind !== 'sealed' && p.active && stockOf(s, p.id).available > 0 && !onFirstLook(s, p.id, new Date().toISOString()))
     .sort((a, b) => b.shelfPriceCents - a.shelfPriceCents)
     .slice(0, 4);
+  const showDay = shopDay(new Date().toISOString());
   const shows = Object.values(s.shows)
-    .filter((x) => x.status === 'planned' && x.date >= new Date().toISOString().slice(0, 10))
+    .filter((x) => x.status === 'planned' && x.date >= showDay)
     .sort((a, b) => a.date.localeCompare(b.date))
     .slice(0, 2);
   const paused = s.channelHealth.web.status === 'paused';
@@ -109,7 +111,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
         </div>
       </section>
       <PromiseTicker memberPct={pct} />
-      <main className="wrap stack shop-page" ref={page}>
+      <main className="wrap stack shop-page home-sections" ref={page}>
         {paused && (
           <div className="notice bad">Online stock is paused while the shop's count syncs. You can browse, and buying comes back as soon as the count matches.</div>
         )}
@@ -158,7 +160,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
               <h2>{spot.name}</h2>
               <div className="row" style={{ gap: 10 }}>
                 <Money c={spot.priceCents} strong />
-                {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(spot.priceCents))}</span>}
+                {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(spot))}</span>}
                 {availPill(spot)}
               </div>
               <p className="small muted">Factory sealed, from our shelf.</p>
@@ -190,7 +192,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
           </section>
         )}
 
-        <section className="stack" data-reveal>
+        <section className="stack home-products" data-reveal>
           <div className="section-head">
             <h2>Best sellers</h2>
             <button className="link-btn" onClick={() => go('sealed')}>See all sealed</button>
@@ -211,7 +213,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
                   <span className="name">{i.name}</span>
                   <span className="spread">
                     <Money c={i.priceCents} strong />
-                    {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(i.priceCents))}</span>}
+                    {pct > 0 && <span className="small" style={{ color: 'var(--gold-ink)', fontWeight: 600 }}>Members {money(memberPrice(i))}</span>}
                   </span>
                 </button>
               ))}
@@ -219,7 +221,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
           )}
         </section>
 
-        <section className="stack" data-reveal>
+        <section className="stack home-products" data-reveal>
           <div className="section-head">
             <h2>In the case</h2>
             <button className="link-btn" onClick={() => go('singles')}>See all singles</button>
@@ -252,7 +254,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
         </section>
 
         {upcoming.length > 0 && (
-          <section className="stack">
+          <section className="stack home-upcoming">
             <h2>New and upcoming</h2>
             <div className="cols-2">
               {upcoming.map((i) => (
@@ -270,7 +272,7 @@ export function Home({ s, go, openSealed, openSingle }: Props) {
           </section>
         )}
 
-        <section className="stack" data-reveal>
+        <section className="stack home-events" data-reveal>
           <div className="section-head">
             <h2>Coming up</h2>
             <button className="link-btn" onClick={() => go('events')}>All events</button>

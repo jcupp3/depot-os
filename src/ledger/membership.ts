@@ -1,10 +1,11 @@
 // Memberships: the shop's plans, who's on which, renewals, member pricing at checkout, points and rewards.
 // Settings the shop hasn't given us stay null and do nothing until staff fill them in.
 import { adjustCredit, customerStats } from './customers';
+import { shopDay } from './shopTime';
 import { log } from './ledger';
 import { Billing, Customer, LedgerError, LedgerState, MemberPlan, MembershipProgram, Product } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export const BILLING_LABEL: Record<Billing, string> = { monthly: 'Monthly', yearly: 'Yearly', one_time: 'One-time' };
 
@@ -97,7 +98,7 @@ export function savePlan(state: LedgerState, input: Partial<MemberPlan> & { name
 /** The date a plan renews after `from`, or undefined when it doesn't renew or billing isn't set. */
 export function nextRenewal(billing: Billing | null, from: string): string | undefined {
   if (billing !== 'monthly' && billing !== 'yearly') return undefined;
-  const d = new Date(`${from.slice(0, 10)}T12:00:00Z`);
+  const d = new Date(`${shopDay(from)}T12:00:00Z`);
   const day = d.getUTCDate();
   if (billing === 'monthly') d.setUTCMonth(d.getUTCMonth() + 1, 1);
   else d.setUTCFullYear(d.getUTCFullYear() + 1, d.getUTCMonth(), 1);
@@ -126,7 +127,7 @@ export function renew(state: LedgerState, customerId: string, at: string): Ledge
   const c = cust(s, customerId);
   if (!c.member || !c.planId) throw new LedgerError('bad_state', `${c.name} isn't on a plan`);
   const p = plan(s, c.planId);
-  const today = at.slice(0, 10);
+  const today = shopDay(at);
   const from = c.renewsOn && c.renewsOn > today ? c.renewsOn : today;
   const next = nextRenewal(p.billing, from);
   if (!next) throw new LedgerError('bad_state', `${p.name} doesn't renew${p.billing == null ? ' until the shop sets its billing' : ''}`);
@@ -159,7 +160,7 @@ export type MemberStatus = 'active' | 'due' | 'lapsed' | 'none';
 export function memberStatus(_s: LedgerState, c: Customer | undefined, today: string, days = 14): MemberStatus {
   if (!c?.member) return 'none';
   if (!c.renewsOn) return 'active';
-  const t = today.slice(0, 10);
+  const t = shopDay(today);
   if (c.renewsOn < t) return 'lapsed';
   const soon = new Date(`${t}T12:00:00Z`);
   soon.setUTCDate(soon.getUTCDate() + days);
@@ -189,7 +190,10 @@ export function planDiscountCents(s: LedgerState, p: MemberPlan | undefined, pro
   if (!p || !prod) return 0;
   const rate = isSealed(prod) ? p.sealedPct : prod.kind === 'raw' || prod.kind === 'graded' ? p.singlesPct : null;
   if (!rate) return 0;
-  return Math.round((unitCents ?? prod.shelfPriceCents) * (rate / 100));
+  // In basis points and whole numbers: 7.25% of 3000 is exactly 217.5 cents, which rounds to 218. Multiplying by 0.0725
+  // in floating point gives 217.4999... and rounds the wrong way.
+  const bps = Math.round(rate * 100);
+  return Math.round(((unitCents ?? prod.shelfPriceCents) * bps) / 10_000);
 }
 
 /** The first plan on offer, used for a walk-in who shows a member card but isn't picked as a customer. */
@@ -215,7 +219,7 @@ export function redeemReward(state: LedgerState, customerId: string, at: string)
   if (!m.rewardPoints || !m.rewardCents) throw new LedgerError('bad_state', 'The shop hasn’t set a points reward yet');
   const pts = pointsOf(state, customerId);
   if (pts.left < m.rewardPoints) throw new LedgerError('bad_state', `Needs ${m.rewardPoints} points; has ${pts.left}`);
-  let s = adjustCredit(state, customerId, m.rewardCents, at, `points reward (${m.rewardPoints} points)`);
+  let s = adjustCredit(state, customerId, m.rewardCents, at, `points reward (${m.rewardPoints} points)`, 'reward');
   s = clone(s);
   const c = s.customers[customerId];
   c.pointsRedeemed = (c.pointsRedeemed ?? 0) + m.rewardPoints;

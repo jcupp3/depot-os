@@ -24,27 +24,32 @@ import { addCrmSample } from './crmSample';
 import { enroll, setRenewal } from './membership';
 import { createLot, receiveLot, updateLot } from './bulk';
 import { addStaff, closeDay, daySheet } from './staff';
+import { shopDay } from './shopTime';
 import { consignItem, issueGiftCard, payLayaway, payOrder, startLayaway } from './storeMoney';
 import { CATALOG, HOCKEY_CASE } from '../catalog';
 import { approveCampaign, draftCampaign, handleReply, setConsent, setContact } from './marketing';
 import { addSlabWant, startFirstLook } from './slabBuyers';
 import { addDropSample } from './dropSample';
 import { createEvent, finishEvent, nextRound, payPrizes, recordResult, registerEntry, setCheckedIn, startEvent } from './events';
+import { buildInPlace } from './clone';
 
+/** A time `offset` shop days from today (the shop's calendar day in Pittsburgh, not UTC's), at `hour` UTC. */
 const day = (offset: number, hour = 15) => {
-  const d = new Date();
-  d.setUTCHours(hour, 0, 0, 0);
-  d.setUTCDate(d.getUTCDate() + offset);
-  return d.toISOString();
+  const [y, m, d] = shopDay(new Date().toISOString()).split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + offset, hour)).toISOString();
 };
 
+/** Made-up price moves for a few cards, so the hot list has something to show: older sales sit this much below (or above) today's. */
+const SAMPLE_TRENDS: Record<string, number> = { 'RAW-PRE-161': 0.24, 'SLB-PSA10-PRE-161': 0.18, 'RAW-SKENES-RC': 0.32, 'SLB-PSA9-SKENES': 0.27, 'RAW-151-205': -0.16 };
+
 /** Made-up recent sales around each market price, so the comps panel has something to show. */
-function sampleComps([raw, psa9, psa10]: [number | undefined, number | undefined, number | undefined], slabGrade?: string) {
+function sampleComps([raw, psa9, psa10]: [number | undefined, number | undefined, number | undefined], slabGrade?: string, trend?: number) {
   const wiggle = [1.04, 0.97, 1.01, 0.94, 1.06];
   const sales: CompSale[] = [];
   const add = (base: number | undefined, grade: string, venue: string[]) => {
     if (!base) return;
     wiggle.forEach((w, i) => sales.push({ at: day(-(i * 3 + 1), 20), priceCents: Math.round((base * w) / 100) * 100, venue: venue[i % venue.length], grade }));
+    if (trend) [0.98, 1.03, 1.0].forEach((w, i) => sales.push({ at: day(-(i * 9 + 22), 20), priceCents: Math.round((base * w) / (1 + trend) / 100) * 100, venue: venue[i % venue.length], grade }));
   };
   if (slabGrade === 'PSA 9') add(psa9, 'PSA 9', ['eBay sold', 'Whatnot', 'eBay sold']);
   else if (slabGrade) add(psa10, 'PSA 10', ['eBay sold', 'Whatnot', 'eBay sold']);
@@ -56,7 +61,16 @@ function sampleComps([raw, psa9, psa10]: [number | undefined, number | undefined
   return { rawCents: raw, psa9Cents: psa9, psa10Cents: psa10, sales, source: 'Sample prices (demo)', updatedAt: day(0, 12) };
 }
 
-export function sampleLedger(): LedgerState {
+/**
+ * The sample shop, with dates relative to now. Built in place (see clone.ts): the same rules run, without copying the
+ * whole ledger after each of several hundred steps. sample.test.ts checks the result equals a build with copies.
+ */
+export function sampleLedger(opts: { copies?: boolean } = {}): LedgerState {
+  // copies: true builds the slow way, with every rule copying the ledger. Only the equivalence test uses it.
+  return opts.copies ? buildSampleLedger() : buildInPlace(buildSampleLedger);
+}
+
+function buildSampleLedger(): LedgerState {
   let s = emptyLedger();
   // Sales tax on at PA 6% plus Allegheny 1%, still to be confirmed by the shop's accountant.
   // Website orders stay off until the Sealed page checkout charges the order's own total.
@@ -77,7 +91,7 @@ export function sampleLedger(): LedgerState {
     });
     s = r.state;
     ids[c.sku] = r.productId;
-    if (c.comps) s.comps[r.productId] = sampleComps(c.comps, c.card?.grader ? `${c.card.grader} ${c.card.grade}` : undefined);
+    if (c.comps) s.comps[r.productId] = sampleComps(c.comps, c.card?.grader ? `${c.card.grader} ${c.card.grade}` : undefined, SAMPLE_TRENDS[c.sku]);
     for (const [qty, cost, ago] of c.batches) {
       s = receiveBatch(s, { productId: r.productId, qty, unitCostCents: cost, at: day(-ago, 14), supplier: 'Distributor' }).state;
     }
@@ -176,7 +190,8 @@ export function sampleLedger(): LedgerState {
   }
 
   // Today so far at the counter, so the back office opens on a working day. Times count back from now.
-  const hoursAgo = (h: number) => new Date(Math.max(Date.now() - h * 3_600_000, new Date().setHours(0, 5, 0, 0))).toISOString();
+  // Never later than now: in the first minutes after midnight the clamp would put sales in the future.
+  const hoursAgo = (h: number) => new Date(Math.min(Date.now() - 1000, Math.max(Date.now() - h * 3_600_000, new Date().setHours(0, 5, 0, 0)))).toISOString();
   const today: [sku: string, qty: number, h: number, member?: number][] = [
     ['PKM-ME-TIN', 3, 3.2],
     ['PKM-151-BUN', 1, 2.6, 0],

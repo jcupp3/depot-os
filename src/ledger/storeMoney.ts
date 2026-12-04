@@ -5,7 +5,7 @@ import { adjustCredit } from './customers';
 import type { CreateOrderInput } from './ledger';
 import { GiftCard, Layaway, LedgerError, LedgerState, Payment, ShopPolicies, Tender } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 const int = (v: number, what: string, min = 0) => {
   if (!Number.isInteger(v) || v < min) throw new LedgerError('invalid', `${what} must be whole cents${min ? ' and more than zero' : ''}`);
 };
@@ -102,6 +102,8 @@ export interface PayInput {
 export function payOrder(state: LedgerState, input: PayInput): LedgerState {
   const o = state.orders[input.orderId];
   if (!o) throw new LedgerError('not_found', 'No such order');
+  // Before any gift card or credit is touched: a paid or cancelled order takes no more money.
+  if (o.status !== 'awaiting_payment') throw new LedgerError('bad_state', o.status === 'paid' ? `Order ${o.number} is already paid` : `Order ${o.number} is ${o.status}`);
   const due = orderTotal(o);
   const tenders: Tender[] = [];
   let s = state;
@@ -112,7 +114,7 @@ export function payOrder(state: LedgerState, input: PayInput): LedgerState {
   }
   if (input.credit && input.credit.cents > 0) {
     int(input.credit.cents, 'Store credit', 1);
-    s = adjustCredit(s, input.credit.customerId, -input.credit.cents, input.at, `order ${o.number}`);
+    s = adjustCredit(s, input.credit.customerId, -input.credit.cents, input.at, `order ${o.number}`, 'spend');
     tenders.push({ kind: 'credit', ref: input.credit.customerId, cents: input.credit.cents });
   }
   const covered = tenders.reduce((n, t) => n + t.cents, 0);
@@ -157,7 +159,7 @@ export function startLayaway(
   int(input.deposit.cents, 'Deposit', 1);
   if (input.deposit.cents < need) throw new LedgerError('invalid', `The deposit is at least ${fmt(need)} (${pol.layawayDepositPct}%)`);
   if (input.deposit.cents >= total) throw new LedgerError('invalid', "That's the whole price. Ring it up as a sale instead.");
-  let s = input.deposit.processor === 'credit' ? adjustCredit(r.state, c.id, -input.deposit.cents, input.at, 'layaway deposit') : r.state;
+  let s = input.deposit.processor === 'credit' ? adjustCredit(r.state, c.id, -input.deposit.cents, input.at, 'layaway deposit', 'layaway') : r.state;
   s = clone(s);
   const id = nextId(s, 'lay');
   const number = `LW-${1000 + Object.keys(s.layaways).length + 1}`;
@@ -176,7 +178,7 @@ export function payLayaway(state: LedgerState, id: string, p: Layaway['payments'
   int(p.cents, 'Payment', 1);
   const st = layawayStatus(state, id, p.at);
   if (p.cents > st.left) throw new LedgerError('invalid', `Only ${fmt(st.left)} is left on ${l.number}`);
-  let s = p.processor === 'credit' ? adjustCredit(state, l.customerId, -p.cents, p.at, `layaway ${l.number}`) : state;
+  let s = p.processor === 'credit' ? adjustCredit(state, l.customerId, -p.cents, p.at, `layaway ${l.number}`, 'layaway') : state;
   s = clone(s);
   const x = s.layaways[id];
   x.payments.push({ ...p });
@@ -199,7 +201,7 @@ export function cancelLayaway(state: LedgerState, id: string, to: 'credit' | 'no
   const paid = layawayPaid(l);
   const fee = Math.min(paid, state.policies.layawayCancelFeeCents);
   let s = cancelOrder(state, l.orderId, at, `layaway ${l.number} cancelled`);
-  if (to === 'credit' && paid - fee > 0) s = adjustCredit(s, l.customerId, paid - fee, at, `layaway ${l.number} cancelled`);
+  if (to === 'credit' && paid - fee > 0) s = adjustCredit(s, l.customerId, paid - fee, at, `layaway ${l.number} cancelled`, 'layaway');
   s = clone(s);
   Object.assign(s.layaways[id], { status: 'cancelled', closedAt: at, refund: { cents: paid - fee, to, feeCents: fee } });
   delete s.orders[l.orderId].layawayId;
@@ -248,7 +250,7 @@ export function payConsignor(state: LedgerState, consignorId: string, cents: num
   int(cents, 'Payout', 1);
   const b = consignorBalance(state, consignorId);
   if (cents > b.dueCents) throw new LedgerError('invalid', `Only ${fmt(b.dueCents)} is due`);
-  let s = to === 'credit' ? adjustCredit(state, consignorId, cents, at, 'consignment payout') : state;
+  let s = to === 'credit' ? adjustCredit(state, consignorId, cents, at, 'consignment payout', 'consign') : state;
   s = clone(s);
   s.consignment.payouts.push({ id: nextId(s, 'cpo'), consignorId, cents, to, at });
   log(s, at, `Paid ${s.customers[consignorId].name} ${fmt(cents)} for consigned sales (${to})`);

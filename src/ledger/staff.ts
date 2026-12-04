@@ -1,9 +1,10 @@
 // Staff on the till: who's signed in, what each role may do, and the end-of-day close.
 // Demo only: PINs are checked in the browser here. The real build checks them on the server and never stores a PIN in the page.
 import { fmt, log, nextId } from './ledger';
+import { shopDay } from './shopTime';
 import { DayClose, LedgerError, LedgerState, Role, StaffMember } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 /** Not real security, just enough for the demo to tell PINs apart without keeping them as typed. */
 export function hashPin(pin: string): string {
@@ -28,6 +29,7 @@ export type Perm =
   | 'close_day'
   | 'run_events'
   | 'send_marketing'
+  | 'keep_books'
   | 'manage_staff';
 
 export const PERM_LABEL: Record<Perm, string> = {
@@ -46,6 +48,7 @@ export const PERM_LABEL: Record<Perm, string> = {
   close_day: 'Close out the day',
   run_events: 'Set up, cancel and pay prizes for events',
   send_marketing: 'Approve customer texts and emails',
+  keep_books: 'Sort bank lines and close the books',
   manage_staff: 'Add staff and change roles',
 };
 
@@ -114,7 +117,8 @@ export function signOut(state: LedgerState, at: string): LedgerState {
 
 // ---------------------------------------------------------------- end of day
 
-const onDay = (iso: string | undefined, date: string) => !!iso && iso.slice(0, 10) === date;
+/** True when the timestamp falls on that shop day (America/New_York), not that UTC day. */
+const onDay = (iso: string | undefined, date: string) => !!iso && shopDay(iso) === date;
 
 /** Everything that moved cash or ran on North on one day, so the drawer can be counted against it. */
 export function daySheet(s: LedgerState, date: string) {

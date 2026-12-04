@@ -4,7 +4,7 @@ import { addProduct, findBySkuOrUpc, log, nextId, receiveBatch } from './ledger'
 import { bulkTierOffer } from './trades';
 import { BulkTier, BuyLot, BuyRates, Condition, CostMethod, LedgerError, LedgerState, LotBulk, LotHit } from './types';
 
-const clone = <T>(v: T): T => structuredClone(v);
+import { clone } from './clone';
 
 export const COST_METHOD_LABEL: Record<CostMethod, string> = {
   market_value: 'Split by market value (hits and bulk share the price by what they sell for)',
@@ -258,7 +258,10 @@ export function receiveLot(state: LedgerState, lotId: string, at: string): Ledge
   s = clone(s);
   const l = s.buyLots[lotId];
   Object.assign(l, { hits, bulk, paidCents: paid, status: 'received', receivedAt: at, costMethod: method });
-  if (l.payout === 'credit') s.customers[l.customerId!].creditCents += paid;
+  if (l.payout === 'credit') {
+    s.customers[l.customerId!].creditCents += paid;
+    (s.creditLog ??= []).push({ at, customerId: l.customerId!, cents: paid, reason: `buy ${l.number}`, kind: 'buy' });
+  }
   for (const t of Object.values(s.trades))
     if (t.lotId === lotId) {
       t.status = 'bought';

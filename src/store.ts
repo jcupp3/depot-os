@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { emptyLedger } from './ledger';
 import { sampleLedger } from './ledger';
-import { LedgerError, LedgerState } from './ledger';
+import { LedgerError, LedgerState, runCommand, type Command, type CommandResult } from './ledger';
 
-export const STORE_KEY = 'depot-os-demo-v26';
+export const STORE_KEY = 'depot-os-demo-v28';
 const KEY = STORE_KEY;
 
 function load(): LedgerState {
@@ -58,11 +58,29 @@ export function useLedger() {
     }
   }, []);
 
+  /**
+   * Run a named command (ADR-0004). Screens should use this instead of calling ledger write functions.
+   * Today it runs in the browser on the demo ledger; in remote mode the same call goes to the server through src/api.
+   * Returns the ids the command made, or null if a rule refused it (the toast says why).
+   */
+  const dispatch = useCallback(
+    (cmd: Command, ok?: string): CommandResult | null => {
+      let result: CommandResult | null = null;
+      const done = run((s) => {
+        const out = runCommand(s, cmd, { at: new Date().toISOString() });
+        result = out.result;
+        return out.state;
+      }, ok);
+      return done ? result : null;
+    },
+    [run],
+  );
+
   const reset = useCallback((blank = false) => {
     const next = blank ? emptyLedger() : sampleLedger();
     ref.current = next;
     setState(next);
   }, []);
 
-  return { state, run, reset, toast, setToast };
+  return { state, run, dispatch, reset, toast, setToast };
 }

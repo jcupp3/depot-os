@@ -3,7 +3,7 @@
 // Every number comes from the ledger. Motion is skipped for people who ask for reduced motion, and
 // nothing is hidden until the browser shows it can animate, so the page reads fine with no script.
 import { useEffect, useRef, type ReactNode } from 'react';
-import { stockOf } from '../ledger';
+import { SHOP_TZ, stockOf } from '../ledger';
 import { seatsLeft } from '../ledger';
 import { onFirstLook } from '../ledger';
 import { gradeLabel } from '../ledger';
@@ -11,6 +11,7 @@ import type { LedgerState, Product, StoreEvent } from '../ledger';
 import { Art, money } from '../ui';
 import { prefersReducedMotion } from './BoxSpin';
 import { STORE, addressLine, type ShopTab } from './storeInfo';
+import './featured-cards.css';
 
 const canAnimate = () => typeof window !== 'undefined' && 'IntersectionObserver' in window && !prefersReducedMotion();
 
@@ -84,13 +85,9 @@ export function heroHand(s: LedgerState, at = new Date().toISOString()): Product
 
 export function BrandLockup({ sub = true }: { sub?: boolean } = {}) {
   return (
-    <span className="lockup" aria-label={STORE.name}>
-      <span className="lockup-word" aria-hidden="true">
-        CARD DEPOT
-      </span>
-      <span className="lockup-tag" aria-hidden="true">
-        412
-      </span>
+    <span className="lockup">
+      <span className="lockup-word">CARD DEPOT</span>{' '}
+      <span className="lockup-tag">412</span>
       {sub && <span className="lockup-sub">Pittsburgh's card shop</span>}
     </span>
   );
@@ -102,9 +99,9 @@ export function HeroHand({ s, onOpen }: { s: LedgerState; onOpen: (pid: string) 
   // Middle card is the priciest.
   const order = hand.length === 3 ? [hand[1], hand[0], hand[2]] : hand;
   return (
-    <div className="hand" role="list" aria-label="Top of the case">
+    <div className="hand" role="group" aria-label="Top of the case">
       {order.map((p, i) => (
-        <button key={p.id} role="listitem" className={`hand-card h${i} ${order.length === 3 && i === 1 ? 'lead' : ''}`} onClick={() => onOpen(p.id)}>
+        <button key={p.id} className={`hand-card${order.length === 3 && i === 1 ? ' lead' : ''}`} onClick={() => onOpen(p.id)}>
           <span className="hand-art">
             <Art p={p} size={120} />
           </span>
@@ -232,7 +229,7 @@ const dayParts = (iso: string) => {
   // A bare date (YYYY-MM-DD) is a calendar day, so read it as written, not shifted to local time.
   const dateOnly = iso.length === 10;
   const d = new Date(dateOnly ? `${iso}T12:00:00Z` : iso);
-  const tz = dateOnly ? { timeZone: 'UTC' } : {};
+  const tz = { timeZone: dateOnly ? 'UTC' : SHOP_TZ };
   return {
     dow: d.toLocaleDateString('en-US', { weekday: 'short', ...tz }),
     day: d.toLocaleDateString('en-US', { day: 'numeric', ...tz }),

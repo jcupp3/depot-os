@@ -2,6 +2,8 @@
 // handles are invented, and no store's real stock was read. Card Depot 412's numbers come from its ledger.
 import { addIncoming, addNote, addReport, addWatch, confirmReport, flagReport, markIncomingShipped } from './dropDesk';
 import type { LedgerState, StoreSpot } from './types';
+import { shopDay } from './shopTime';
+import { clone } from './clone';
 
 const STORES: StoreSpot[] = [
   { id: 'st-depot', name: 'Card Depot 412', area: 'Our shop', x: 0, y: 0, depot: true },
@@ -14,10 +16,14 @@ const STORES: StoreSpot[] = [
 ];
 
 export function addDropSample(state: LedgerState, ids: Record<string, string>, from = Date.now()): LedgerState {
-  let s = structuredClone(state);
+  let s = clone(state);
   for (const st of STORES) s.drops.stores[st.id] = st;
   const ago = (min: number) => new Date(from - min * 60_000).toISOString();
-  const inDays = (d: number) => new Date(from + d * 86_400_000).toISOString().slice(0, 10);
+  const inDays = (d: number) => {
+    const date = new Date(`${shopDay(new Date(from).toISOString())}T00:00:00Z`);
+    date.setUTCDate(date.getUTCDate() + d);
+    return date.toISOString().slice(0, 10);
+  };
 
   const rep = (min: number, storeId: string, product: string, kind: 'restock' | 'truck' | 'shelf_stocked', by: string, shelf?: 'under10' | '10plus', productId?: string) => {
     const r = addReport(s, { storeId, product, productId, kind, shelf, by, at: ago(min) });

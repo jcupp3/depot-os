@@ -1,0 +1,13 @@
+.seat-card > .cal {
+  flex: none;
+  width: 64px;
+}
+
+.seat-card .btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.seat-card .calendar-link {
+  align-self: flex-start;
+}

@@ -1,17 +1,23 @@
 // Shows and events: the next Whatnot streams from the ledger, plus the weekly nights in the shop.
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Cal, calFor } from './Polish';
-import { cancelEntry, entryStatus, feeFor, registerEntry, seatsLeft, upcomingEvents } from '../ledger';
+import { cancelEntry, entryStatus, feeFor, registerEntry, seatsLeft, SHOP_TZ, shopDay, upcomingEvents } from '../ledger';
 import { orderTotal, recordPayment, setPaymentFee } from '../ledger';
 import type { LedgerState, StoreEvent } from '../ledger';
 import { Art, Pill, Run, fmtDate, fmtClock, money, now, testFee } from '../ui';
 import { STORE, WEEKLY } from './storeInfo';
+import { eventCalendar, eventFormat, eventInstant } from './eventCalendar';
+import './event-calendar.css';
+
+const shopDate = new Intl.DateTimeFormat('en-US', { dateStyle: 'full', timeZone: SHOP_TZ });
 
 export function Events({ s, run, shopperId }: { s: LedgerState; run?: Run; shopperId?: string | null }) {
   const [saved, setSaved] = useState<Record<string, boolean>>({});
-  const inShop = upcomingEvents(s, now());
+  const at = now();
+  const inShop = upcomingEvents(s, at);
+  const today = shopDay(at);
   const planned = Object.values(s.shows)
-    .filter((x) => x.status === 'planned' && x.date >= new Date().toISOString().slice(0, 10))
+    .filter((x) => x.status === 'planned' && x.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
   const past = Object.values(s.shows)
     .filter((x) => x.status === 'ended')
@@ -114,6 +120,11 @@ export function Events({ s, run, shopperId }: { s: LedgerState; run?: Run; shopp
 function SeatCard({ s, e, run, shopperId }: { s: LedgerState; e: StoreEvent; run?: Run; shopperId?: string }) {
   const [name, setName] = useState('');
   const [entryId, setEntryId] = useState<string | null>(null);
+  const starts = eventInstant(e.startsAt);
+  const calendarHref = useMemo(() => {
+    const file = eventCalendar(e, STORE.name);
+    return file && `data:text/calendar;charset=utf-8,${encodeURIComponent(file)}`;
+  }, [e]);
   const shopper = shopperId ? s.customers[shopperId] : undefined;
   const left = seatsLeft(s, e);
   const fee = feeFor(s, e, shopper?.id, now());
@@ -143,23 +154,29 @@ function SeatCard({ s, e, run, shopperId }: { s: LedgerState; e: StoreEvent; run
     setEntryId(null);
   };
   return (
-    <article className="panel event">
-      <Cal {...calFor(e.startsAt)} />
+    <article className="panel event seat-card">
+      {starts && <Cal {...calFor(shopDay(e.startsAt))} />}
       <div className="grow stack" style={{ gap: 6 }}>
         <div className="spread">
           <b>{e.name}</b>
           {e.status === 'running' ? <Pill tone="warn">Playing now</Pill> : left > 0 ? <Pill tone="info">{left} seats left</Pill> : <Pill tone="bad">Full</Pill>}
         </div>
         <span className="small muted">
-          {e.game} · {fmtClock(e.startsAt)} · {e.feeCents ? `${money(e.feeCents)} entry` : 'Free'}
+          {e.game} · {eventFormat(e.format)} · {e.feeCents ? `${money(e.feeCents)} entry` : 'Free'}
           {e.memberFeeCents !== undefined && e.memberFeeCents < e.feeCents ? `, ${money(e.memberFeeCents)} for lounge members` : ''}
           {e.kit ? ' · kit included' : ''}
         </span>
+        {starts && <time className="small" dateTime={e.startsAt}>{shopDate.format(starts)} at {fmtClock(e.startsAt)} Pittsburgh time</time>}
         {e.note && <p className="small">{e.note}</p>}
+        {calendarHref && (
+          <a className="btn calendar-link" download={`depot-${e.number}.ics`} href={calendarHref} aria-label={`Add to calendar: ${e.name}`}>
+            Add to calendar
+          </a>
+        )}
         {e.status === 'planned' && !entry && run && (
           <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
             {!shopper && <input aria-label="Your name" placeholder="Your name" value={name} onChange={(ev) => setName(ev.target.value)} />}
-            <button className="btn small primary" onClick={start}>
+            <button className="btn primary" onClick={start}>
               {left > 0 ? (fee ? `Save a seat, ${money(fee)}` : 'Save a free seat') : 'Join the waitlist'}
             </button>
           </div>

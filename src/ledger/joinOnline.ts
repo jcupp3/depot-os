@@ -4,6 +4,7 @@ import { addCustomer } from './customers';
 import { addProduct, cancelOrder, createOrder, receiveBatch, recordPayment, setPaymentFee } from './ledger';
 import { defaultPlan, enroll } from './membership';
 import { LedgerError, LedgerState } from './types';
+import { clone } from './clone';
 
 const DUES_SEATS = 100_000;
 
@@ -14,7 +15,7 @@ function duesProduct(state: LedgerState, planId: string, at: string): { state: L
   const found = Object.values(state.products).find((x) => x.sku === sku);
   if (found) {
     if (found.shelfPriceCents === p.priceCents) return { state, productId: found.id };
-    const s = structuredClone(state);
+    const s = clone(state);
     s.products[found.id].shelfPriceCents = p.priceCents!;
     return { state: s, productId: found.id };
   }
@@ -39,12 +40,12 @@ export function startJoin(state: LedgerState, input: { name: string; contact?: s
 }
 
 /** North approved the dues: record the payment and turn the membership on. */
-export function finishJoin(state: LedgerState, input: { orderId: string; customerId: string; amountCents: number; feeCents: number; at: string }): LedgerState {
+export function finishJoin(state: LedgerState, input: { orderId: string; customerId: string; amountCents: number; feeCents: number; at: string; transactionId?: string }): LedgerState {
   const plan = defaultPlan(state);
   if (!plan) throw new LedgerError('bad_state', 'The shop has no plan open to join');
-  let s = recordPayment(state, input.orderId, { processor: 'north', transactionId: `test_${input.orderId}`, amountCents: input.amountCents, tipCents: 0, at: input.at });
+  let s = recordPayment(state, input.orderId, { processor: 'north', transactionId: input.transactionId ?? `test_${input.orderId}`, amountCents: input.amountCents, tipCents: 0, at: input.at });
   s = setPaymentFee(s, input.orderId, input.feeCents, input.at);
-  s = structuredClone(s);
+  s = clone(s);
   s.customers[input.customerId].member = true;
   return enroll(s, input.customerId, plan.id, input.at);
 }
