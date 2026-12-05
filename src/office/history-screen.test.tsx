@@ -35,7 +35,7 @@ function historyPage(demoLog?: { at: string; text: string; by: string }[]) {
   const render = (version: number) => {
     const live: Shared | null = demoLog ? null : {
       mode: 'shared', me: { id: 'Sam', name: 'Sam', role: 'manager' }, state: shop, version, saving: false,
-      api, run: () => false, signIn: unused, signOut: unused, command: unused,
+      api, run: () => false, signIn: unused, signOut: unused, command: unused, runConfirmed: unused, commandResult: unused,
     };
     act(() => root.render(<SharedContext.Provider value={live}><HistoryDesk s={shop} run={() => false} /></SharedContext.Provider>));
   };

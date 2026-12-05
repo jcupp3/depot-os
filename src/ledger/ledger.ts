@@ -334,6 +334,24 @@ export interface CreateOrderResult {
 }
 
 /**
+ * The sales tax on a sale, worked out the one way every sale and every preview uses: no tax on Whatnot (Whatnot
+ * collects it), none on web orders until the shop turns that on, none on items marked noTax, shipping taxed only
+ * when the policy says so and something on the sale is taxed. A sale with a stated exemption gets no tax.
+ */
+export function orderTax(
+  s: LedgerState,
+  input: { channel: ChannelT; taxExempt?: string; shippingChargedCents: number; lines: { productId: string; qty: number; unitPriceCents: number; discountCents: number }[] },
+): { taxBps?: number; taxCents?: number; taxExempt?: string } {
+  const bps = taxRateBps(s);
+  const skipWeb = input.channel === 'web' && !s.policies.tax.webOrders;
+  if (input.channel === 'whatnot' || bps <= 0 || skipWeb) return {};
+  if (input.taxExempt) return { taxExempt: input.taxExempt.trim() };
+  const taxedLines = input.lines.filter((l) => !s.products[l.productId]?.noTax).reduce((n, l) => n + l.unitPriceCents * l.qty - l.discountCents, 0);
+  const taxable = taxedLines + (s.policies.tax.onShipping && taxedLines > 0 ? input.shippingChargedCents : 0);
+  return taxable > 0 ? { taxBps: bps, taxCents: taxOn(taxable, bps) } : {};
+}
+
+/**
  * Create an order and hold its units. Counter and web orders then wait for a
  * payment result from North. Units are taken oldest batch first.
  */
@@ -400,20 +418,7 @@ export function createOrder(state: LedgerState, input: CreateOrderInput): Create
     override: input.override,
     note: input.note,
   };
-  // Whatnot collects and pays the tax on its own sales, so Depot adds none.
-  const bps = taxRateBps(s);
-  const skipWeb = input.channel === 'web' && !s.policies.tax.webOrders;
-  if (input.channel !== 'whatnot' && bps > 0 && !skipWeb) {
-    if (input.taxExempt) order.taxExempt = input.taxExempt.trim();
-    else {
-      const taxedLines = order.lines.filter((l) => !s.products[l.productId]?.noTax).reduce((n, l) => n + l.unitPriceCents * l.qty - l.discountCents, 0);
-      const taxable = taxedLines + (s.policies.tax.onShipping && taxedLines > 0 ? order.shippingChargedCents : 0);
-      if (taxable > 0) {
-        order.taxBps = bps;
-        order.taxCents = taxOn(taxable, bps);
-      }
-    }
-  }
+  Object.assign(order, orderTax(s, { channel: input.channel, taxExempt: input.taxExempt, shippingChargedCents: order.shippingChargedCents, lines: order.lines }));
   s.orders[id] = order;
   if (input.externalId) s.seenExternalIds[input.externalId] = id;
   log(

@@ -30,7 +30,7 @@ function desk(initial = emptyLedger(), mode: 'demo' | 'shared' = 'demo') {
   const render = () => {
     const shared: Shared | null = mode === 'shared' ? {
       mode, me: shop.staff.members[shop.staff.onShift ?? ''], state: shop, version: 0, saving: shop !== initial,
-      run, api, signIn: unused, signOut: unused, command: unused,
+      run, api, signIn: unused, signOut: unused, command: unused, runConfirmed: unused, commandResult: unused,
     } : null;
     root.render(<SharedContext.Provider value={shared}><BooksDesk s={shop} run={run} /></SharedContext.Provider>);
   };

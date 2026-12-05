@@ -102,6 +102,7 @@ export const importGiftCards = rec('importGiftCards', importCsvM.importGiftCards
 export const importItems = rec('importItems', importCsvM.importItems);
 export const cancelJoin = rec('cancelJoin', joinOnlineM.cancelJoin);
 export const finishJoin = rec('finishJoin', joinOnlineM.finishJoin);
+export const renewWithDues = rec('renewWithDues', joinOnlineM.renewWithDues);
 export const startJoin = rec('startJoin', joinOnlineM.startJoin);
 export const addProduct = rec('addProduct', ledgerM.addProduct);
 export const addWant = rec('addWant', ledgerM.addWant);
@@ -245,6 +246,7 @@ export const WRITES: Record<string, (s: any, ...args: any[]) => any> = {
   importItems: importCsvM.importItems,
   cancelJoin: joinOnlineM.cancelJoin,
   finishJoin: joinOnlineM.finishJoin,
+  renewWithDues: joinOnlineM.renewWithDues,
   startJoin: joinOnlineM.startJoin,
   addProduct: ledgerM.addProduct,
   addWant: ledgerM.addWant,

@@ -27,6 +27,7 @@ The ordered work list for the live demo and the build toward the real system. Wo
 ## B. Website sales tax and the Lounge label (written up in DOT-UPDATE.md)
 
 9. [ ] **(Codex)** **Web orders charge sales tax.** Follow the v24 section of `DOT-UPDATE.md` in `src/Shelf.tsx`: tax line from `taxPreview`, pay `orderTotal(order)`, show it on the terminal and the paid line. Then set `policies.tax.webOrders` to true in `sample.ts` and bump `STORE_KEY`. Dot was assigned this file, so first check whether `Shelf.tsx` already has the tax line and skip what's done. Done when a web order of a taxable box shows 7% and the paid amount matches the order's total in a test.
+    - [x] Sample shop web-order tax turned on (Claude, 2026-12-04; STORE_KEY v29).
     - [x] Item 9 UI follow-up: Sealed tax preview and saved payment/confirmation totals validated on current main in `codex/web-tax`; required gates and taxed pickup decline/retry passed at 390px and 1280px. Item 9 remains open for the owner-controlled sample policy/store key; shared server checkout remains separate work.
 10. [ ] **(Codex)** **"Collectors Club" to "Lounge".** The two labels in `Shelf.tsx` ("Lounge price", "I'm a Lounge member"), plus the "The Shelf · Mt. Lebanon" eyebrow, which should not name a neighborhood until the shop confirms its address. Done when `grep -rn "Collectors Club\|Mt. Lebanon" src` finds nothing outside tests that assert it's gone.
 
@@ -99,7 +100,7 @@ Nothing here goes live or needs a real key. Build it so the demo keeps working w
 
 60. [x] **(Claude)** **Books.** Double-entry books from the ledger, bank CSV import with to-the-cent North and bill matching, P&L, month close and accountant exports, with checks that tie every balance to the shop's records. Done when the sample shop passes every check and a one-cent-off deposit is caught in a test.
     - [x] **(Codex)** **Books bank import screen.** Verified keyboard file selection, access to rows after the first 60, and owner access to balances and exports at 390px and 1280px. A shared shop offers real-file import and labels the file preview while the server saves.
-61. [ ] **(Claude)** **Lounge dues rung up.** `renew` and `enroll` move dates but record no payment, so dues never reach sales or the books. Ring dues up as an order on a non-stock dues item. Done when a renewal paid on North shows in the day close and the books.
+61. [x] **(Claude)** **Lounge dues rung up.** (Ledger done 2026-12-04: `renewWithDues`. Codex: point the Renew buttons at it instead of `renew`.) `renew` and `enroll` move dates but record no payment, so dues never reach sales or the books. Ring dues up as an order on a non-stock dues item. Done when a renewal paid on North shows in the day close and the books.
 
 ## H. Proof against real records (Claude, added 2026-12-02 by ADR-0009)
 

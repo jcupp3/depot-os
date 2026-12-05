@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-04 (counter preview, web tax in the sample shop, Lounge dues, PR claude/counter-preview)
+- Counter preview (Codex's request): `previewOrder` prices a sale exactly as `createOrder` will, through one shared `orderTax`. Untaxed items (dues, gift cards) stay out of the tax, which the counter's whole-subtotal preview got wrong. `counterLines` applies member pricing the one way. Checked on 400 random carts against the orders `createOrder` actually makes.
+- Shared mode: `runConfirmed` resolves only when the server has saved the change, so the counter can keep the cart until the sale really exists. Order ids match the server's because it only applies changes made on its own version. `commandResult` returns what a server command made instead of dropping it.
+- Sample shop: web orders now carry sales tax (BACKLOG 9). Every web checkout charges the saved order's total. `STORE_KEY` v29.
+- BACKLOG 61: `renewWithDues` renews a Lounge membership and rings up the dues on the plan's hidden dues line, paid on North, in cash or from store credit, all or nothing. A renewal paid on North now shows in the day close and the books.
+
 ## 2026-12-04 (ledger fixes found reviewing Codex PRs, PR claude/bank-empty-import)
 - Books: `importBankLines` refuses a bank file with no lines. Before, an empty file replaced the sample bank and left nothing. The rule now holds on the server and in shared mode, not only on the Books screen (PR 21).
 - Member discounts are worked out in basis points, so 7.25% of $30.00 is $2.18, not $2.17. Floating point gave 217.4999... (PR 44). Checked against exact rounding for every price up to $100 at five rates.
